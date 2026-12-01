@@ -34,7 +34,10 @@ export default defineConfig({
     port: Number(process.env.QA_PORT) || 5190,
     strictPort: Boolean(process.env.QA_PORT),
     fs: {allow: [ROOT]},
-    // The checkouts are large and change only through git; watching them costs file handles.
-    watch: {ignored: ['**/upstream/**/.git/**', '**/models/**', '**/results/**']}
+    // No file watcher: without fsevents it polls the checkouts with stat() at about two cores per
+    // server, which disturbs timings, and an edit under src/ or cases/ would reload pages in the
+    // middle of a run. A server serves the files as they were when first requested; restart
+    // `npm run serve` after editing.
+    watch: null
   }
 });

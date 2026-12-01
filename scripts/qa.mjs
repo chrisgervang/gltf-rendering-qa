@@ -77,11 +77,13 @@ function strip(pngs, captions, height, dst) {
   magick([...pngs.flatMap((png, i) => panel(png, captions[i])), '-background', '#ffffff', '+append', '-bordercolor', '#ffffff', '-border', '6', dst]);
 }
 
-async function capture(browser, url, size) {
+async function capture(browser, url, size, recordRequests) {
   const page = await browser.newPage();
   const consoleLines = [];
   page.on('console', message => consoleLines.push(`${message.type()}: ${message.text()}`.slice(0, 2000)));
   page.on('pageerror', error => consoleLines.push(`pageerror: ${error.message}`.slice(0, 2000)));
+  const requests = recordRequests === undefined ? undefined : await watchRequests(page, url, recordRequests);
+  const withRequests = record => (requests ? {...record, requests} : record);
   try {
     await page.setViewport({width: size[0] + 40, height: size[1] + 120, deviceScaleFactor: 1});
     await page.goto(url, {waitUntil: 'load'});
@@ -89,10 +91,10 @@ async function capture(browser, url, size) {
       await page.waitForFunction(() => window.qa && window.qa.state !== 'loading', {timeout: Number(process.env.QA_TIMEOUT_MS) || 120_000, polling: 100});
     } catch (error) {
       const partial = await page.evaluate(() => window.qa && {info: window.qa.info, errors: window.qa.errors}).catch(() => null);
-      return {state: 'timeout', error: `${error.message} (the page never reported ready or error)`, ...partial, console: consoleLines};
+      return withRequests({state: 'timeout', error: `${error.message} (the page never reported ready or error)`, ...partial, console: consoleLines});
     }
     const state = await page.evaluate(() => ({state: window.qa.state, error: window.qa.error, info: window.qa.info, errors: window.qa.errors}));
-    if (state.state !== 'ready') return {...state, console: consoleLines};
+    if (state.state !== 'ready') return withRequests({...state, console: consoleLines});
     const dataUrl = await page.evaluate(() => window.qa.capture());
     const environment = await page.evaluate(async () => {
       const gl = document.createElement('canvas').getContext('webgl2');
@@ -104,10 +106,41 @@ async function capture(browser, url, size) {
         userAgent: navigator.userAgent
       };
     });
-    return {...state, png: Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'), environment, console: consoleLines};
+    return withRequests({...state, png: Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'), environment, console: consoleLines});
   } finally {
     await page.close();
   }
+}
+
+/**
+ * recordRequests: blocks and records every request the page makes to another host (so nothing
+ * off this machine is fetched or run), and records this server's requests whose URL matches
+ * `pattern` or that fail or return an error status. Returns the live list.
+ */
+async function watchRequests(page, pageUrl, pattern) {
+  const origin = new URL(pageUrl).origin;
+  const matches = new RegExp(pattern);
+  const requests = [];
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    const url = request.url();
+    if (/^(data|blob):/.test(url) || url.startsWith(origin + '/')) {
+      request.continue();
+      return;
+    }
+    requests.push({url, type: request.resourceType(), outcome: 'blocked: not this server'});
+    request.abort('blockedbyclient');
+  });
+  page.on('requestfinished', request => {
+    const url = request.url();
+    const status = request.response()?.status();
+    if (url.startsWith(origin + '/') && (matches.test(url) || status >= 400)) requests.push({url: url.slice(origin.length), type: request.resourceType(), status});
+  });
+  page.on('requestfailed', request => {
+    const url = request.url();
+    if (url.startsWith(origin + '/')) requests.push({url: url.slice(origin.length), type: request.resourceType(), outcome: `failed: ${request.failure()?.errorText}`});
+  });
+  return requests;
 }
 
 /**
@@ -345,7 +378,7 @@ async function runCase(browser, c) {
       const files = (filesByBackend[backend] = {});
       for (const variant of variants) {
         const url = `${servers[variant].url}?case=${encodeURIComponent(c.id)}&backend=${backend}&variant=${variant}`;
-        const shot = await capture(browser, url, c.size);
+        const shot = await capture(browser, url, c.size, c.recordRequests);
         const {png, ...record} = shot;
         entry[variant] = {url, ...record};
         if (shot.state !== 'ready') {

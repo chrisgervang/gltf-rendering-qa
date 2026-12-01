@@ -65,6 +65,11 @@ The page is `/?case=<id>&backend=webgl|webgpu&variant=before|after`. Add `&inter
 camera; the view state shows under the canvas, ready to paste into a case's `camera`. `/` alone
 lists every case.
 
+The Vite servers run without a file watcher (`server.watch: null`): without fsevents the watcher
+polled the checkouts at about two cores per server, and an edit under `src/` or `cases/` reloaded
+open pages in the middle of a run. A server keeps serving what it first served; restart
+`npm run serve` after editing.
+
 ## How before and after are produced
 
 For each case the runner starts two Vite dev servers, one per variant, as child processes on free
@@ -150,6 +155,7 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `deviceProps` | no | Per backend, spread into Deck's `deviceProps`: `{"webgpu": {"createCanvasContext": {"samples": 4}}}` |
 | `loadOptions` | no | loaders.gl options, spread over the defaults: `{"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}` |
 | `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
+| `recordRequests` | no | A regular expression. The runner blocks every request the page makes to another host and records it, and records this server's requests whose URL matches the expression or that fail or return an error status: `requests` per backend and variant in `result.json`. For seeing what a loader fetches and from where, without fetching anything from off the machine |
 | `changeAfterSettle` | no | Values an application changes on a scene that has already drawn: `{"materialProps": [...], "lighting": {...}}`, same shapes as `materialProps` and `lighting`. Applied after the settle frames, followed by `settleFrames` more frames before capture; `info.changedAfterSettle` in `result.json` records what was set. For fixes that cache uniform uploads: a change the fix fails to upload shows as a difference |
 | `measure` | no | CPU time per frame, taken only with `--measure` (see Timing): `{"frames": 100, "warmup": 20, "rounds": 5, "profile": false}`. `frames` and `warmup` are the page's, `rounds` and `profile` the runner's |
 | `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
