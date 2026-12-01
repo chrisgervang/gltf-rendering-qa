@@ -1,0 +1,84 @@
+From 8d0ccbf798af011970577929de1cbcaa9d398823 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:44:22 -0800
+Subject: [PATCH] fix(gltf): KHR_texture_transform rotation in the direction
+ the extension's test models expect
+
+getTextureTransformMatrix built the rotation from the GLSL sample in the
+KHR_texture_transform README, mat3(cos, sin, 0, -sin, cos, 0, 0, 0, 1). Read as
+GLSL (column-major) that is u' = cos u - sin v, v' = sin u + cos v, the
+counter-clockwise turn of a Y-up frame. glTF texture space is V-down, and the
+extension's own text and example JSON (the lower-left quadrant, turned 90
+degrees clockwise) need the other sign: u' = cos u + sin v,
+v' = -sin u + cos v. The sample code's error is KhronosGroup/glTF#1563; the
+Khronos sample viewer uses this matrix, three.js rotates the same way, and the
+TextureTransformTest and TextureTransformMultiTest models expect it.
+
+With KHR_texture_transform left to luma.gl, TextureTransformTest's rotation
+arrow pointed at the red "opposite direction" marker and
+TextureTransformMultiTest's transformed tiles showed a stroke instead of a
+check mark, on WebGL and WebGPU. Offsets and scales were right and stay so.
+
+The matrix is uploaded column-major on both backends, so the shaders are
+unchanged. Animated rotations through KHR_animation_pointer use the same
+function and turn the same way. The two unit tests that captured the old
+matrix now expect the new one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/animation/texture-transform.ts         | 8 ++++++--
+ modules/engine/test/gltf/gltf/gltf-animator.spec.ts       | 2 +-
+ .../engine/test/gltf/parsers/parse-pbr-material.spec.ts   | 2 +-
+ 3 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/modules/engine/src/animation/texture-transform.ts b/modules/engine/src/animation/texture-transform.ts
+index 4b492f4ee..54bff9a6b 100644
+--- a/modules/engine/src/animation/texture-transform.ts
++++ b/modules/engine/src/animation/texture-transform.ts
+@@ -22,11 +22,15 @@ export function getTextureTransformMatrix(transform: PBRTextureTransform): numbe
+     transform.offset[1],
+     1
+   );
++  // Column-major. `rotation` turns the UVs counter-clockwise in glTF's U-right, V-down texture
++  // space: u' = cos * u + sin * v, v' = -sin * u + cos * v. The GLSL sample in the extension's
++  // README has the sines swapped (KhronosGroup/glTF#1563); this matrix is the one its example
++  // JSON, the Khronos sample viewer and the TextureTransformTest model expect.
+   const rotationMatrix = new Matrix3().set(
+     Math.cos(transform.rotation),
+-    Math.sin(transform.rotation),
+-    0,
+     -Math.sin(transform.rotation),
++    0,
++    Math.sin(transform.rotation),
+     Math.cos(transform.rotation),
+     0,
+     0,
+diff --git a/modules/engine/test/gltf/gltf/gltf-animator.spec.ts b/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
+index d220fd588..ed07283b8 100644
+--- a/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
++++ b/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
+@@ -257,7 +257,7 @@ it('gltf#GLTFAnimator updates texture-transform animation channels with delta ma
+   expect(
+     uniforms.normalUVTransform.map((value: number) => Number(value.toFixed(6))),
+     'texture-transform animation writes the current transform delta relative to the baked base transform'
+-  ).toEqual([0.877583, 0.479426, 0, -0.479426, 0.877583, 0, 0, 0, 1]);
++  ).toEqual([0.877583, -0.479426, 0, 0.479426, 0.877583, 0, 0, 0, 1]);
+ 
+   void 0;
+ });
+diff --git a/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts b/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
+index fa16481e6..f78116be5 100644
+--- a/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
++++ b/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
+@@ -415,7 +415,7 @@ it('gltf#parsePBRMaterial configures runtime UV selectors and baked transforms',
+   expect(
+     parsedMaterial.uniforms.baseColorUVTransform?.map(value => Number(value.toFixed(6))),
+     'baked texture transform matrix is captured for runtime delta computation'
+-  ).toEqual([1.4701, 0.298004, 0, -0.149002, 0.73505, 0, 0.25, 0.5, 1]);
++  ).toEqual([1.4701, -0.298004, 0, 0.149002, 0.73505, 0, 0.25, 0.5, 1]);
+   expect(
+     parsedMaterial.uniforms.normalUVTransform,
+     'textures without KHR_texture_transform keep the identity matrix'
+-- 
+2.50.1
+

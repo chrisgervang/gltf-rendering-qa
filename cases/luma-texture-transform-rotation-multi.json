@@ -1,0 +1,17 @@
+{
+  "id": "luma-texture-transform-rotation-multi",
+  "title": "gltf: KHR_texture_transform rotation in the direction the extension expects (TextureTransformMultiTest)",
+  "repo": "luma.gl",
+  "branch": "qa/luma-texture-transform-rotation",
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [700, 820],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 8.2, "fovy": 30},
+  "placement": {"translation": [0, 0.2, 0]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "KHR_texture_transform left to luma.gl (loadOptions). Every transformed tile uses offset, a 90 degree rotation and scale together. Before: the UV 0 column shows a diagonal stroke in every row. After: a check mark like the Sample column's, as in the screenshot. The UV 1 column stays blank in both: deck.gl's ScenegraphLayer does not pass TEXCOORD_1 (deck-scenegraph-texcoord-1). The Sample column has no transform and does not change.",
+  "notes": "Same camera and environment as loaders-texture-transform-multi-excluded."
+}

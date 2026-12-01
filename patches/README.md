@@ -30,6 +30,9 @@ unchanged except one comment in `luma-upload-changed-uniforms`, which lost a tim
 | `luma-webgpu-msaa` | luma.gl | 1 | 4 files, +57 −4 | Cleanly |
 | `luma-pipeline-depth-format` | luma.gl | 1 | 1 file, +2 −1 | Cleanly |
 | `luma-tbn-zero-uv-derivatives` | luma.gl | 1 | 2 files, +16 −2 | Written on master of 2026-11-30 |
+| `luma-texture-transform-rotation` | luma.gl | 1 | 3 files, +8 −4 | Written on master of 2026-11-30 |
+| `luma-texture-transform-rotation-shared-mesh` | luma.gl | 2 | 4 files, +11 −5 | Not a separate fix: the commit of `luma-texture-transform-rotation` stacked on `luma-webgpu-shared-mesh`, so the TextureTransformTest case draws every marker on WebGPU. Both apply cleanly in that order |
+| `loaders-texture-transform-rotation` | loaders.gl | 1 | 1 file, +4 −2 | Written on master of 2026-11-30 |
 
 For the stacked cases, a case file can set `"before": "qa/<dependency>"` so that before and
 after differ by the case's own commit only (see the README's case format). Both

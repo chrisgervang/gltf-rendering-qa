@@ -86,9 +86,11 @@ Three separate pieces, all read on current master:
 
 The rotation direction: luma.gl's matrix, and loaders.gl's `makeTransformationMatrix`, are the GLSL
 sample in the extension's README read as GLSL (column-major `mat3(cos, sin, 0, -sin, cos, 0, ...)`).
-The test model and its screenshot expect the other direction. Not established here: whether the
-sample code or the shared implementation is at fault. loaders.gl's baked coordinates use the same
-matrix, so they would show the same rotation if they could be drawn (inferred, not rendered).
+The test model and its screenshot expect the other direction. The sample code is at fault
+([KhronosGroup/glTF#1563](https://github.com/KhronosGroup/glTF/issues/1563)); both libraries copied
+it. loaders.gl's baked coordinates were checked in numbers, not rendered: they follow the reversed
+matrix. Cause, numbers and fixes are in
+[luma-texture-transform-rotation.md](luma-texture-transform-rotation.md).
 
 ## Open question: which library owns the extension
 
@@ -110,8 +112,10 @@ For luma.gl owning it (uniforms):
 
 Against: today every deck.gl or luma.gl user has to know to pass
 `gltf: {excludeExtensions: ['KHR_texture_transform']}` (deck.gl's `ScenegraphLayer` loads with
-`GLTFLoader` and no options); the rotation direction above needs settling; and `TEXCOORD_1` still
-needs deck.gl's shaders to pass it.
+`GLTFLoader` and no options); the rotation direction needs luma.gl's fix
+([luma-texture-transform-rotation.md](luma-texture-transform-rotation.md)); and `TEXCOORD_1`
+still needs deck.gl's shaders to pass it
+([deck-scenegraph-texcoord-1.md](deck-scenegraph-texcoord-1.md)).
 
 A middle way to discuss: loaders.gl keeps the extension in the parsed glTF by default when the
 consumer declares it applies it (an option luma.gl's `postProcessGLTF` or deck.gl's

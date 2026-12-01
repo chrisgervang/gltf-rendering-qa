@@ -1,0 +1,17 @@
+{
+  "id": "luma-texture-transform-rotation",
+  "title": "gltf: KHR_texture_transform rotation in the direction the extension expects (TextureTransformTest)",
+  "repo": "luma.gl",
+  "before": "qa/luma-webgpu-shared-mesh",
+  "branch": "qa/luma-texture-transform-rotation-shared-mesh",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 560],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 7.6, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "reference": "screenshot/screenshot.jpg",
+  "compareBackends": true,
+  "review": "KHR_texture_transform left to luma.gl (loadOptions). Bottom row, left to right: rotation, scale, all three. Before: the rotation panel's arrow points at the red marker (the model's README: rotation applied in the opposite direction) and the combined panel's arrow misses the green marker. After: both arrows point at their green markers, as in the screenshot. The offset row and the scale panel are the same before and after.",
+  "notes": "The fix is qa/luma-texture-transform-rotation (cut from master). This case runs it stacked on qa/luma-webgpu-shared-mesh (before is that branch, after is the same plus the fix) because the model draws its marker meshes from several nodes, and on WebGPU master only the last node's copy of each marker is drawn: without it the rotation and scale panels have no green marker on WebGPU. That branch does not touch materials."
+}

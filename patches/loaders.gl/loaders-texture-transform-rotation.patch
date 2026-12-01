@@ -1,0 +1,47 @@
+From ff1b73748a1e0cb8c5f4d47f6645b3e7df0f1128 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:50:14 -0800
+Subject: [PATCH] fix(gltf): KHR_texture_transform bakes rotations in the
+ direction the extension expects
+
+makeTransformationMatrix built the rotation from the GLSL sample in the
+KHR_texture_transform README, mat3(cos, sin, 0, -sin, cos, 0, 0, 0, 1). Read as
+GLSL (column-major), that is u' = cos u - sin v, v' = sin u + cos v. glTF
+texture space is V-down, and the extension's text and example JSON need the
+other sign, u' = cos u + sin v, v' = -sin u + cos v: the rotation the Khronos
+sample viewer and three.js apply, and the one TextureTransformTest and
+TextureTransformMultiTest expect. The sample code's error is
+KhronosGroup/glTF#1563.
+
+On those two models the baked coordinates of every rotated texture matched the
+README sample to 6e-8 and missed the expected ones by up to 0.89 in UV units;
+now they match the expected ones to 6e-8. Offsets and scales are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../scene/src/gltf/lib/extensions/KHR_texture_transform.ts  | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts b/modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts
+index 6f5a394..ed96dd9 100644
+--- a/modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts
++++ b/modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts
+@@ -369,11 +369,13 @@ function createAttribute(
+ function makeTransformationMatrix(extensionData: TextureInfo): Matrix3 {
+   const {offset = [0, 0], rotation = 0, scale = [1, 1]} = extensionData;
+   const translationMatrix = new Matrix3().set(1, 0, 0, 0, 1, 0, offset[0], offset[1], 1);
++  // Column-major: u' = cos * u + sin * v, v' = -sin * u + cos * v, counter-clockwise in glTF's
++  // V-down texture space. The README's GLSL sample has the sines swapped (KhronosGroup/glTF#1563).
+   const rotationMatrix = scratchRotationMatrix.set(
+     Math.cos(rotation),
+-    Math.sin(rotation),
+-    0,
+     -Math.sin(rotation),
++    0,
++    Math.sin(rotation),
+     Math.cos(rotation),
+     0,
+     0,
+-- 
+2.50.1
+
