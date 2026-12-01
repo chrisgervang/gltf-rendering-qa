@@ -1,0 +1,55 @@
+{
+  "id": "luma-draw-cost",
+  "title": "engine: where the CPU time of a ScenegraphLayer frame goes, with the uniform upload fix (observation, CarConcept)",
+  "repo": "luma.gl",
+  "branch": null,
+  "before": "qa/luma-upload-changed-uniforms",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 15,
+    "zoom": 7.4,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "measure": {
+    "frames": 300,
+    "warmup": 20,
+    "rounds": 3,
+    "profile": true
+  },
+  "review": "timing.json: CPU profile of the forced redraws per backend, self and inclusive time per function as a share of Deck.redraw.",
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "notes": "Observation with the uniform fix applied (before is qa/luma-upload-changed-uniforms; no after). Same scene as luma-upload-changed-uniforms. Profile: npm run qa -- --case luma-draw-cost --measure. The profiler slows the frames, so read its milliseconds as shares."
+}
