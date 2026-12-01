@@ -1,0 +1,157 @@
+From 9623c5de199de7304cc4649bcc01c084571deb36 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:02 -0800
+Subject: [PATCH] perf(engine): upload only the shader modules whose uniforms
+ changed
+
+On WebGPU, Model.draw() calls updateShaderInputs() for every draw, and it
+handed every module's uniforms to UniformStore.setUniforms(), which flattens
+each block before it can tell nothing changed. Material.updateShaderInputs()
+did the same for the material's blocks. For a glTF PBR model that re-packed
+the pbrMaterial, lighting, pbrScene and pbrProjection blocks on every draw,
+with no change at all.
+
+ShaderInputs now counts a version per module, bumped when setProps replaces
+its values; Model and Material keep the versions they last packed and pass
+only the changed modules. The rendered frame is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/material/material.ts      |  8 +++++-
+ modules/engine/src/model/gpu-vector-model.ts | 11 +++++++-
+ modules/engine/src/shader-inputs.ts          | 29 +++++++++++++++++++-
+ 3 files changed, 45 insertions(+), 3 deletions(-)
+
+diff --git a/modules/engine/src/material/material.ts b/modules/engine/src/material/material.ts
+index 9888324b..75140abd 100644
+--- a/modules/engine/src/material/material.ts
++++ b/modules/engine/src/material/material.ts
+@@ -99,6 +99,8 @@ export class Material<
+   readonly bindings: Record<string, MaterialBinding> = {};
+ 
+   private _uniformStore: UniformStore;
++  /** Module uniform versions last packed into this material's uniform store. */
++  private _uploadedUniformVersions: Record<string, number> = {};
+   private _bindGroupCacheToken: object = {};
+   private _dynamicResourceGenerations: Record<string, number> = {};
+ 
+@@ -120,6 +122,7 @@ export class Material<
+     ) as {[P in keyof TModuleProps]?: ShaderModule[] extends never ? never : any};
+     this.shaderInputs = props.shaderInputs || new ShaderInputs<TModuleProps>(moduleMap);
+     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
++    this._uploadedUniformVersions = {};
+ 
+     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
+       if (this.ownsModule(moduleName) && shaderModuleHasUniforms(module)) {
+@@ -185,7 +188,10 @@ export class Material<
+    * uploads with subsequent draw commands.
+    */
+   updateShaderInputs(commandEncoder?: CommandEncoder): void {
+-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
++    this._uniformStore.setUniforms(
++      this.shaderInputs.getChangedUniformValues(this._uploadedUniformVersions),
++      commandEncoder
++    );
+     const didChange = this._setOwnedBindings(this.shaderInputs.getBindingValues());
+     if (didChange) {
+       this._bindGroupCacheToken = {};
+diff --git a/modules/engine/src/model/gpu-vector-model.ts b/modules/engine/src/model/gpu-vector-model.ts
+index 840b5fb6..f15329f4 100644
+--- a/modules/engine/src/model/gpu-vector-model.ts
++++ b/modules/engine/src/model/gpu-vector-model.ts
+@@ -362,6 +362,8 @@ export class GPUVectorModel {
+   _attributeInfos: Record<string, AttributeInfo> = {};
+   protected props: Required<GPUVectorModelProps>;
+   private batchUniformBuffer?: BatchUniformBuffer;
++  /** Module uniform versions last packed into this model's uniform store. */
++  private _uploadedUniformVersions: Record<string, number> = {};
+   private geometryVectorBindings!: GPUVectorBindings;
+   private attributeVectorBindings!: GPUVectorBindings;
+   private explicitBufferLayout: BufferLayout[] = [];
+@@ -1357,6 +1359,7 @@ export class GPUVectorModel {
+   setShaderInputs(shaderInputs: ShaderInputs): void {
+     this.shaderInputs = shaderInputs;
+     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
++    this._uploadedUniformVersions = {};
+     // Create uniform buffer bindings for all modules that actually have uniforms
+     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
+       if (shaderModuleHasUniforms(module) && this._usesManagedUniformBuffer(moduleName)) {
+@@ -1376,7 +1379,13 @@ export class GPUVectorModel {
+    * subsequent draw commands.
+    */
+   updateShaderInputs(commandEncoder?: CommandEncoder): void {
+-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
++    // Re-pack only the modules whose values changed since the last upload: draw() calls this for
++    // every draw on WebGPU, and flattening every block of a PBR model each time is wasted work
++    // when nothing has changed.
++    this._uniformStore.setUniforms(
++      this.shaderInputs.getChangedUniformValues(this._uploadedUniformVersions),
++      commandEncoder
++    );
+     this.setBindings(this._getShaderInputBindings());
+     // TODO - this is already tracked through buffer/texture update times?
+     this.setNeedsRedraw('shaderInputs');
+diff --git a/modules/engine/src/shader-inputs.ts b/modules/engine/src/shader-inputs.ts
+index 30a78a5f..3829067d 100644
+--- a/modules/engine/src/shader-inputs.ts
++++ b/modules/engine/src/shader-inputs.ts
+@@ -58,6 +58,8 @@ export class ShaderInputs<
+   moduleBindings: Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
+   /** Stores shader resource bindings that are not owned by a shader module. */
+   directBindings: Record<string, ShaderInputBinding> = {};
++  /** Incremented each time a module's uniform values are replaced, so uploads can skip unchanged modules. */
++  moduleUniformVersions: Record<string, number> = {};
+   /** Tracks if uniforms have changed */
+   // moduleUniformsChanged: Record<keyof ShaderPropsT, false | string>;
+ 
+@@ -144,7 +146,7 @@ export class ShaderInputs<
+           module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+         );
+         this.moduleBindings[moduleName] = {...oldBindings, ...bindings};
+-        // this.moduleUniformsChanged ||= moduleName;
++        this._bumpUniformVersion(moduleName as string);
+       }
+ 
+       // console.log(`setProps(${String(moduleName)}`, moduleName, this.moduleUniforms[moduleName])
+@@ -175,6 +177,26 @@ export class ShaderInputs<
+   }
+ 
+   /** Get all uniform values for all modules */
++  /**
++   * Returns the uniform values of the modules whose values were replaced since the versions
++   * recorded in `seen`, and records the current versions there. A caller that uploads uniforms
++   * every draw passes its own `seen` map and re-packs only what changed.
++   */
++  getChangedUniformValues(
++    seen: Record<string, number>
++  ): Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> {
++    const changed: Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> =
++      {};
++    for (const [moduleName, version] of Object.entries(this.moduleUniformVersions)) {
++      if (seen[moduleName] !== version) {
++        changed[moduleName as keyof ShaderPropsT] =
++          this.moduleUniforms[moduleName as keyof ShaderPropsT];
++        seen[moduleName] = version;
++      }
++    }
++    return changed;
++  }
++
+   getUniformValues(): Partial<
+     Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
+   > {
+@@ -229,6 +251,11 @@ export class ShaderInputs<
+       module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+     );
+     this.moduleBindings[moduleName] = {};
++    this._bumpUniformVersion(moduleName as string);
++  }
++
++  _bumpUniformVersion(moduleName: string): void {
++    this.moduleUniformVersions[moduleName] = (this.moduleUniformVersions[moduleName] || 0) + 1;
+   }
+ }
+ 
+-- 
+2.50.1
+

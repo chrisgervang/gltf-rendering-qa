@@ -1,0 +1,172 @@
+From fc0bbcec2fc03053a56f1d6dc2dc9a000d569668 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:29 -0800
+Subject: [PATCH 1/2] fix(mesh-layers): sample Y-up IBL environments with
+ converted Z-up vectors
+
+ScenegraphLayer's PBR normals and reflection vectors are in deck.gl common
+space (+Z up), but prefiltered environments, environmentRotation and the
+glTF convention are +Y up, so a lat/lng scene lit by an equirectangular
+environment saw its sky on north-facing surfaces and its ground on
+south-facing ones. The GLSL source of scenegraphPbrMaterial now converts
+(x, y, z) -> (x, z, -y) before the environment lookups (getIBLContribution
+and the diffuse-transmission IBL term), and ScenegraphLayer uses that module
+on WebGL as well as WebGPU. The WGSL lookups are not converted yet.
+
+With a synthetic environment that is red above the horizon and green below,
+up-facing surfaces should be red and down-facing ones green.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/scenegraph-layer/scenegraph-layer.ts  | 11 ++++----
+ .../scenegraph-pbr-material.ts                | 26 ++++++++++++++++++-
+ 2 files changed, 30 insertions(+), 7 deletions(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..8ae7bea 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -14,7 +14,6 @@ import {
+   _deepEqual as deepEqual
+ } from '@deck.gl/core';
+ import {type Device, type RenderPipelineParameters} from '@luma.gl/core';
+-import {pbrMaterial} from '@luma.gl/shaders';
+ import {ScenegraphNode, GroupNode, ModelNode, Model} from '@luma.gl/engine';
+ import {
+   GLTFAnimator,
+@@ -228,11 +227,11 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     const isWebGPU = this.context.device?.type === 'webgpu';
+ 
+     if (this.props._lighting === 'pbr') {
+-      // The stock pbrMaterial module supplies the existing GLSL PBR path.
+-      // WebGPU uses a Scenegraph-specific wrapper because its WGSL source must
+-      // adapt the PBR position/normal inputs and camera binding to deck.gl's
+-      // project module.
+-      pbr = isWebGPU ? scenegraphPbrMaterial : pbrMaterial;
++      // A Scenegraph-specific wrapper of luma's pbrMaterial: its WGSL source adapts
++      // the PBR position/normal inputs and camera binding to deck.gl's project
++      // module, and its GLSL source converts Z-up vectors before sampling the Y-up
++      // environment (the WGSL lookups are not converted yet).
++      pbr = scenegraphPbrMaterial;
+       defines.LIGHTING_PBR = 1;
+     } else if (isWebGPU) {
+       // The flat WGSL path can still sample a glTF base-color texture, so it
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
+index 3639319..6ece431 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
+@@ -30,11 +30,35 @@ const source = (pbrMaterial.source as string)
+   )
+   .replace(/pbrProjection\.camera/g, 'project.cameraPosition');
+ 
++// Image-based lighting environments follow the glTF convention (+Y up), but the normals
++// and reflection vectors here are in deck.gl common space (+Z up). Convert before the
++// environment lookups: (x, y, z) common -> (x, z, -y) environment.
++const fs = replaceOnce(
++  replaceOnce(
++    pbrMaterial.fs as string,
++    'vec3 getIBLContribution(PBRInfo pbrInfo, vec3 n, vec3 reflection)\n{',
++    `vec3 getIBLContribution(PBRInfo pbrInfo, vec3 n, vec3 reflection)
++{
++  n = vec3(n.x, n.z, -n.y);
++  reflection = vec3(reflection.x, reflection.z, -reflection.y);`
++  ),
++  'vec3 oppositeNormal = vec3(environmentRotation * -pbrInfo.n.xz, -pbrInfo.n.y).xzy;',
++  `vec3 environmentN = vec3(pbrInfo.n.x, pbrInfo.n.z, -pbrInfo.n.y);
++  vec3 oppositeNormal = vec3(environmentRotation * -environmentN.xz, -environmentN.y).xzy;`
++);
++
++function replaceOnce(text: string, search: string, replacement: string): string {
++  // The luma.gl PBR source changed shape; update the search text.
++  if (!text.includes(search)) throw new Error('scenegraphPbrMaterial: shader patch target missing');
++  return text.replace(search, replacement);
++}
++
+ export const scenegraphPbrMaterial: ShaderModule<
+   PBRMaterialProps,
+   PBRMaterialUniforms,
+   PBRMaterialBindings
+ > = {
+   ...pbrMaterial,
+-  source
++  source,
++  fs
+ };
+-- 
+2.50.1
+
+
+From 5fb8cc0d6bb9356eba223257274688ac05d0c040 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:29 -0800
+Subject: [PATCH 2/2] fix(mesh-layers): sample Y-up IBL environments with
+ converted Z-up vectors in WGSL
+
+The GLSL source of scenegraphPbrMaterial converts deck.gl's Z-up normals and
+reflection vectors to the environment's Y-up frame before the image-based
+lighting lookups. The WGSL source did not, so on WebGPU a lat/lng scene saw
+its sky on north-facing surfaces and its ground on south-facing ones. WGSL
+parameters are immutable, so getIBLContribution takes the common-space
+vectors under new names and converts them into the names the body uses; the
+diffuse-transmission lookup converts its normal the same way.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/scenegraph-layer/scenegraph-layer.ts   |  4 ++--
+ .../scenegraph-pbr-material.ts                 | 18 +++++++++++++++++-
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 8ae7bea..49047e5 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -229,8 +229,8 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     if (this.props._lighting === 'pbr') {
+       // A Scenegraph-specific wrapper of luma's pbrMaterial: its WGSL source adapts
+       // the PBR position/normal inputs and camera binding to deck.gl's project
+-      // module, and its GLSL source converts Z-up vectors before sampling the Y-up
+-      // environment (the WGSL lookups are not converted yet).
++      // module, and both sources convert Z-up vectors before sampling the Y-up
++      // environment.
+       pbr = scenegraphPbrMaterial;
+       defines.LIGHTING_PBR = 1;
+     } else if (isWebGPU) {
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
+index 6ece431..b4b7a19 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-pbr-material.ts
+@@ -11,7 +11,7 @@ import type {
+   ShaderModule
+ } from '@luma.gl/shaders';
+ 
+-const source = (pbrMaterial.source as string)
++const wgsl = (pbrMaterial.source as string)
+   .replace(
+     /fn pbr_setPositionNormalTangentUV\([\s\S]*?\n}\n/,
+     `fn pbr_setPositionNormalTangentUV(position: vec4f, normal: vec4f, tangent: vec4f, uv: vec2f)
+@@ -33,6 +33,22 @@ const source = (pbrMaterial.source as string)
+ // Image-based lighting environments follow the glTF convention (+Y up), but the normals
+ // and reflection vectors here are in deck.gl common space (+Z up). Convert before the
+ // environment lookups: (x, y, z) common -> (x, z, -y) environment.
++const source = replaceOnce(
++  replaceOnce(
++    wgsl,
++    'fn getIBLContribution(pbrInfo: PBRInfo, n: vec3f, reflection: vec3f) -> vec3f\n{',
++    `fn getIBLContribution(pbrInfo: PBRInfo, commonN: vec3f, commonReflection: vec3f) -> vec3f
++{
++  let n = vec3f(commonN.x, commonN.z, -commonN.y);
++  let reflection = vec3f(commonReflection.x, commonReflection.z, -commonReflection.y);`
++  ),
++  `let rotatedNormal = environmentRotation * -pbrInfo.n.xz;
++  let oppositeNormal = vec3f(rotatedNormal.x, -pbrInfo.n.y, rotatedNormal.y);`,
++  `let environmentN = vec3f(pbrInfo.n.x, pbrInfo.n.z, -pbrInfo.n.y);
++  let rotatedNormal = environmentRotation * -environmentN.xz;
++  let oppositeNormal = vec3f(rotatedNormal.x, -environmentN.y, rotatedNormal.y);`
++);
++
+ const fs = replaceOnce(
+   replaceOnce(
+     pbrMaterial.fs as string,
+-- 
+2.50.1
+

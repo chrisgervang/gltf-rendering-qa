@@ -1,0 +1,69 @@
+From ea6f97c4029d4c8168eaeda927966abeb519ea77 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:11:58 -0800
+Subject: [PATCH] fix(core): keep each model's own depth bias on WebGPU
+
+Layer._drawLayer composed every WebGPU model's parameters from what the
+previous draw had left on the model, then stamped the layer's polygon offset
+over depthBias and depthBiasSlopeScale. A model's own depth bias, set by its
+owner after creation, was replaced by the layer's offset (0 by default) on the
+first draw. On WebGL the same model keeps its bias, because luma applies the
+model's depthBias over the polygon offset set for the layer.
+
+The WebGPU branch now records each model's parameters the first time a layer
+draws it and composes from those: the model's own depth bias wins, the layer's
+polygon offset applies to models without one, and the layer's pipeline
+parameters go on top. Parameters left by an earlier draw no longer accumulate.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts | 24 ++++++++++++++++++------
+ 1 file changed, 18 insertions(+), 6 deletions(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 2e8d3ee..33e7ea7 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1978,6 +1978,9 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+     : {pipelineParameters};
+ }
+ 
++/** Each model's parameters before a layer first drew it: what its owner set (glTF materials, apps). */
++const ownModelParameters = new WeakMap<LumaGPUVectorModel, LumaParameters>();
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1986,14 +1989,23 @@ function applyModelParameters(
+ ): void {
+   for (const model of models) {
+     if (model.device.type === 'webgpu') {
+-      // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++      // Compose from the model's own parameters, not from what the previous draw left behind.
++      // A model's own depth bias wins over the layer's polygon offset, as on WebGL, where luma
++      // applies the model's depthBias over the polygon offset set for the layer.
++      let own = ownModelParameters.get(model);
++      if (!own) {
++        own = model.parameters;
++        ownModelParameters.set(model, own);
++      }
++      const ownBias = own.depthBias !== undefined || own.depthBiasSlopeScale !== undefined;
+       model.setParameters({
+-        ...model.parameters,
++        ...own,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+-        ...(model.topology.startsWith('triangle') && {
+-          depthBias: Math.round(polygonOffset[1]),
+-          depthBiasSlopeScale: polygonOffset[0]
+-        }),
++        ...(model.topology.startsWith('triangle') &&
++          !ownBias && {
++            depthBias: Math.round(polygonOffset[1]),
++            depthBiasSlopeScale: polygonOffset[0]
++          }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
+     } else {
+-- 
+2.50.1
+

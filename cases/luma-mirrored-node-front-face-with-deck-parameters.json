@@ -1,0 +1,13 @@
+{
+  "id": "luma-mirrored-node-front-face-with-deck-parameters",
+  "title": "gltf: clockwise front faces under mirrored nodes, with deck.gl keeping glTF material parameters on WebGL",
+  "repo": "luma.gl",
+  "branch": "qa/luma-mirrored-node-front-face",
+  "base": {"deck.gl": "qa/deck-material-pipeline-parameters"},
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "review": "The same comparison as luma-mirrored-node-front-face, with deck.gl's qa/deck-material-pipeline-parameters under both variants. On deck.gl master, Layer replaces every model's parameters before each WebGL draw, which drops both the glTF cull mode and the clockwise front face the luma.gl fix sets, so on WebGL the luma.gl change alone draws nothing different. Here only luma.gl differs between before and after."
+}

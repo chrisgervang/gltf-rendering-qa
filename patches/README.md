@@ -1,0 +1,37 @@
+# Fix patches
+
+One patch file per case, `patches/<repo>/<case-id>.patch`, made with `git format-patch` from the
+branch `qa/<case-id>` against the master commit in `../versions.json`. `npm run upstream`
+recreates the branches from these files.
+
+The fixes were first written against deck.gl `98bcf7f`, luma.gl `7c7b377` and loaders.gl
+`e446093` (master on 2026-11-29). They were rebased onto master of 2026-11-30 (deck.gl `52a139b`,
+luma.gl `aa7dd81`, loaders.gl `e21cb59`) on 2026-11-30, each alone, with `git am -3`. Between the
+two bases deck.gl master changed only `modules/react`, and luma.gl master changed
+`webgpu-device.ts` (checked submissions) and a README, so no patch needed a manual rebase and none
+is already fixed upstream. Commit messages were rewritten to describe the change only; code is
+unchanged except one comment in `luma-upload-changed-uniforms`, which lost a timing figure.
+
+| Case id | Repo | Branch tip | Commits | Size | How it applied on master |
+| --- | --- | --- | --- | --- | --- |
+| `deck-pbr-view-vector` | deck.gl | `873e11e` | 1 | 1 file, +7 −2 | Cleanly |
+| `deck-ibl-up-axis` | deck.gl | `f0c44c3` | 1 | 2 files, +30 −7 | Cleanly |
+| `deck-material-pipeline-parameters` | deck.gl | `57788e4` | 1 | 1 file, +7 | Cleanly |
+| `deck-webgpu-depth-bias` | deck.gl | `ea6f97c` | 1 | 1 file, +18 −6 | Cleanly |
+| `deck-ibl-up-axis-wgsl` | deck.gl | `5fb8cc0` | 2 | 2 files, +47 −8 | Not alone: it edits the GLSL conversion that `deck-ibl-up-axis` adds to `scenegraph-pbr-material.ts`. Stacked on `deck-ibl-up-axis` (2 commits); both apply cleanly in that order |
+| `deck-wgsl-front-facing` | deck.gl | `34bd04c` | 1 | 1 file, +5 −1 | Cleanly |
+| `deck-webgpu-model-depth-state` | deck.gl | `5f8edfb` | 2 | 3 files, +32 −13 | Not alone: it composes with the per-model parameter snapshot (`ownModelParameters`) that `deck-webgpu-depth-bias` adds to `layer.ts`. Stacked on `deck-webgpu-depth-bias` (2 commits); both apply cleanly in that order |
+| `luma-upload-changed-uniforms` | luma.gl | `9623c5d` | 1 | 3 files, +45 −3 | Cleanly |
+| `luma-pbr-map-enabled-flags` | luma.gl | `2fe2632` | 1 | 2 files, +43 −30 | Cleanly |
+| `luma-mirrored-node-front-face` | luma.gl | `6188118` | 1 | 1 file, +24 −1 | Cleanly |
+| `luma-webgpu-msaa` | luma.gl | `8b21f5b` | 1 | 4 files, +57 −4 | Cleanly |
+| `luma-pipeline-depth-format` | luma.gl | `1dd019d` | 1 | 1 file, +2 −1 | Cleanly |
+
+For the two stacked cases, a case file can set `"before": "qa/<dependency>"` so that before and
+after differ by the case's own commit only (see the README's case format).
+
+Dependencies between fixes in different repos are not visible in this table. One is known:
+`luma-mirrored-node-front-face` changes nothing on WebGL in deck.gl unless
+`deck-material-pipeline-parameters` is also in place, because deck.gl's Layer replaces each
+model's pipeline parameters (front face included) before every WebGL draw. See
+`cases/luma-mirrored-node-front-face-with-deck-parameters.json`.

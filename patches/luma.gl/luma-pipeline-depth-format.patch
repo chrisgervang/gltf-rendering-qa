@@ -1,0 +1,38 @@
+From 1dd019de5ae985574427f2a3ad91f8406c8cef43 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:07 -0800
+Subject: [PATCH] fix(core): a pipeline's depth format follows the attachment
+ it draws into
+
+getPipelineDepthStencilFormat preferred parameters.depthFormat over the
+depth attachment format that GPUVectorModel syncs from each render pass.
+glTF models carry depthFormat 'depth24plus' in their default parameters, so
+in a pass with any other depth format (a depth32float shadow map) every glTF
+pipeline was incompatible: WebGPU rejected SetPipeline and the whole command
+buffer. The attachment format now wins, as it already did when stencil is
+in use; depthFormat remains the fallback before an attachment is known.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/api/adapter/resources/render-pipeline.ts | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/modules/core/src/api/adapter/resources/render-pipeline.ts b/modules/core/src/api/adapter/resources/render-pipeline.ts
+index f8a2bba7..bcf47991 100644
+--- a/modules/core/src/api/adapter/resources/render-pipeline.ts
++++ b/modules/core/src/api/adapter/resources/render-pipeline.ts
+@@ -91,9 +91,10 @@ export function getPipelineDepthStencilFormat(
+     (back.compare !== undefined && back.compare !== 'always') ||
+     hasStencilWriteOperation(front) ||
+     hasStencilWriteOperation(back);
++  // The attachment the pipeline draws into decides; depthFormat is the fallback before one is known.
+   const format = usesStencil
+     ? (props.depthStencilAttachmentFormat ?? parameters.depthFormat ?? 'depth24plus-stencil8')
+-    : (parameters.depthFormat ?? props.depthStencilAttachmentFormat);
++    : (props.depthStencilAttachmentFormat ?? parameters.depthFormat);
+   if (format && usesStencil) {
+     const aspect = textureFormatDecoder.getInfo(format).attachment;
+     if (aspect !== 'stencil' && aspect !== 'depth-stencil') {
+-- 
+2.50.1
+

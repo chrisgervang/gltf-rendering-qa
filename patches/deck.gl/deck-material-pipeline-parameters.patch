@@ -1,0 +1,54 @@
+From 57788e47e12cea21b9a58ae67234eaeec1161d84 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:11:58 -0800
+Subject: [PATCH] fix(mesh-layers): keep glTF material pipeline parameters in
+ ScenegraphLayer on WebGL
+
+Layer._drawLayer calls model.setParameters(layerParameters) on every model
+before each WebGL draw, which replaces the parameters luma.gl derived from
+each glTF material: BLEND materials went back to writing depth, single-sided
+materials lost back-face culling, and per-model depth bias set after load
+was dropped. ScenegraphLayer now records each model's own parameters when
+the scenegraph is created and merges the layer's parameters over them at
+draw time.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../mesh-layers/src/scenegraph-layer/scenegraph-layer.ts   | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..b8906c2 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -219,6 +219,8 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     animator: GLTFAnimator | null;
+     materials?: {destroy(): void}[] | null;
+     models: Model[];
++    /** Each model's own pipeline parameters (glTF alpha mode, culling) at scenegraph creation. */
++    modelParameters: Map<Model, Model['parameters']>;
+     firstDrawSignaled: boolean;
+   } & Layer['state'];
+ 
+@@ -412,6 +414,7 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+         animator,
+         materials: scenegraphData?.materials || null,
+         models,
++        modelParameters: new Map(models.map(model => [model, model.parameters])),
+         firstDrawSignaled: false
+       });
+       this.getAttributeManager()?.invalidateAll();
+@@ -527,6 +530,10 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+       if (node instanceof ModelNode) {
+         const {model} = node;
+         model.setInstanceCount(numInstances);
++        // Layer._drawLayer replaced the parameters with the layer's on WebGL; restore the
++        // material's own (BLEND without depth writes, single-sided culling) underneath them.
++        const ownParameters = this.state.modelParameters?.get(model);
++        if (ownParameters) model.setParameters({...ownParameters, ...model.parameters});
+ 
+         const scenegraphProps: ScenegraphProps = {
+           rowIndexOffset: 0,
+-- 
+2.50.1
+

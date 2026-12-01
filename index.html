@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>glTF rendering QA</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #1a1a1a;
+        font: 13px/1.4 system-ui, sans-serif;
+      }
+      #scene {
+        position: relative;
+        overflow: hidden;
+      }
+      #status {
+        margin: 8px;
+        white-space: pre-wrap;
+      }
+      #index a {
+        display: block;
+        margin: 2px 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="status">loading</div>
+    <div id="index"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

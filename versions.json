@@ -1,0 +1,44 @@
+{
+  "about": "What this project runs. libraries: the upstream master commits the before renders use and the qa/<case-id> branches are cut from (npm run upstream). models: the Khronos glTF-Sample-Assets commit and the folders checked out (npm run models).",
+  "libraries": {
+    "deck.gl": {
+      "repository": "https://github.com/visgl/deck.gl.git",
+      "branch": "master",
+      "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+      "date": "2026-11-30"
+    },
+    "luma.gl": {
+      "repository": "https://github.com/visgl/luma.gl.git",
+      "branch": "master",
+      "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+      "date": "2026-11-30"
+    },
+    "loaders.gl": {
+      "repository": "https://github.com/visgl/loaders.gl.git",
+      "branch": "master",
+      "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+      "date": "2026-11-30"
+    }
+  },
+  "models": {
+    "repository": "https://github.com/KhronosGroup/glTF-Sample-Assets.git",
+    "commit": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+    "folders": [
+      "NegativeScaleTest",
+      "TwoSidedPlane",
+      "MetalRoughSpheres",
+      "MetalRoughSpheresNoTextures",
+      "AlphaBlendModeTest",
+      "CompareNormal",
+      "CompareBaseColor",
+      "NodePerformanceTest",
+      "TextureTransformTest",
+      "TextureTransformMultiTest",
+      "CarConcept",
+      "ClearCoatCarPaint",
+      "EnvironmentTest",
+      "NormalTangentMirrorTest",
+      "DamagedHelmet"
+    ]
+  }
+}

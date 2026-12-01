@@ -1,0 +1,48 @@
+From 34bd04cccaf90bb0487618dcc8e7b8d4747a5279 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:00 -0800
+Subject: [PATCH] fix(mesh-layers): flip back-face normals of double-sided glTF
+ materials on WebGPU
+
+luma's WGSL pbrMaterial flips the normal of a back face when DOUBLE_SIDED is
+defined and pbr_frontFacing is false, and luma's own glTF fragment entry point
+sets pbr_frontFacing from @builtin(front_facing). ScenegraphLayer's WGSL
+fragment entry point never set it, so it stayed true and every back face of a
+double-sided material was lit with the normal pointing away from the camera.
+GLSL is unaffected: the GLSL module reads gl_FrontFacing itself.
+
+The fragment entry point now takes @builtin(front_facing) and passes it to
+pbr_frontFacing under DOUBLE_SIDED.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/scenegraph-layer/scenegraph-layer.wgsl.ts           | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+index 5c157ab..701667f 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+@@ -104,7 +104,7 @@ fn vertexMain(
+ }
+ 
+ @fragment
+-fn fragmentMain(inputs: FragmentInputs) -> @location(0) vec4<f32> {
++fn fragmentMain(inputs: FragmentInputs, @builtin(front_facing) frontFacing: bool) -> @location(0) vec4<f32> {
+   fragmentGeometry.uv = inputs.vTexCoord;
+ 
+   if (picking.isActive > 0.5) {
+@@ -120,6 +120,10 @@ fn fragmentMain(inputs: FragmentInputs) -> @location(0) vec4<f32> {
+   var fragColor = inputs.vColor;
+ 
+ #ifdef LIGHTING_PBR
++#ifdef DOUBLE_SIDED
++  // pbrMaterial flips the normal of back faces of double-sided materials, as GLSL does with gl_FrontFacing.
++  pbr_frontFacing = frontFacing;
++#endif
+   fragmentInputs.pbr_vPosition = inputs.pbrPosition;
+   // scenegraphPbrMaterial uses the indexed UV fields from the current PBR module.
+   fragmentInputs.pbr_vUV0 = inputs.pbrUV;
+-- 
+2.50.1
+

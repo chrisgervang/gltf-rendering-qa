@@ -1,0 +1,167 @@
+From e0a556fc32443e0dcd899e152072fe1296993f69 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:30 -0800
+Subject: [PATCH 1/2] fix(core): keep each model's own depth bias on WebGPU
+
+Layer._drawLayer composed every WebGPU model's parameters from what the
+previous draw had left on the model, then stamped the layer's polygon offset
+over depthBias and depthBiasSlopeScale. A model's own depth bias, set by its
+owner after creation, was replaced by the layer's offset (0 by default) on the
+first draw. On WebGL the same model keeps its bias, because luma applies the
+model's depthBias over the polygon offset set for the layer.
+
+The WebGPU branch now records each model's parameters the first time a layer
+draws it and composes from those: the model's own depth bias wins, the layer's
+polygon offset applies to models without one, and the layer's pipeline
+parameters go on top. Parameters left by an earlier draw no longer accumulate.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts | 24 ++++++++++++++++++------
+ 1 file changed, 18 insertions(+), 6 deletions(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 2e8d3ee..33e7ea7 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1978,6 +1978,9 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+     : {pipelineParameters};
+ }
+ 
++/** Each model's parameters before a layer first drew it: what its owner set (glTF materials, apps). */
++const ownModelParameters = new WeakMap<LumaGPUVectorModel, LumaParameters>();
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1986,14 +1989,23 @@ function applyModelParameters(
+ ): void {
+   for (const model of models) {
+     if (model.device.type === 'webgpu') {
+-      // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++      // Compose from the model's own parameters, not from what the previous draw left behind.
++      // A model's own depth bias wins over the layer's polygon offset, as on WebGL, where luma
++      // applies the model's depthBias over the polygon offset set for the layer.
++      let own = ownModelParameters.get(model);
++      if (!own) {
++        own = model.parameters;
++        ownModelParameters.set(model, own);
++      }
++      const ownBias = own.depthBias !== undefined || own.depthBiasSlopeScale !== undefined;
+       model.setParameters({
+-        ...model.parameters,
++        ...own,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+-        ...(model.topology.startsWith('triangle') && {
+-          depthBias: Math.round(polygonOffset[1]),
+-          depthBiasSlopeScale: polygonOffset[0]
+-        }),
++        ...(model.topology.startsWith('triangle') &&
++          !ownBias && {
++            depthBias: Math.round(polygonOffset[1]),
++            depthBiasSlopeScale: polygonOffset[0]
++          }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
+     } else {
+-- 
+2.50.1
+
+
+From 5f8edfb84741d95ef0dd12155641992e37ce9b68 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:30 -0800
+Subject: [PATCH 2/2] fix(core): keep each model's own depth state on WebGPU
+
+On WebGPU, LayersPass merged depthWriteEnabled: true and depthCompare:
+'less-equal' into every layer's draw parameters, and Layer applied those over
+each model's own parameters. ScenegraphLayer also passed depthWriteEnabled:
+true as a glTF model option, which luma spreads over the material's
+parameters. Between the two, every glTF BLEND or transmission material and
+every model an app had turned into a transparent draw wrote depth on WebGPU.
+On WebGL the same models keep their own depth writes.
+
+The default depth state now goes under each model's own parameters (Layer
+applyModelParameters), and ScenegraphLayer passes only its depth compare. The
+blend factors stay in the layer defaults over the model's own, because the
+WebGPU layer shaders write premultiplied colour.
+
+Builds on "keep each model's own depth bias on WebGPU", which introduces the
+per-model parameter snapshot this change composes with.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts                          | 10 ++++++++++
+ modules/core/src/passes/layers-pass.ts                 |  5 ++---
+ .../src/scenegraph-layer/scenegraph-layer.ts           |  6 ++----
+ 3 files changed, 14 insertions(+), 7 deletions(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 33e7ea7..f165869 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1981,6 +1981,15 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+ /** Each model's parameters before a layer first drew it: what its owner set (glTF materials, apps). */
+ const ownModelParameters = new WeakMap<LumaGPUVectorModel, LumaParameters>();
+ 
++/**
++ * WebGPU pipelines must match the render pass's depth attachment, so every model gets depth state.
++ * A model's own depth state wins: a glTF BLEND material writes no depth.
++ */
++const WEBGPU_DEFAULT_DEPTH_PARAMETERS: LumaParameters = {
++  depthWriteEnabled: true,
++  depthCompare: 'less-equal'
++};
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1999,6 +2008,7 @@ function applyModelParameters(
+       }
+       const ownBias = own.depthBias !== undefined || own.depthBiasSlopeScale !== undefined;
+       model.setParameters({
++        ...WEBGPU_DEFAULT_DEPTH_PARAMETERS,
+         ...own,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+         ...(model.topology.startsWith('triangle') &&
+diff --git a/modules/core/src/passes/layers-pass.ts b/modules/core/src/passes/layers-pass.ts
+index 8e193e7..8248dcf 100644
+--- a/modules/core/src/passes/layers-pass.ts
++++ b/modules/core/src/passes/layers-pass.ts
+@@ -26,12 +26,11 @@ import type {PickingProps} from '@luma.gl/shaders';
+ 
+ export type Rect = {x: number; y: number; width: number; height: number};
+ 
+-// WebGPU complication: Matching attachment state of the renderpass requires including a depth buffer
++// WebGPU layer shaders write premultiplied colour, so these blend factors go over each model's own.
++// The default depth state goes under each model's own instead (Layer applyModelParameters).
+ const WEBGPU_DEFAULT_DRAW_PARAMETERS: RenderPipelineParameters = {
+   // Models retain pipeline state across mask and screen passes.
+   colorMask: 0xf,
+-  depthWriteEnabled: true,
+-  depthCompare: 'less-equal',
+   blendColorOperation: 'add',
+   blendColorSrcFactor: 'one',
+   blendColorDstFactor: 'one-minus-src-alpha',
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..859e52f 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -484,12 +484,10 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+       }
+     }
+ 
++    // deck.gl's depth test; depth writes stay the material's (a glTF BLEND material writes none).
+     const parameters =
+       this.context.device.type === 'webgpu'
+-        ? ({
+-            depthWriteEnabled: true,
+-            depthCompare: 'less-equal'
+-          } satisfies RenderPipelineParameters)
++        ? ({depthCompare: 'less-equal'} satisfies RenderPipelineParameters)
+         : undefined;
+ 
+     return {
+-- 
+2.50.1
+

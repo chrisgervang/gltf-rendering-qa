@@ -1,0 +1,58 @@
+From 873e11edb3b3cacb8d542fc03fdff82a2565b62d Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:11:56 -0800
+Subject: [PATCH] fix(mesh-layers): ScenegraphLayer PBR camera in the
+ projection-origin frame on WebGL
+
+draw() passed viewport.cameraPosition (absolute common space) as
+pbrProjection.camera, but the GLSL pbr_vPosition is the project module's
+common position, which is relative to the projection origin in offset modes
+(the case at city zoom and closer in a MapView). The view vector was then a
+constant direction from the world origin, so specular highlights, Fresnel
+and IBL reflections did not follow the camera. The WGSL wrapper already
+reads project.cameraPosition; this computes the same value for GLSL from the
+layer's project shader-module props.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../mesh-layers/src/scenegraph-layer/scenegraph-layer.ts | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..800a593 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -6,6 +6,7 @@ import type {FixedSizeList, Float, Int} from 'apache-arrow';
+ 
+ import {
+   Layer,
++  project,
+   project32,
+   color,
+   picking,
+@@ -507,7 +508,7 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     };
+   }
+ 
+-  draw({context}) {
++  draw({context, shaderModuleProps}) {
+     if (!this.state.scenegraph || (this.state.columns?.loading && !this.state.columns.length))
+       return;
+ 
+@@ -518,8 +519,12 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+ 
+     const {viewport, renderPass} = this.context;
+     const {sizeScale, sizeMinPixels, sizeMaxPixels, coordinateSystem} = this.props;
++    // pbr_vPosition is the project module's common-space position, which is relative to
++    // the projection origin in offset modes; the camera must be expressed the same way.
+     const pbrProjectionProps = {
+-      camera: viewport.cameraPosition as [number, number, number]
++      camera: (shaderModuleProps?.project
++        ? project.getUniforms(shaderModuleProps.project).cameraPosition
++        : viewport.cameraPosition) as [number, number, number]
+     };
+ 
+     const numInstances = this.getNumInstances();
+-- 
+2.50.1
+

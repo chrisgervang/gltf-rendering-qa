@@ -1,0 +1,75 @@
+From 6188118e62e619bd58997d078d63511bc44d1e5a Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:04 -0800
+Subject: [PATCH] fix(gltf): clockwise front faces under mirrored nodes
+
+glTF 2.0 section 3.7.4: when the determinant of a node's global transform is
+negative, the winding of its triangles is reversed. createScenegraphsFromGLTF
+kept every primitive at luma's counter-clockwise default, so under a mirrored
+node (a negative scale) culling removed the outside of single-sided meshes and
+double-sided shading flipped the outside normals inward. three.js handles this
+per object with frontFace.
+
+After the scenegraph is built, each scene is traversed once with world
+matrices and every triangle model under a negative determinant gets
+frontFace 'cw'. A model drawn under both a mirrored and an unmirrored node
+cannot be served by one pipeline state; that case logs a warning.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/gltf/parsers/parse-gltf.ts | 25 ++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/modules/engine/src/gltf/parsers/parse-gltf.ts b/modules/engine/src/gltf/parsers/parse-gltf.ts
+index b050dedf..042a4c6a 100644
+--- a/modules/engine/src/gltf/parsers/parse-gltf.ts
++++ b/modules/engine/src/gltf/parsers/parse-gltf.ts
+@@ -8,7 +8,7 @@ import {
+   type GLTFNodePostprocessed,
+   type GLTFPostprocessed
+ } from '../types/gltf-postprocessed-schema';
+-import {assert, Device, type Texture, type Buffer} from '@luma.gl/core';
++import {assert, Device, log, type Texture, type Buffer} from '@luma.gl/core';
+ import {
+   decodeMorphTargetAttribute,
+   Geometry,
+@@ -284,6 +284,7 @@ export function parseGLTF(
+       children
+     });
+   });
++  scenes.forEach(setMirroredFrontFaces);
+ 
+   return {
+     scenes,
+@@ -296,6 +297,28 @@ export function parseGLTF(
+   };
+ }
+ 
++/**
++ * glTF 2.0 (3.7.4): a node whose global transform has a negative determinant reverses the
++ * winding of its triangles, so its front faces are clockwise. Without this, culling removes the
++ * outside of a mirrored single-sided mesh, and double-sided shading flips its normals inward.
++ */
++function setMirroredFrontFaces(scene: GroupNode): void {
++  const frontFaces = new Map<ModelNode, 'cw' | 'ccw'>();
++  scene.traverse((node, {worldMatrix}) => {
++    if (!(node instanceof ModelNode) || !node.model.topology.startsWith('triangle')) return;
++    const frontFace = worldMatrix.determinant() < 0 ? 'cw' : 'ccw';
++    const previous = frontFaces.get(node);
++    if (previous && previous !== frontFace) {
++      // One model is drawn under a mirrored and an unmirrored node; one pipeline cannot serve both.
++      log.warn(`glTF mesh ${node.id} is drawn both mirrored and unmirrored`)();
++    }
++    frontFaces.set(node, frontFace);
++  });
++  for (const [node, frontFace] of frontFaces) {
++    if (frontFace === 'cw') node.model.setParameters({...node.model.parameters, frontFace});
++  }
++}
++
+ /** Records every uploaded source texture without taking ownership of borrowed IBL textures. */
+ function parseOwnedPBRMaterial(
+   device: Device,
+-- 
+2.50.1
+

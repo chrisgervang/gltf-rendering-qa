@@ -1,0 +1,36 @@
+{
+  "name": "gltf-rendering-qa",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Before/after renders of glTF rendering fixes in deck.gl and luma.gl, on public Khronos glTF test models, against upstream master run from source.",
+  "scripts": {
+    "upstream": "node scripts/upstream.mjs",
+    "models": "node scripts/models.mjs",
+    "serve": "node scripts/serve.mjs",
+    "qa": "node scripts/qa.mjs",
+    "aliases": "node scripts/aliases.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.5",
+    "@mapbox/tiny-sdf": "^2.0.7",
+    "@math.gl/core": "^5.0.5",
+    "@math.gl/dggs": "^5.0.5",
+    "@math.gl/earth": "^5.0.5",
+    "@math.gl/geometry": "^5.0.5",
+    "@math.gl/geospatial": "^5.0.5",
+    "@math.gl/sql": "^5.0.5",
+    "@math.gl/tasks": "^5.0.5",
+    "apache-arrow": "^21.2.0",
+    "earcut": "^2.2.4",
+    "gl-matrix": "^3.4.3",
+    "mjolnir.js": "^3.1.1",
+    "preact": "^10.17.0",
+    "probe.gl": "^5.0.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0",
+    "vite": "^7.0.0"
+  }
+}

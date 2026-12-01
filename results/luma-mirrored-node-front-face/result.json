@@ -1,0 +1,457 @@
+{
+  "case": "luma-mirrored-node-front-face",
+  "title": "gltf: clockwise front faces under mirrored nodes",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "review": "Compare the 'scale -1.0' row with the 'scale 1.0' row, and the right column of spheres (under a node with scale -1) with the left column. In the expected look (screenshot/screenshot-large.jpg in the model folder) both rows show green check marks and both sphere columns are lit the same way. A renderer that ignores the reversed winding under a negative determinant culls the wrong face (a red X in the second row) and lights the mirrored spheres from the inside.",
+  "generatedAt": "2026-12-01T00:28:58.174Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-mirrored-node-front-face",
+        "branch": "qa/luma-mirrored-node-front-face",
+        "commit": "6188118e62e619bd58997d078d63511bc44d1e5a",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:59401/?case=luma-mirrored-node-front-face&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "(default)": 11
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-mirrored-node-front-face/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:59405/?case=luma-mirrored-node-front-face&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 8,
+              "cw": 3
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "(default)": 11
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata",
+          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+        ],
+        "png": "results/luma-mirrored-node-front-face/webgl-after.png"
+      },
+      "rmse": 0
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:59401/?case=luma-mirrored-node-front-face&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-mirrored-node-front-face/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:59405/?case=luma-mirrored-node-front-face&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 8,
+              "cw": 3
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 8,
+              "cw": 3
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
+          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+        ],
+        "png": "results/luma-mirrored-node-front-face/webgpu-after.png"
+      },
+      "rmse": 0.0379926
+    }
+  }
+}

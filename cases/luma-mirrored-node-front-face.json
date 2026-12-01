@@ -1,0 +1,11 @@
+{
+  "id": "luma-mirrored-node-front-face",
+  "title": "gltf: clockwise front faces under mirrored nodes",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "review": "Compare the 'scale -1.0' row with the 'scale 1.0' row, and the right column of spheres (under a node with scale -1) with the left column. In the expected look (screenshot/screenshot-large.jpg in the model folder) both rows show green check marks and both sphere columns are lit the same way. A renderer that ignores the reversed winding under a negative determinant culls the wrong face (a red X in the second row) and lights the mirrored spheres from the inside."
+}

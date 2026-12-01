@@ -1,0 +1,189 @@
+From 8b21f5b86163e2e7a75b912422c0183cae71b44c Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:05 -0800
+Subject: [PATCH] feat(webgpu): 4x MSAA for canvas contexts; pipelines match
+ the framebuffer's sample count
+
+A WebGL context antialiases its default framebuffer (antialias defaults to
+true); a WebGPU canvas has no such switch, so the same scene drew with jagged
+silhouettes on WebGPU. WebGPUFramebuffer could already resolve private
+multisampled colours into its public views, but the canvas context never
+asked for them, and every pipeline had to name its sampleCount by hand.
+
+- CanvasContextProps.samples (1 or 4, default 1). With 4, the WebGPU canvas
+  context keeps a multisampled colour target and a multisampled depth target
+  at the drawing-buffer size; each frame's default framebuffer draws into them
+  and resolves into the canvas texture.
+- GPUVectorModel reads the sample count of the framebuffer it draws into,
+  as it already does for attachment formats, and builds its pipeline with
+  that count unless the model sets sampleCount itself.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../core/src/api/adapter/canvas-surface.ts    |  7 ++++
+ .../adapter/resources/webgpu-framebuffer.ts   |  6 +++-
+ .../webgpu/adapter/webgpu-canvas-context.ts   | 33 +++++++++++++++++--
+ modules/engine/src/model/gpu-vector-model.ts  | 15 ++++++++-
+ 4 files changed, 57 insertions(+), 4 deletions(-)
+
+diff --git a/modules/core/src/api/adapter/canvas-surface.ts b/modules/core/src/api/adapter/canvas-surface.ts
+index a2e99c72..4a195375 100644
+--- a/modules/core/src/api/adapter/canvas-surface.ts
++++ b/modules/core/src/api/adapter/canvas-surface.ts
+@@ -48,6 +48,12 @@ export type CanvasContextProps = {
+   colorFormat?: 'rgba8unorm' | 'bgra8unorm' | 'rgba16float';
+   /** Whether WebGPU presentation preserves colors brighter than SDR white. */
+   toneMapping?: 'standard' | 'extended';
++  /**
++   * WebGPU: samples per pixel of the default framebuffer. 4 draws into multisampled color and
++   * depth targets that resolve into the canvas texture, like a WebGL context with `antialias`.
++   * Pipelines drawn into it take the count from the framebuffer.
++   */
++  samples?: 1 | 4;
+   /** Whether to track position changes. Calls this.device.onPositionChange */
+   trackPosition?: boolean;
+ };
+@@ -92,6 +98,7 @@ export abstract class CanvasSurface {
+     colorSpace: 'srgb',
+     colorFormat: undefined!,
+     toneMapping: 'standard',
++    samples: 1,
+     trackPosition: false
+   };
+ 
+diff --git a/modules/core/src/webgpu/adapter/resources/webgpu-framebuffer.ts b/modules/core/src/webgpu/adapter/resources/webgpu-framebuffer.ts
+index b5829cd9..b957c257 100644
+--- a/modules/core/src/webgpu/adapter/resources/webgpu-framebuffer.ts
++++ b/modules/core/src/webgpu/adapter/resources/webgpu-framebuffer.ts
+@@ -53,9 +53,13 @@ export class WebGPUFramebuffer extends Framebuffer {
+    */
+   _reinitialize(
+     colorAttachment: WebGPUTextureView,
+-    depthStencilAttachment: WebGPUTextureView | null
++    depthStencilAttachment: WebGPUTextureView | null,
++    multisampledColorAttachment: WebGPUTextureView | null = null
+   ): void {
+     this.colorAttachments[0] = colorAttachment;
++    // The canvas context owns the multisampled target; render passes resolve it into the canvas texture.
++    this.multisampledColors = multisampledColorAttachment ? [multisampledColorAttachment] : [];
++    this.props.samples = multisampledColorAttachment ? 4 : 1;
+     // @ts-expect-error Internal-only canvas wrapper reuse mutates this otherwise-readonly attachment.
+     this.depthStencilAttachment = depthStencilAttachment;
+     this.width = colorAttachment.texture.width;
+diff --git a/modules/core/src/webgpu/adapter/webgpu-canvas-context.ts b/modules/core/src/webgpu/adapter/webgpu-canvas-context.ts
+index 86525f36..01d99757 100644
+--- a/modules/core/src/webgpu/adapter/webgpu-canvas-context.ts
++++ b/modules/core/src/webgpu/adapter/webgpu-canvas-context.ts
+@@ -28,6 +28,8 @@ export class WebGPUCanvasContext extends CanvasContext {
+   private readonly previousConfiguration: GPUCanvasConfiguration | null;
+   private colorAttachment: WebGPUTexture | null = null;
+   private depthStencilAttachment: WebGPUTexture | null = null;
++  /** Multisampled color target resolved into the canvas texture when `samples` is 4. */
++  private multisampledColorAttachment: WebGPUTexture | null = null;
+   private framebuffer: WebGPUFramebuffer | null = null;
+ 
+   get [Symbol.toStringTag](): string {
+@@ -66,6 +68,8 @@ export class WebGPUCanvasContext extends CanvasContext {
+       this.depthStencilAttachment.destroy();
+       this.depthStencilAttachment = null;
+     }
++    this.multisampledColorAttachment?.destroy();
++    this.multisampledColorAttachment = null;
+     // Return the canvas as luma.gl found it. Unconfiguring releases the canvas textures,
+     // which would otherwise stay alive with an application-owned GPUDevice.
+     if (this.previousConfiguration) {
+@@ -174,7 +178,8 @@ export class WebGPUCanvasContext extends CanvasContext {
+       });
+       this.framebuffer._reinitialize(
+         currentColorAttachment.view,
+-        options?.depthStencilFormat ? this.depthStencilAttachment?.view || null : null
++        options?.depthStencilFormat ? this.depthStencilAttachment?.view || null : null,
++        this.props.samples === 4 ? this._createMultisampledColorAttachment(currentColorAttachment).view : null
+       );
+       return this.framebuffer;
+     } finally {
+@@ -229,16 +234,40 @@ export class WebGPUCanvasContext extends CanvasContext {
+       this.depthStencilAttachment.format !== depthStencilFormat;
+     if (needsNewDepthStencilAttachment) {
+       this.depthStencilAttachment?.destroy();
++      const multisampled = this.props.samples === 4;
+       this.depthStencilAttachment = this.device.createTexture({
+         id: `${this.id}#depth-stencil-texture`,
+-        usage: Texture.RENDER_ATTACHMENT | Texture.SAMPLE,
++        usage: multisampled ? Texture.RENDER_ATTACHMENT : Texture.RENDER_ATTACHMENT | Texture.SAMPLE,
+         format: depthStencilFormat,
++        samples: multisampled ? 4 : 1,
+         width: this.drawingBufferWidth,
+         height: this.drawingBufferHeight
+       });
+     }
+     return this.depthStencilAttachment!;
+   }
++
++  /** The 4x color target for this frame's canvas texture, recreated when its size or format changes. */
++  _createMultisampledColorAttachment(colorAttachment: WebGPUTexture): WebGPUTexture {
++    const current = this.multisampledColorAttachment;
++    if (
++      !current ||
++      current.width !== colorAttachment.width ||
++      current.height !== colorAttachment.height ||
++      current.format !== colorAttachment.format
++    ) {
++      current?.destroy();
++      this.multisampledColorAttachment = this.device.createTexture({
++        id: `${this.id}#multisampled-color-texture`,
++        usage: Texture.RENDER_ATTACHMENT,
++        format: colorAttachment.format,
++        samples: 4,
++        width: colorAttachment.width,
++        height: colorAttachment.height
++      });
++    }
++    return this.multisampledColorAttachment!;
++  }
+ }
+ 
+ export function isHighDynamicRangeCanvasConfiguration(
+diff --git a/modules/engine/src/model/gpu-vector-model.ts b/modules/engine/src/model/gpu-vector-model.ts
+index 840b5fb6..186333ad 100644
+--- a/modules/engine/src/model/gpu-vector-model.ts
++++ b/modules/engine/src/model/gpu-vector-model.ts
+@@ -378,6 +378,8 @@ export class GPUVectorModel {
+   > = {};
+   private _colorAttachmentFormats: (TextureFormatColor | null)[] | undefined;
+   private _depthStencilAttachmentFormat: TextureFormatDepthStencil | undefined;
++  /** Samples per pixel of the framebuffer last drawn into; a WebGPU pipeline must match it. */
++  private _sampleCount: number = 1;
+ 
+   _pipelineNeedsUpdate: string | false = 'newly created';
+   private _needsRedraw: string | false = 'initializing';
+@@ -1709,7 +1711,11 @@ export class GPUVectorModel {
+         colorAttachmentFormats: this._colorAttachmentFormats,
+         depthStencilAttachmentFormat: this._depthStencilAttachmentFormat,
+         topology: this.topology,
+-        parameters: this.parameters,
++        // A multisampled target needs a pipeline with the same count; an explicit sampleCount wins.
++        parameters:
++          this._sampleCount > 1 && this.parameters.sampleCount === undefined
++            ? {...this.parameters, sampleCount: this._sampleCount}
++            : this.parameters,
+         bindGroups: undefined,
+         vs: vertexShader,
+         fs: fragmentShader
+@@ -1899,6 +1905,13 @@ export class GPUVectorModel {
+       this._depthStencilAttachmentFormat = nextDepthStencilAttachmentFormat;
+       this._setPipelineNeedsUpdate('attachment formats');
+     }
++
++    const nextSampleCount =
++      (framebuffer as {props?: {samples?: number}} | undefined)?.props?.samples ?? 1;
++    if (this._sampleCount !== nextSampleCount) {
++      this._sampleCount = nextSampleCount;
++      this._setPipelineNeedsUpdate('sample count');
++    }
+   }
+ }
+ 
+-- 
+2.50.1
+
