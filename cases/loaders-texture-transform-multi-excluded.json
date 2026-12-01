@@ -1,0 +1,54 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    700,
+    820
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.2,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      0.2,
+      0
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "id": "loaders-texture-transform-multi-excluded",
+  "title": "gltf: KHR_texture_transform left to luma.gl with excludeExtensions (observation, TextureTransformMultiTest)",
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "review": "Observation on master, no fix: KHR_texture_transform left to luma.gl. Expected as in the screenshot. Master: UV 0 shows a diagonal stroke instead of a check mark in every row (the model's README: an improper shape means the transform math is wrong); UV 1 is blank (deck.gl's ScenegraphLayer sets pbr_vUV1 to zero); Sample is right.",
+  "notes": "The UV 1 column needs TEXCOORD_1 in deck.gl's ScenegraphLayer shaders, a separate deck.gl limitation."
+}

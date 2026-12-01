@@ -1,0 +1,50 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "base": {
+    "luma.gl": "qa/luma-webgpu-shared-mesh"
+  },
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    560
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 7.6,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot.jpg",
+  "compareBackends": true,
+  "id": "loaders-texture-transform-excluded",
+  "title": "gltf: KHR_texture_transform left to luma.gl with excludeExtensions (observation, TextureTransformTest)",
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "review": "Observation on master, no fix: KHR_texture_transform excluded from loaders.gl, so luma.gl applies it. Expected as in the screenshot. Master: the offset row and the scale panel match; the rotation panel's arrow points at the red marker (the model's README: rotation applied in the opposite direction) and the combined panel's arrow misses the green marker.",
+  "notes": "luma.gl runs with qa/luma-webgpu-shared-mesh (base) so every marker draws on WebGPU. luma.gl's rotation matrix is the GLSL sample of the extension README; loaders.gl's baker uses the same one."
+}

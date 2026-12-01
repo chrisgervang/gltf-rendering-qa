@@ -1,0 +1,47 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    700,
+    820
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.2,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      0.2,
+      0
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "id": "loaders-texture-transform-multi",
+  "title": "gltf: KHR_texture_transform with loaders.gl's default options (observation, TextureTransformMultiTest)",
+  "review": "Observation on master, no fix: loaders.gl's default options. Expected, as in the screenshot: a check mark in the UV 0, UV 1 and Sample columns of every row. Master: UV 0 and UV 1 are blank in every row (luma.gl skips TEXCOORD_2 to 19); only the untransformed Sample column shows its marks.",
+  "notes": "Read with loaders-texture-transform-multi-excluded."
+}

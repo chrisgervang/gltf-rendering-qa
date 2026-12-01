@@ -1,0 +1,43 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "base": {
+    "luma.gl": "qa/luma-webgpu-shared-mesh"
+  },
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    560
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 7.6,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot.jpg",
+  "compareBackends": true,
+  "id": "loaders-texture-transform",
+  "title": "gltf: KHR_texture_transform with loaders.gl's default options (observation, TextureTransformTest)",
+  "review": "Observation on master, no fix: loaders.gl's default options (KHR_texture_transform baked into new TEXCOORD sets). Expected, as in the Khronos screenshot: U, V and UV check marks on green, blue and cyan panels in the top row, and arrows pointing at the green markers below. Master: every panel is plain white or light grey; luma.gl logs 'Skipping pbr_baseColorSampler because 2 ... 6 is not supported'.",
+  "notes": "luma.gl runs with qa/luma-webgpu-shared-mesh (base) so every marker draws on WebGPU; it does not change materials. Read with loaders-texture-transform-excluded (the same with the extension left to luma.gl). Colours are lighter than the screenshot (no tone mapping, see the README)."
+}
