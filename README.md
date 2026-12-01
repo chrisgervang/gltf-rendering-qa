@@ -153,13 +153,14 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `reference` | no | An image in the model's folder, for example `"screenshot/screenshot_large.jpg"` (a Khronos screenshot): also writes `<backend>-reference-sheet.png`, before \| after \| reference, each scaled to the canvas height. The screenshot's camera and lighting are the Khronos viewer's, not the case's |
 | `compareBackends` | no | `true`: when both backends are drawn, also writes `backends-<variant>-sheet.png` (WebGL \| WebGPU) and `rmseBackends` in `result.json`, the RMSE between the two backends for each variant. For fixes that bring one backend in line with the other |
 | `review` | yes | What a reviewer should look at, and what the expected look is |
+| `notes` | no | Free text: why the case is set up as it is, and what it found besides the review. Not used by the runner or the page |
 
 Notes for writing a camera:
 
 - glTF is +Y up. In an orbit view with `"orbitAxis": "Y"` the model stands as authored and
   `rotationOrbit: 0, rotationX: 0` looks at its front (+Z) from +Z.
 - deck.gl's geospatial frame is +Z up. In a map view, `"orientation": [0, <yaw>, 90]` stands a
-  Y-up model upright. A map view at zoom above 12 puts deck.gl in its offset projection mode.
+  Y-up model upright. A map view at zoom 12 and above puts deck.gl in its offset projection mode.
 - The model bounds after loading are in `result.json` (`info.modelBounds`), and
   `npm run serve` with `&interactive` shows the view state as you drag.
 
@@ -187,9 +188,21 @@ pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no chan
 
 ## Known limits
 
-- Colours: ScenegraphLayer's stock PBR output has no tone mapping (luma.gl's scene colour
-  management is not enabled by the layer), so renders are lighter than the Khronos screenshots.
-  Compare structure (which faces show, where light falls), not exact colours.
+- Colours: ScenegraphLayer's stock PBR output has no exposure or tone mapping (luma.gl's scene
+  colour management is not enabled by the layer), and the Khronos screenshots come from a viewer with
+  an HDR environment and a tone mapper, so renders here are lighter than the screenshots. Compare
+  structure (which faces show, where light falls), not exact colours. Under a uniform white
+  environment of radiance 1 and no other light, base colours come out as authored
+  (`deck-scenegraph-tone-mapping-neutral-light`).
+- On WebGL, deck.gl master gives the PBR shader the absolute camera position while positions are
+  relative to deck.gl's projection origin, so specular highlights and reflections are wrong in a map
+  view at zoom 12 and above and in an orbit view whose target is not the origin
+  (`deck-pbr-view-vector`, `deck-pbr-view-vector-orbit-target`). Cases about other shading on WebGL
+  should keep the orbit target at `[0, 0, 0]` (move the model with `placement.translation`) or the
+  map zoom below 12.
+- In a map view, use coordinates that float32 represents exactly (for example -122.375, 37.75) when
+  comparing WebGL with WebGPU: elsewhere the WebGPU render is shifted by a few pixels at high zoom
+  (seen at zoom 20: about 5 px right, 3 px up; cause not investigated).
 - A glTF mesh drawn from several nodes is one luma.gl model on luma.gl master. On WebGPU every draw
   of that model in a pass reads the uniforms of its last draw, so only the last node's copy shows
   (the left sphere column of `NegativeScaleTest` is missing). `qa/luma-webgpu-shared-mesh` fixes it.
