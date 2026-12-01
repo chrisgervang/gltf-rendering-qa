@@ -9,8 +9,10 @@ before and after images and the cause in the source. To rerun one:
 `npm run qa -- --case <case id>`. The images are in `results/<case id>/`.
 
 "RMSE" is the difference between the before and after images (0 to 1) on the backend the fix
-targets. Run to run, WebGL images are identical and WebGPU images differ by about 0.0001. Item 7
-is a performance fix: its images must not change, and its evidence is time per frame.
+targets. Run to run, WebGL images are identical and WebGPU images differ by about 0.0001.
+
+Existing upstream issues and pull requests were checked on 2026-11-30; what overlaps is listed in
+[section 6](#6-existing-upstream-issues-and-pull-requests) and noted on each item.
 
 ## 1. Fixes with evidence and no open design question
 
@@ -24,7 +26,6 @@ In suggested order. "Depends on" means the evidence, or the fix itself, needs th
 | 4 | deck.gl | [PBR view vector is wrong on WebGL when the view is offset](deck-pbr-view-vector.md) | WebGL | `deck-pbr-view-vector` (MetalRoughSpheres, map view), `deck-pbr-view-vector-orbit-target` (EnvironmentTest) | 0.018, 0.082 | none |
 | 5 | luma.gl | [PBR shaders ignore the map-enabled flags](luma-pbr-map-enabled-flags.md) | Both | `luma-pbr-map-enabled-flags` (DamagedHelmet), `luma-pbr-map-enabled-flags-normal-map` (CompareNormal) | 0.118, 0.018 | none |
 | 6 | luma.gl | [A pipeline's depth format should follow the attachment](luma-pipeline-depth-format.md) | WebGPU | `luma-pipeline-depth-format` (AlphaBlendModeTest with `ShadowMapEffect`) | 0.055 | none |
-| 7 | luma.gl | [`Model.draw()` re-packs every shader module's uniforms on every draw](luma-upload-changed-uniforms.md) | Both | `luma-upload-changed-uniforms` (CarConcept, 109 draws), `-many-draws` (981 draws), `-node-performance` (NodePerformanceTest, 10,000 draws, WebGL), `-shared-mesh` (NegativeScaleTest, values changed after settling) | same picture: 0 on WebGL, at most 0.0002 on WebGPU | none |
 
 Notes a reviewer should have before opening these:
 
@@ -36,28 +37,16 @@ Notes a reviewer should have before opening these:
   `luma-mirrored-node-front-face-check/`.
 - **3** on its own makes the mirrored double-sided sphere in NegativeScaleTest as wrong on WebGPU
   as it already is on WebGL (`deck-wgsl-front-facing-negative-scale`). With 2 it is right.
+- **3** changes `scenegraph-layer.wgsl.ts`, which the open
+  [deck.gl#11403](https://github.com/visgl/deck.gl/pull/11403) (normals under non-uniform scale)
+  also rewrites. Whichever lands second needs a rebase, and the mirrored-node cases should be run
+  again after #11403.
 - **4** affects any view whose target is away from the origin, not only map views.
 - **5** changes behaviour: the flags default to off, so code that binds a texture without setting
   the flag loses the map. The glTF parser and luma's `pbr-material.ts` both set it.
-- **7** is a performance fix, so its evidence is the same picture plus main-thread time per frame,
-  master and fix interleaved over five rounds:
-
-  | Scene | Draws | Backend | master | fix | fix / master |
-  | --- | ---: | --- | ---: | ---: | ---: |
-  | CarConcept | 109 | WebGL | 11.2 ms | 5.3 ms | 0.47 |
-  | CarConcept | 109 | WebGPU | 11.9 ms | 6.1 ms | 0.51 |
-  | CarConcept, nine layers | 981 | WebGL | 100.7 ms | 45.7 ms | 0.45 |
-  | CarConcept, nine layers | 981 | WebGPU | 108.1 ms | 55.4 ms | 0.51 |
-  | NodePerformanceTest | 10,000 | WebGL | 1091 ms | 500.5 ms | 0.46 |
-
-  The round medians of master and fix do not overlap in any row. The machine was loaded during the
-  rounds (1-minute load average 6 to 13 on 10 cores), so read the ratios, not the absolute times.
-  NodePerformanceTest did not finish loading on WebGPU within 120 s on either branch. Before
-  review: a unit test that a module changed with `setProps` uploads on the next draw; the branch's
-  commit message says "on WebGPU" but the change applies to both backends; values written straight
-  into `moduleUniforms` without `setProps` are no longer picked up, and callers that do this were
-  not searched for.
-
+- **6** is not fixed by the open [luma.gl#3302](https://github.com/visgl/luma.gl/pull/3302) (a
+  pipeline cache per attachment format). The case run against that branch gives the same 36
+  validation errors per run and the same image as master.
 ## 2. Needs a decision before a fix can be reviewed
 
 ### A. Who owns a model's pipeline parameters (deck.gl)
@@ -83,7 +72,10 @@ Issue drafts: [GLSL](deck-ibl-up-axis.md), [WGSL](deck-ibl-up-axis-wgsl.md). In 
 (Z up) image-based lighting is sampled as if Y were up, and the patches fix that (RMSE 0.094 on
 each backend). In a Y-up orbit view master is already right and the same patches turn the
 environment the wrong way (`deck-ibl-up-axis-orbit-view`, RMSE 0.092). The up axis has to come
-from the view, or be an input to luma's lighting module.
+from the view, or be an input to luma's lighting module. The open
+[deck.gl#11367](https://github.com/visgl/deck.gl/pull/11367) gives `ScenegraphLayer` a
+`PBRLightingEnvironment` with a `rotation`, in the same file as these patches; decide the up axis
+together with it.
 
 ### C. Antialiasing for WebGPU canvases (luma.gl)
 
@@ -96,7 +88,10 @@ the difference from WebGL at an edge falls from 0.031 to 0.010. Open question: p
 
 Issue draft: [deck-scenegraph-tone-mapping.md](deck-scenegraph-tone-mapping.md). There is no
 exposure or tone curve, so bright light clips (`deck-scenegraph-tone-mapping-bright-light`). No
-patch. Any default changes how existing scenes look.
+patch. Any default changes how existing scenes look. This belongs under
+[deck.gl#11146](https://github.com/visgl/deck.gl/issues/11146) (Tracker: HDR color support),
+which already lists a final scene-to-output pass with exposure and a tone mapper, and an audit of
+PBR lighting.
 
 ### E. Which library applies `KHR_texture_transform` (loaders.gl or luma.gl)
 
@@ -114,12 +109,51 @@ the extension and neither result matches the Khronos screenshots, on either back
 - deck.gl's `ScenegraphLayer` shaders set the second texture coordinate to zero, so `TEXCOORD_1`
   never works whichever library owns the extension.
 
-The decision is which library owns it. Then either luma.gl needs more coordinate sets, or
-loaders.gl stops baking by default and the rotation is fixed in luma.gl.
+Upstream has already stated the direction: luma.gl's glTF tracker
+([luma.gl#3621](https://github.com/visgl/luma.gl/issues/3621)) says per-slot transforms are
+applied at runtime and to "avoid duplicate legacy loader-side baking". The baking is recent:
+[loaders.gl#3611](https://github.com/visgl/loaders.gl/pull/3611) (merged 2026-08-20, fixing
+[loaders.gl#2929](https://github.com/visgl/loaders.gl/issues/2929)) made it one coordinate set per
+distinct transform. What is left to decide is the default in loaders.gl. What is left to fix is
+the rotation in luma.gl and the second coordinate set in deck.gl.
+
+### F. Skipping uniform uploads that did not change (luma.gl)
+
+Issue draft: [luma-upload-changed-uniforms.md](luma-upload-changed-uniforms.md). Every
+`Model.draw()` flattens and compares every shader module's uniforms. The patch uploads only the
+modules whose values were replaced with `setProps`. Cases: `luma-upload-changed-uniforms`
+(CarConcept, 109 draws), `-many-draws` (981 draws), `-node-performance` (NodePerformanceTest,
+10,000 draws, WebGL), `-shared-mesh` (NegativeScaleTest, values changed after settling). The
+picture is the same (difference 0 on WebGL, at most 0.0002 on WebGPU). Main-thread time per
+frame, master and fix interleaved over five rounds:
+
+| Scene | Draws | Backend | master | fix | fix / master |
+| --- | ---: | --- | ---: | ---: | ---: |
+| CarConcept | 109 | WebGL | 11.2 ms | 5.3 ms | 0.47 |
+| CarConcept | 109 | WebGPU | 11.9 ms | 6.1 ms | 0.51 |
+| CarConcept, nine layers | 981 | WebGL | 100.7 ms | 45.7 ms | 0.45 |
+| CarConcept, nine layers | 981 | WebGPU | 108.1 ms | 55.4 ms | 0.51 |
+| NodePerformanceTest | 10,000 | WebGL | 1091 ms | 500.5 ms | 0.46 |
+
+The round medians of master and fix do not overlap in any row. The machine was loaded during the
+rounds (1-minute load average 6 to 13 on 10 cores), so read the ratios, not the absolute times.
+NodePerformanceTest did not finish loading on WebGPU within 120 s on either branch.
+
+This is a decision, not a ready fix, because the same idea was already turned down once.
+[luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421) (open) first added per-module revision
+tracking. In review on 2026-10-12 it was cut back to an allocation-only change, because a value
+changed in place in the object `getUniformValues()` returns would no longer reach the GPU. The
+review left revision tracking to be judged separately "if the remaining gain warrants the extra
+state and a changed mutation contract". The patch here changes that same contract: values written
+straight into `moduleUniforms` without `setProps` are not picked up. #3421 measures 3 to 17 % less
+frame time on its scenes; the figures above are what the skipped uploads add on glTF scenes. If it
+goes ahead it should be rebased on #3421 (both change `shader-inputs.ts`), with a unit test that a
+module changed with `setProps` uploads on the next draw. The branch's commit message says "on
+WebGPU" but the change applies to both backends.
 
 ## 3. Reproduced with an issue draft, no fix yet
 
-- luma.gl: [where a frame's CPU time goes after item 7](luma-draw-cost.md). On CarConcept a frame
+- luma.gl: [where a frame's CPU time goes after the fix in section 2F](luma-draw-cost.md). On CarConcept a frame
   still costs 5.3 ms on WebGL and 6.1 ms on WebGPU, about 0.05 ms per draw. In a CPU profile,
   `UniformStore.setUniforms` is 38 % (WebGL) and 33 % (WebGPU) of the time inside `Deck.redraw`,
   and `ShaderInputs.setProps` 22 % and 20 %: deck.gl sets the same layer-wide props on all 109
@@ -163,6 +197,39 @@ loaders.gl stops baking by default and the rotation is fixed in luma.gl.
 - One machine: Chrome 158 headless, Apple M1 Max, Metal for both WebGL (ANGLE) and WebGPU.
 - `GlobeView`, and the up-axis fixes combined with the view-vector fix at zoom 12 and above.
 - Memory cost of the per-node mesh copies in item 1.
-- Item 7's timings on an idle machine, and on WebGPU at 10,000 draws.
+- Section 2F's timings on an idle machine, and on WebGPU at 10,000 draws.
 - Why `KHR_texture_transform` rotation is reversed, and whether loaders.gl's baked rotation shows
   the same (it was not rendered; luma.gl skips those coordinate sets).
+
+## 6. Existing upstream issues and pull requests
+
+Checked on 2026-11-30 in visgl/deck.gl, visgl/luma.gl and visgl/loaders.gl: the titles of every
+open issue and open pull request, the 150 most recently merged pull requests per repository, and
+keyword searches over open and closed items. Bodies were read only for the items below, so an
+issue that describes one of these bugs under an unrelated title could have been missed.
+
+No open issue or pull request was found for: the shared mesh on WebGPU (1), front faces under
+mirrored nodes (2), back faces in WGSL (3), the PBR view vector (4), the map-enabled flags (5),
+model parameter ownership (2A), WebGPU canvas antialiasing (2C), the prefilter sample count, bind
+groups created per draw, `TEXCOORD_1` in `ScenegraphLayer`, or anything in section 4.
+
+| Upstream item | State | Relation |
+| --- | --- | --- |
+| [luma.gl#3621](https://github.com/visgl/luma.gl/issues/3621) Tracker: glTF extension completeness, glTF 2.1 and conformance | open | An existing glTF tracker. It covers extension coverage, not the bugs here, but it has an unchecked item for WebGL2 and WebGPU screenshot tests, which is what this project does, and it states the `KHR_texture_transform` direction (2E). Link the two, or file the luma.gl items under it. |
+| [luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421) reduce allocations when writing shader module uniforms | open PR | Same code as 2F; revision tracking was removed from it in review. |
+| [luma.gl#3990](https://github.com/visgl/luma.gl/pull/3990) skip unchanged uniform block binding assignments | draft PR | Next to 2F and the draw-cost finding; WebGL only, 1 to 2 % of frame time. |
+| [luma.gl#3638](https://github.com/visgl/luma.gl/issues/3638) coalesce shader module uniform blocks | open | A design proposal that would change the per-module upload path 2F and the draw-cost finding measure. |
+| [luma.gl#3302](https://github.com/visgl/luma.gl/pull/3302) cache one render pipeline per attachment-format variant | open PR | Same area as item 6; tested, does not fix it. |
+| [luma.gl#3627](https://github.com/visgl/luma.gl/issues/3627) share depth convention across projections, passes and depth consumers | open | Related to 2A: it also asks that explicit render-state overrides be preserved. |
+| [deck.gl#11367](https://github.com/visgl/deck.gl/pull/11367) ScenegraphLayer accepts a `PBRLightingEnvironment` (closes [#11118](https://github.com/visgl/deck.gl/issues/11118)) | open PR | Same file as the 2B patches; adds environment rotation. |
+| [deck.gl#11403](https://github.com/visgl/deck.gl/pull/11403) correct normals under non-uniform scaling (closes [#10982](https://github.com/visgl/deck.gl/issues/10982)) | open PR | A different bug from items 2 and 3, in the same shaders. |
+| [deck.gl#11146](https://github.com/visgl/deck.gl/issues/11146) Tracker: HDR color support | open | Home for 2D. |
+| [deck.gl#9504](https://github.com/visgl/deck.gl/issues/9504) Tracker: WebGPU | open | Says meshes render on WebGPU; lists none of the WebGPU items here. A place to link them. |
+| [deck.gl#10404](https://github.com/visgl/deck.gl/issues/10404) PostProcessEffects do not have MSAA (WebGL) | open | Related to 2C, other backend and other cause. |
+| [loaders.gl#2929](https://github.com/visgl/loaders.gl/issues/2929), [loaders.gl#3611](https://github.com/visgl/loaders.gl/pull/3611) per-texture UV transforms | closed, merged | The origin of the baking in 2E. |
+| [loaders.gl#2014](https://github.com/visgl/loaders.gl/issues/2014), [loaders.gl#2464](https://github.com/visgl/loaders.gl/issues/2464), [deck.gl#8039](https://github.com/visgl/deck.gl/issues/8039) | closed | Earlier reports about worker and Draco files coming from a CDN; none open now. |
+| [luma.gl#3414](https://github.com/visgl/luma.gl/issues/3414), [luma.gl#3790](https://github.com/visgl/luma.gl/pull/3790) binding lookup by name on every draw | closed, merged | A different per-draw cost, already fixed on the master measured here. |
+
+Upstream master since the commits in `versions.json`: deck.gl 3 commits, luma.gl 9, loaders.gl 0.
+None touches the files these patches change.
+
