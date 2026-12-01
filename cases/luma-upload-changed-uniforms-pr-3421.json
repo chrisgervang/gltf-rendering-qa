@@ -1,0 +1,53 @@
+{
+  "id": "luma-upload-changed-uniforms-pr-3421",
+  "title": "engine: luma.gl#3421 alone, fewer allocations when writing uniforms, on CarConcept, 109 draws per frame",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 15,
+    "zoom": 7.4,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "measure": {
+    "frames": 100,
+    "warmup": 20,
+    "rounds": 5
+  },
+  "notes": "The before variant is master. The after variant is luma.gl#3421 at head 601faafa3, squashed onto the pinned commit, without the uniform-upload fix. The case measures what #3421 gives on this scene. It uses the same scene and timing as luma-upload-changed-uniforms.",
+  "review": "The picture is the same before and after. timing.json holds the main-thread milliseconds per forced redraw for master and for #3421, interleaved.",
+  "branch": "qa/luma-upload-changed-uniforms-pr-3421"
+}

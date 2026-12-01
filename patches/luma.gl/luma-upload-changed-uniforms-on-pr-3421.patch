@@ -1,0 +1,844 @@
+From 93c0a7b6760061f8652cfedb6653801cd06a630e Mon Sep 17 00:00:00 2001
+From: Adam Thomann <athomct@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 22:28:11 -0800
+Subject: [PATCH 1/2] perf(core, engine): reduce allocations when writing
+ shader module uniforms
+
+visgl/luma.gl#3421 by @athomct at 601faafa3ec8fef911936f2aee0ab463ef823b7b,
+squashed onto aa7dd814892f9bd2f1128e128e12defa290cb064 so it can be measured
+with the same harness. It applies without conflicts. Not this project's work.
+---
+ .../api-reference/core/shader-block-layout.md |   4 +
+ .../src/api/portable/shader-block-writer.ts   |  98 ++++++++----
+ .../core/src/api/portable/uniform-block.ts    |  11 +-
+ .../core/src/api/portable/uniform-store.ts    |  23 +--
+ .../portable/uniform-buffer-layout.spec.ts    | 147 +++++++++++++++++-
+ modules/engine/src/shader-inputs.ts           |  36 +++--
+ modules/engine/test/lib/model.spec.ts         |  52 +++++++
+ modules/engine/test/shader-inputs.spec.ts     |  70 +++++++++
+ test/size/bundle-size.config.mjs              |   6 +-
+ 9 files changed, 389 insertions(+), 58 deletions(-)
+
+diff --git a/docs/api-reference/core/shader-block-layout.md b/docs/api-reference/core/shader-block-layout.md
+index f19253c50..0f5af94ec 100644
+--- a/docs/api-reference/core/shader-block-layout.md
++++ b/docs/api-reference/core/shader-block-layout.md
+@@ -102,6 +102,10 @@ Flattens nested struct and fixed-size array values into leaf-path uniforms.
+ 
+ Returns serialized block data ready to upload into a GPU buffer.
+ 
++### `getFlatData(flattenedUniformValues): Uint8Array`
++
++Like `getData()`, for values that are already flattened by `getFlatUniformValues()`.
++
+ ## Remarks
+ 
+ - WebGL uniform buffers should use `layout(std140)` in GLSL to match host-side
+diff --git a/modules/core/src/api/portable/shader-block-writer.ts b/modules/core/src/api/portable/shader-block-writer.ts
+index 4c211c6f2..921f7c492 100644
+--- a/modules/core/src/api/portable/shader-block-writer.ts
++++ b/modules/core/src/api/portable/shader-block-writer.ts
+@@ -22,6 +22,8 @@ import {
+ export class ShaderBlockWriter {
+   /** Layout metadata used to flatten and serialize values. */
+   readonly layout: ShaderBlockLayout;
++  /** Names of array elements and struct fields by parent name, so that flattening builds each once. */
++  private readonly _leafNames = new Map<string, Record<string | number, string>>();
+ 
+   /**
+    * Creates a writer for a precomputed shader-block layout.
+@@ -56,12 +58,16 @@ export class ShaderBlockWriter {
+   ): Record<string, UniformValue> {
+     const flattenedUniformValues: Record<string, UniformValue> = {};
+ 
+-    for (const [name, value] of Object.entries(uniformValues)) {
+-      const uniformType = this.layout.uniformTypes[name];
+-      if (uniformType) {
+-        this._flattenCompositeValue(flattenedUniformValues, name, uniformType, value);
+-      } else if (this.layout.fields[name]) {
+-        flattenedUniformValues[name] = value as UniformValue;
++    for (const name in uniformValues) {
++      // Like Object.entries(), skip inherited properties
++      if (Object.hasOwn(uniformValues, name)) {
++        const value = uniformValues[name];
++        const uniformType = this.layout.uniformTypes[name];
++        if (uniformType) {
++          this._flattenCompositeValue(flattenedUniformValues, name, uniformType, value);
++        } else if (this.layout.fields[name]) {
++          flattenedUniformValues[name] = value as UniformValue;
++        }
+       }
+     }
+ 
+@@ -75,21 +81,35 @@ export class ShaderBlockWriter {
+    * is the exact packed size of the block.
+    */
+   getData(uniformValues: Readonly<Record<string, CompositeUniformValue>>): Uint8Array {
+-    const buffer = getScratchArrayBuffer(this.layout.byteLength);
+-    new Uint8Array(buffer, 0, this.layout.byteLength).fill(0);
+-    const typedArrays = {
+-      i32: new Int32Array(buffer),
+-      u32: new Uint32Array(buffer),
+-      f32: new Float32Array(buffer),
+-      f16: new Uint16Array(buffer)
+-    };
+-
+-    const flattenedUniformValues = this.getFlatUniformValues(uniformValues);
+-    for (const [name, value] of Object.entries(flattenedUniformValues)) {
+-      this._writeLeafValue(typedArrays, name, value);
++    return this.getFlatData(this.getFlatUniformValues(uniformValues));
++  }
++
++  /**
++   * Serializes values that are already flattened by {@link getFlatUniformValues}, such as the
++   * values held by a {@link UniformBlock}.
++   *
++   * The returned view length matches {@link ShaderBlockLayout.byteLength}.
++   */
++  getFlatData(flattenedUniformValues: Readonly<Record<string, UniformValue>>): Uint8Array {
++    const {byteLength} = this.layout;
++    const buffer = getScratchArrayBuffer(byteLength);
++    if (scratchTypedArrays?.f32.buffer !== buffer) {
++      scratchTypedArrays = {
++        i32: new Int32Array(buffer),
++        u32: new Uint32Array(buffer),
++        f32: new Float32Array(buffer),
++        f16: new Uint16Array(buffer)
++      };
++    }
++    const data = new Uint8Array(buffer, 0, byteLength).fill(0);
++
++    for (const name in flattenedUniformValues) {
++      if (Object.hasOwn(flattenedUniformValues, name)) {
++        this._writeLeafValue(scratchTypedArrays, name, flattenedUniformValues[name]);
++      }
+     }
+ 
+-    return new Uint8Array(buffer, 0, this.layout.byteLength);
++    return data;
+   }
+ 
+   /**
+@@ -136,7 +156,7 @@ export class ShaderBlockWriter {
+ 
+         this._flattenCompositeValue(
+           flattenedUniformValues,
+-          `${baseName}[${index}]`,
++          this._getLeafName(baseName, index),
+           elementType,
+           elementValue
+         );
+@@ -145,13 +165,17 @@ export class ShaderBlockWriter {
+     }
+ 
+     if (isCompositeShaderTypeStruct(uniformType) && isCompositeUniformObject(value)) {
+-      for (const [key, subValue] of Object.entries(value)) {
+-        if (subValue === undefined) {
+-          continue;
++      for (const key in value) {
++        // Like Object.entries(), skip inherited properties
++        const subValue = Object.hasOwn(value, key) ? value[key] : undefined;
++        if (subValue !== undefined) {
++          this._flattenCompositeValue(
++            flattenedUniformValues,
++            this._getLeafName(baseName, key),
++            uniformType[key],
++            subValue
++          );
+         }
+-
+-        const nestedName = `${baseName}.${key}`;
+-        this._flattenCompositeValue(flattenedUniformValues, nestedName, uniformType[key], subValue);
+       }
+       return;
+     }
+@@ -179,10 +203,11 @@ export class ShaderBlockWriter {
+         break;
+       }
+ 
++      const elementName = this._getLeafName(baseName, index);
+       if (packedElementLength === 1) {
+-        flattenedUniformValues[`${baseName}[${index}]`] = Number(numericValue[start]);
++        flattenedUniformValues[elementName] = Number(numericValue[start]);
+       } else {
+-        flattenedUniformValues[`${baseName}[${index}]`] = sliceNumericArray(
++        flattenedUniformValues[elementName] = sliceNumericArray(
+           value,
+           start,
+           start + packedElementLength
+@@ -191,6 +216,20 @@ export class ShaderBlockWriter {
+     }
+   }
+ 
++  /**
++   * Returns `${baseName}[${key}]` for an array element (numeric key) or `${baseName}.${key}` for a
++   * struct field, built once per name.
++   */
++  private _getLeafName(baseName: string, key: string | number): string {
++    let names = this._leafNames.get(baseName);
++    if (!names) {
++      names = Object.create(null) as Record<string | number, string>;
++      this._leafNames.set(baseName, names);
++    }
++    names[key] ||= typeof key === 'number' ? `${baseName}[${key}]` : `${baseName}.${key}`;
++    return names[key];
++  }
++
+   /**
+    * Writes one flattened leaf value into its typed-array view.
+    */
+@@ -232,6 +271,9 @@ export class ShaderBlockWriter {
+   }
+ }
+ 
++/** Typed-array views of the scratch buffer, created again only when the buffer changes. */
++let scratchTypedArrays: Record<'i32' | 'u32' | 'f32' | 'f16', any> | null = null;
++
+ /**
+  * Type guard for nested uniform objects.
+  */
+diff --git a/modules/core/src/api/portable/uniform-block.ts b/modules/core/src/api/portable/uniform-block.ts
+index 98db6f46f..f01d9f3dd 100644
+--- a/modules/core/src/api/portable/uniform-block.ts
++++ b/modules/core/src/api/portable/uniform-block.ts
+@@ -52,10 +52,13 @@ export class UniformBlock<
+ 
+   /** Set a map of uniforms */
+   setUniforms(uniforms: Partial<TUniforms>): void {
+-    for (const [key, value] of Object.entries(uniforms)) {
+-      const changed = this._setUniform(key, value);
+-      if (changed && !this.needsRedraw) {
+-        this.setNeedsRedraw(`${this.name}.${key}=${value}`);
++    for (const key in uniforms) {
++      // Like Object.entries(), skip inherited properties
++      if (Object.hasOwn(uniforms, key)) {
++        const value = uniforms[key] as UniformValue;
++        if (this._setUniform(key, value) && !this.needsRedraw) {
++          this.setNeedsRedraw(`${this.name}.${key}=${value}`);
++        }
+       }
+     }
+   }
+diff --git a/modules/core/src/api/portable/uniform-store.ts b/modules/core/src/api/portable/uniform-store.ts
+index d8d488449..38cd7fc92 100644
+--- a/modules/core/src/api/portable/uniform-store.ts
++++ b/modules/core/src/api/portable/uniform-store.ts
+@@ -110,15 +110,17 @@ export class UniformStore<
+     uniforms: Partial<{[group in keyof TPropGroups]: Partial<TPropGroups[group]>}>,
+     commandEncoder?: CommandEncoder
+   ): void {
+-    for (const [blockName, uniformValues] of Object.entries(uniforms)) {
+-      const uniformBufferName = blockName as keyof TPropGroups;
+-      const shaderBlockWriter = this.shaderBlockWriters.get(uniformBufferName);
+-      const flattenedUniforms = shaderBlockWriter?.getFlatUniformValues(
+-        (uniformValues || {}) as Record<string, CompositeUniformValue>
+-      );
+-      this.uniformBlocks.get(uniformBufferName)?.setUniforms(flattenedUniforms || {});
+-      // We leverage logging in updateUniformBuffers(), even though slightly less efficient
+-      // this.updateUniformBuffer(blockName);
++    for (const blockName in uniforms) {
++      // Like Object.entries(), skip inherited properties
++      if (Object.hasOwn(uniforms, blockName)) {
++        const shaderBlockWriter = this.shaderBlockWriters.get(blockName);
++        const flattenedUniforms = shaderBlockWriter?.getFlatUniformValues(
++          (uniforms[blockName] || {}) as Record<string, CompositeUniformValue>
++        );
++        this.uniformBlocks.get(blockName)?.setUniforms(flattenedUniforms || {});
++        // We leverage logging in updateUniformBuffers(), even though slightly less efficient
++        // this.updateUniformBuffer(blockName);
++      }
+     }
+ 
+     this.updateUniformBuffers(commandEncoder);
+@@ -144,7 +146,8 @@ export class UniformStore<
+   getUniformBufferData(uniformBufferName: keyof TPropGroups): Uint8Array {
+     const uniformValues = this.uniformBlocks.get(uniformBufferName)?.getAllUniforms() || {};
+     const shaderBlockWriter = this.shaderBlockWriters.get(uniformBufferName);
+-    return shaderBlockWriter?.getData(uniformValues) || new Uint8Array(0);
++    // The uniform block holds values that are already flattened
++    return shaderBlockWriter?.getFlatData(uniformValues) || new Uint8Array(0);
+   }
+ 
+   /**
+diff --git a/modules/core/test/portable/uniform-buffer-layout.spec.ts b/modules/core/test/portable/uniform-buffer-layout.spec.ts
+index 6003f9148..414b14214 100644
+--- a/modules/core/test/portable/uniform-buffer-layout.spec.ts
++++ b/modules/core/test/portable/uniform-buffer-layout.spec.ts
+@@ -1,5 +1,5 @@
+ import {expect, it} from 'vitest';
+-import {makeShaderBlockLayout, ShaderBlockWriter, UniformStore} from '../../src';
++import {makeShaderBlockLayout, ShaderBlockWriter, UniformBlock, UniformStore} from '../../src';
+ 
+ function almostEqual(a: number, b: number, eps = 1e-3): boolean {
+   return Math.abs(a - b) <= eps;
+@@ -145,6 +145,53 @@ it('array of structs layout', () => {
+   void 0;
+ });
+ 
++it('ShaderBlockWriter flattens and serializes repeated values consistently', () => {
++  const {writer} = makeLayoutWriter({
++    weights: ['f32', 3],
++    lights: [{position: 'vec3<f32>', intensity: 'f32'}, 2]
++  } as const);
++
++  const firstValues = {
++    weights: [1, 2, 3],
++    lights: [{position: [1, 2, 3], intensity: 0.5}]
++  };
++  const secondValues = {
++    weights: [4, 5],
++    lights: [undefined, {position: [4, 5, 6], intensity: 1}]
++  };
++
++  expect(writer.getFlatUniformValues(firstValues), 'first values flatten to leaf paths').toEqual({
++    'weights[0]': 1,
++    'weights[1]': 2,
++    'weights[2]': 3,
++    'lights[0].position': [1, 2, 3],
++    'lights[0].intensity': 0.5
++  });
++  const secondFlatValues = writer.getFlatUniformValues(secondValues);
++  expect(secondFlatValues, 'later values reuse leaf paths without mixing values').toEqual({
++    'weights[0]': 4,
++    'weights[1]': 5,
++    'lights[1].position': [4, 5, 6],
++    'lights[1].intensity': 1
++  });
++
++  const firstData = Array.from(writer.getData(firstValues));
++  expect(
++    Array.from(writer.getFlatData(writer.getFlatUniformValues(firstValues))),
++    'flat values serialize like nested values'
++  ).toEqual(firstData);
++
++  const secondData = Array.from(writer.getFlatData(secondFlatValues));
++  expect(secondData, 'flat values serialize like nested values').toEqual(
++    Array.from(writer.getData(secondValues))
++  );
++  const secondView = new Float32Array(new Uint8Array(secondData).buffer);
++  expect(Array.from(secondView.slice(0, 12)), 'leaves of earlier data are cleared').toEqual([
++    4, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0
++  ]);
++  expect(Array.from(secondView.slice(16, 20)), 'second light is written').toEqual([4, 5, 6, 1]);
++});
++
+ it('partial nested updates preserve unspecified leaves', () => {
+   const uniformStore = new UniformStore({type: 'webgl'} as any, {
+     lighting: {
+@@ -506,3 +553,101 @@ it('ShaderBlockLayout matches original deck project std140 packing', () => {
+ 
+   void 0;
+ });
++
++it('ShaderBlockWriter writes struct fields named like Object.prototype members', () => {
++  const {writer} = makeLayoutWriter({
++    material: {
++      constructor: 'f32',
++      toString: 'f32',
++      valueOf: 'f32',
++      hasOwnProperty: 'f32'
++    }
++  } as const);
++  const values = {
++    material: {constructor: 1, toString: 2, valueOf: 3, hasOwnProperty: 4}
++  };
++
++  expect(writer.getFlatUniformValues(values), 'fields flatten to their own paths').toEqual({
++    'material.constructor': 1,
++    'material.toString': 2,
++    'material.valueOf': 3,
++    'material.hasOwnProperty': 4
++  });
++  const view = new Float32Array(writer.getData(values).slice().buffer);
++  expect(Array.from(view.slice(0, 4)), 'every field is written').toEqual([1, 2, 3, 4]);
++});
++
++/** Returns `own` with an inherited enumerable `name` that throws when read. */
++function withInheritedGetter(name: string, own: object): any {
++  const prototype = Object.defineProperty({}, name, {
++    enumerable: true,
++    get() {
++      throw new Error(`inherited ${name} was read`);
++    }
++  });
++  return Object.assign(Object.create(prototype), own);
++}
++
++it('ShaderBlockWriter ignores inherited enumerable fields', () => {
++  const {writer} = makeLayoutWriter({
++    scale: 'f32',
++    light: {position: 'vec3<f32>', intensity: 'f32'}
++  } as const);
++  const light = Object.assign(Object.create({intensity: 7}), {
++    position: [1, 2, 3]
++  });
++
++  expect(
++    writer.getFlatUniformValues({light}),
++    'only own struct fields are flattened, as Object.entries() did'
++  ).toEqual({'light.position': [1, 2, 3]});
++  expect(
++    writer.getFlatUniformValues(Object.assign(Object.create({scale: 2}), {light: {intensity: 1}})),
++    'only own uniforms are flattened, as Object.entries() did'
++  ).toEqual({'light.intensity': 1});
++  expect(
++    writer.getFlatUniformValues(
++      withInheritedGetter('scale', {
++        light: withInheritedGetter('intensity', {position: [1, 2, 3]})
++      })
++    ),
++    'inherited fields are not read'
++  ).toEqual({'light.position': [1, 2, 3]});
++});
++
++it('ShaderBlockWriter#getFlatData ignores inherited uniform values', () => {
++  const {writer} = makeLayoutWriter({scale: 'f32', offset: 'f32'});
++  const values = Object.assign(Object.create({offset: 2}), {scale: 1});
++
++  const data = writer.getFlatData(values);
++  const view = new Float32Array(data.buffer, data.byteOffset, 2);
++
++  expect(Array.from(view)).toEqual([1, 0]);
++});
++
++it('UniformBlock and UniformStore ignore inherited enumerable values', () => {
++  const uniformBlock = new UniformBlock<{scale: number; offset: number}>();
++  uniformBlock.setUniforms(Object.assign(Object.create({scale: 2}), {offset: 1}));
++  expect(uniformBlock.getAllUniforms(), 'only own uniforms are set').toEqual({
++    offset: 1
++  });
++  let reads = 0;
++  const uniforms = withInheritedGetter('scale', {});
++  Object.defineProperty(uniforms, 'offset', {
++    enumerable: true,
++    get: () => 10 + ++reads
++  });
++  uniformBlock.needsRedraw = false;
++  uniformBlock.setUniforms(uniforms);
++  expect(reads, 'an own value is read once, and an inherited one not at all').toBe(1);
++
++  const uniformStore = new UniformStore({type: 'webgl'} as any, {
++    lighting: {
++      uniformTypes: {intensity: 'f32'},
++      defaultUniforms: {intensity: 0.5}
++    }
++  });
++  uniformStore.setUniforms(withInheritedGetter('lighting', {}));
++  const view = new Float32Array(uniformStore.getUniformBufferData('lighting').slice().buffer);
++  expect(view[0], 'an inherited block is not set').toBe(0.5);
++});
+diff --git a/modules/engine/src/shader-inputs.ts b/modules/engine/src/shader-inputs.ts
+index 30a78a5f6..1d4186a34 100644
+--- a/modules/engine/src/shader-inputs.ts
++++ b/modules/engine/src/shader-inputs.ts
+@@ -184,8 +184,10 @@ export class ShaderInputs<
+   /** Merges concrete and deferred bindings for the shader from the registered modules. */
+   getBindingValues(): Record<string, ShaderInputBinding> {
+     const bindings = {} as Record<string, ShaderInputBinding>;
+-    for (const moduleBindings of Object.values(this.moduleBindings)) {
+-      Object.assign(bindings, moduleBindings);
++    for (const moduleName in this.moduleBindings) {
++      if (Object.hasOwn(this.moduleBindings, moduleName)) {
++        Object.assign(bindings, this.moduleBindings[moduleName]);
++      }
+     }
+     Object.assign(bindings, this.directBindings);
+     return bindings;
+@@ -238,7 +240,9 @@ function mergeModuleUniforms(
+   uniformTypes: Readonly<Record<string, CompositeShaderType>> = {}
+ ): Record<string, ShaderModuleUniformValue> {
+   const mergedUniforms = {...currentUniforms};
+-  for (const [key, value] of Object.entries(nextUniforms)) {
++  for (const key in nextUniforms) {
++    // Like Object.entries(), skip inherited properties
++    const value = Object.hasOwn(nextUniforms, key) ? nextUniforms[key] : undefined;
+     if (value !== undefined) {
+       mergedUniforms[key] = mergeModuleUniformValue(currentUniforms[key], value, uniformTypes[key]);
+     }
+@@ -260,16 +264,15 @@ function mergeModuleUniformValue(
+       return cloneModuleUniformValue(nextValue);
+     }
+ 
+-    const currentArray: Array<ShaderModuleUniformValue | undefined> =
++    const mergedArray: Array<ShaderModuleUniformValue | undefined> =
+       Array.isArray(currentValue) && !isPackedUniformArrayValue(currentValue)
+         ? [...currentValue]
+         : [];
+-    const mergedArray = currentArray.slice();
+     for (let index = 0; index < nextValue.length; index++) {
+       const elementValue = nextValue[index];
+       if (elementValue !== undefined) {
+         mergedArray[index] = mergeModuleUniformValue(
+-          currentArray[index],
++          mergedArray[index],
+           elementValue,
+           uniformType[0] as CompositeShaderType
+         );
+@@ -285,7 +288,9 @@ function mergeModuleUniformValue(
+   const uniformStruct = uniformType as Record<string, CompositeShaderType>;
+   const currentObject = isPlainUniformObject(currentValue) ? currentValue : {};
+   const mergedObject: Record<string, ShaderModuleUniformValue | undefined> = {...currentObject};
+-  for (const [key, value] of Object.entries(nextValue)) {
++  for (const key in nextValue) {
++    // Like Object.entries(), skip inherited properties
++    const value = Object.hasOwn(nextValue, key) ? nextValue[key] : undefined;
+     if (value !== undefined) {
+       mergedObject[key] = mergeModuleUniformValue(currentObject[key], value, uniformStruct[key]);
+     }
+@@ -310,12 +315,17 @@ function cloneModuleUniformValue(value: ShaderModuleUniformValue): ShaderModuleU
+   }
+ 
+   if (isPlainUniformObject(value)) {
+-    return Object.fromEntries(
+-      Object.entries(value).map(([key, nestedValue]) => [
+-        key,
+-        nestedValue === undefined ? undefined : cloneModuleUniformValue(nestedValue)
+-      ])
+-    ) as ShaderModuleUniformValue;
++    const clonedObject: Record<string, ShaderModuleUniformValue | undefined> = {};
++    for (const key in value) {
++      // Like Object.entries(), skip inherited properties
++      if (!Object.hasOwn(value, key)) {
++        continue;
++      }
++      const nestedValue = value[key];
++      clonedObject[key] =
++        nestedValue === undefined ? undefined : cloneModuleUniformValue(nestedValue);
++    }
++    return clonedObject as ShaderModuleUniformValue;
+   }
+ 
+   return value;
+diff --git a/modules/engine/test/lib/model.spec.ts b/modules/engine/test/lib/model.spec.ts
+index 8118224dc..23d207478 100644
+--- a/modules/engine/test/lib/model.spec.ts
++++ b/modules/engine/test/lib/model.spec.ts
+@@ -179,6 +179,58 @@ it('Model#draw skips zero-instance submissions', async () => {
+   void 0;
+ });
+ 
++it('Model#updateShaderInputs writes uniform values changed in place', async () => {
++  const device = await getNullTestDevice();
++  const shaderInputs = new ShaderInputs<{
++    appTransform: {scale: number; offset: [number, number]};
++  }>({
++    appTransform: {
++      name: 'appTransform',
++      uniformTypes: {scale: 'f32', offset: 'vec2<f32>'},
++      defaultUniforms: {scale: 1, offset: [0, 0]},
++      dependencies: []
++    } as any
++  });
++  const model = new Model(device, {
++    id: 'in-place-uniforms-test',
++    vs: DUMMY_VS,
++    fs: DUMMY_FS,
++    shaderInputs
++  });
++  const uniformBuffer = model._uniformStore.getManagedUniformBuffer('appTransform');
++  const writes: number[][] = [];
++  const write = uniformBuffer.write.bind(uniformBuffer);
++  uniformBuffer.write = (data, byteOffset) => {
++    const bytes = data as Uint8Array;
++    writes.push(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 4)));
++    write(data, byteOffset);
++  };
++
++  model.updateShaderInputs();
++  expect(writes.pop(), 'initial values are written').toEqual([1, 0, 0, 0]);
++
++  const uniforms = shaderInputs.getUniformValues().appTransform as {
++    scale: number;
++    offset: number[];
++  };
++  uniforms.scale = 2;
++  model.updateShaderInputs();
++  expect(writes.pop(), 'scalar changed in place is written').toEqual([2, 0, 0, 0]);
++
++  uniforms.offset[1] = 3;
++  model.updateShaderInputs();
++  expect(writes.pop(), 'array element changed in place is written').toEqual([2, 0, 0, 3]);
++
++  uniforms.offset[0] = 4;
++  model.updateShaderInputs();
++  expect(writes.pop(), 'array changed in place again is written').toEqual([2, 0, 4, 3]);
++
++  model.updateShaderInputs();
++  expect(writes.length, 'unchanged values are not written again').toBe(0);
++
++  model.destroy();
++});
++
+ it('Model#multiple delete', async () => {
+   const webglDevice = await getWebGLTestDevice();
+ 
+diff --git a/modules/engine/test/shader-inputs.spec.ts b/modules/engine/test/shader-inputs.spec.ts
+index c446973c6..a82095b78 100644
+--- a/modules/engine/test/shader-inputs.spec.ts
++++ b/modules/engine/test/shader-inputs.spec.ts
+@@ -173,6 +173,17 @@ it('ShaderInputs#bindings', () => {
+   });
+ });
+ 
++it('ShaderInputs#getBindingValues ignores inherited module bindings', () => {
++  const shaderInputs = new ShaderInputs({});
++  const realTexture = 'REAL_TEXTURE' as unknown as Texture;
++  const fallbackTexture = 'FALLBACK_TEXTURE' as unknown as Texture;
++
++  shaderInputs.moduleBindings = Object.create({inherited: {image: fallbackTexture}});
++  shaderInputs.moduleBindings.own = {image: realTexture};
++
++  expect(shaderInputs.getBindingValues()).toEqual({image: realTexture});
++});
++
+ it('ShaderInputs#direct bindings', () => {
+   const shaderInputs = new ShaderInputs({});
+   const cameraTexture = 'CAMERA_TEXTURE' as unknown as Texture;
+@@ -428,3 +439,62 @@ it('ShaderInputs#lighting array-of-struct uniforms', () => {
+ 
+   void 0;
+ });
++
++/** Returns `own` with an inherited enumerable `name` that throws when read. */
++function withInheritedGetter(name: string, own: object): any {
++  const prototype = Object.defineProperty({}, name, {
++    enumerable: true,
++    get() {
++      throw new Error(`inherited ${name} was read`);
++    }
++  });
++  return Object.assign(Object.create(prototype), own);
++}
++
++it('ShaderInputs#partial struct updates ignore inherited fields', () => {
++  const composite: ShaderModule<any, any> = {
++    name: 'composite',
++    uniformTypes: {light: {position: 'vec3<f32>', intensity: 'f32'}},
++    defaultUniforms: {light: {position: [0, 0, 0], intensity: 0.5}},
++    getUniforms: props => props
++  };
++  const shaderInputs = new ShaderInputs<{composite: any}>({composite});
++
++  const light = Object.assign(Object.create({intensity: 0}), {
++    position: [1, 2, 3]
++  });
++  shaderInputs.setProps({composite: {light}});
++
++  expect(
++    shaderInputs.moduleUniforms.composite['light'],
++    'an inherited field does not overwrite the saved value'
++  ).toEqual({position: [1, 2, 3], intensity: 0.5});
++
++  const extra = withInheritedGetter('inherited', {own: 2});
++  shaderInputs.setProps({composite: {light: {extra}}});
++  expect(
++    (shaderInputs.moduleUniforms.composite['light'] as any).extra,
++    'a cloned value keeps only own fields'
++  ).toEqual({own: 2});
++
++  shaderInputs.setProps({
++    composite: {light: withInheritedGetter('intensity', {position: [7, 8, 9]})}
++  });
++  expect(
++    (shaderInputs.moduleUniforms.composite['light'] as any).position,
++    'an inherited field is not read'
++  ).toEqual([7, 8, 9]);
++
++  const defaults = new ShaderInputs<{composite: any}>({
++    composite: {
++      ...composite,
++      defaultUniforms: withInheritedGetter('scale', {light: {intensity: 1}})
++    }
++  });
++  expect(
++    Object.keys(defaults.moduleUniforms.composite),
++    'only own default uniforms are kept'
++  ).toEqual(['light']);
++
++  void 0;
++});
+diff --git a/test/size/bundle-size.config.mjs b/test/size/bundle-size.config.mjs
+index d12b15530..ccfa78438 100644
+--- a/test/size/bundle-size.config.mjs
++++ b/test/size/bundle-size.config.mjs
+@@ -92,7 +92,8 @@ export const BUNDLE_SIZE_FIXTURES = [
+     // Includes device-creation error reporting (#3147), probe.gl v5 logging, and deferred canvas resize arbitration.
+     // Resource ownership adds 1,592 B minified / 445 B gzip / 347 B Brotli versus the PR base.
+     // Null-adapter fallback measures 105,356 B minified and 29,723 B gzip.
+-    maximum: {minified: 106_150, gzip: 29_975, brotli: 26_275},
++    // With the shader uniform write optimization (#3421): 106,373 B minified, 30,045 B gzip, 26,358 B Brotli.
++    maximum: {minified: 106_400, gzip: 30_075, brotli: 26_400},
+     targetGzip: 24_000
+   },
+   {
+@@ -122,7 +123,8 @@ export const BUNDLE_SIZE_FIXTURES = [
+     sum: ['core', 'webgl'],
+     // Includes both allocation-saving changes; shared ceiling avoids merge-order regressions.
+     // Combined depth-extension stack: 247,308 B minified / 69,711 B gzip / 60,325 B Brotli.
+-    maximum: {minified: 220_300, gzip: 64_000, brotli: 56_000},
++    // With the shader uniform write optimization (#3421): 220,405 B minified, 63,984 B gzip, 55,973 B Brotli.
++    maximum: {minified: 220_450, gzip: 64_025, brotli: 56_025},
+     targetGzip: 54_000
+   },
+   {
+-- 
+2.50.1
+
+
+From 098e89f077f8c39a7cfd97da6861fcdb952b3f11 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:12:02 -0800
+Subject: [PATCH 2/2] perf(engine): upload only the shader modules whose
+ uniforms changed
+
+On WebGPU, Model.draw() calls updateShaderInputs() for every draw, and it
+handed every module's uniforms to UniformStore.setUniforms(), which flattens
+each block before it can tell nothing changed. Material.updateShaderInputs()
+did the same for the material's blocks. For a glTF PBR model that re-packed
+the pbrMaterial, lighting, pbrScene and pbrProjection blocks on every draw,
+with no change at all.
+
+ShaderInputs now counts a version per module, bumped when setProps replaces
+its values; Model and Material keep the versions they last packed and pass
+only the changed modules. The rendered frame is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/material/material.ts      |  8 +++++-
+ modules/engine/src/model/gpu-vector-model.ts | 11 +++++++-
+ modules/engine/src/shader-inputs.ts          | 29 +++++++++++++++++++-
+ 3 files changed, 45 insertions(+), 3 deletions(-)
+
+diff --git a/modules/engine/src/material/material.ts b/modules/engine/src/material/material.ts
+index 9888324b9..75140abd2 100644
+--- a/modules/engine/src/material/material.ts
++++ b/modules/engine/src/material/material.ts
+@@ -99,6 +99,8 @@ export class Material<
+   readonly bindings: Record<string, MaterialBinding> = {};
+ 
+   private _uniformStore: UniformStore;
++  /** Module uniform versions last packed into this material's uniform store. */
++  private _uploadedUniformVersions: Record<string, number> = {};
+   private _bindGroupCacheToken: object = {};
+   private _dynamicResourceGenerations: Record<string, number> = {};
+ 
+@@ -120,6 +122,7 @@ export class Material<
+     ) as {[P in keyof TModuleProps]?: ShaderModule[] extends never ? never : any};
+     this.shaderInputs = props.shaderInputs || new ShaderInputs<TModuleProps>(moduleMap);
+     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
++    this._uploadedUniformVersions = {};
+ 
+     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
+       if (this.ownsModule(moduleName) && shaderModuleHasUniforms(module)) {
+@@ -185,7 +188,10 @@ export class Material<
+    * uploads with subsequent draw commands.
+    */
+   updateShaderInputs(commandEncoder?: CommandEncoder): void {
+-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
++    this._uniformStore.setUniforms(
++      this.shaderInputs.getChangedUniformValues(this._uploadedUniformVersions),
++      commandEncoder
++    );
+     const didChange = this._setOwnedBindings(this.shaderInputs.getBindingValues());
+     if (didChange) {
+       this._bindGroupCacheToken = {};
+diff --git a/modules/engine/src/model/gpu-vector-model.ts b/modules/engine/src/model/gpu-vector-model.ts
+index 840b5fb64..f15329f41 100644
+--- a/modules/engine/src/model/gpu-vector-model.ts
++++ b/modules/engine/src/model/gpu-vector-model.ts
+@@ -362,6 +362,8 @@ export class GPUVectorModel {
+   _attributeInfos: Record<string, AttributeInfo> = {};
+   protected props: Required<GPUVectorModelProps>;
+   private batchUniformBuffer?: BatchUniformBuffer;
++  /** Module uniform versions last packed into this model's uniform store. */
++  private _uploadedUniformVersions: Record<string, number> = {};
+   private geometryVectorBindings!: GPUVectorBindings;
+   private attributeVectorBindings!: GPUVectorBindings;
+   private explicitBufferLayout: BufferLayout[] = [];
+@@ -1357,6 +1359,7 @@ export class GPUVectorModel {
+   setShaderInputs(shaderInputs: ShaderInputs): void {
+     this.shaderInputs = shaderInputs;
+     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
++    this._uploadedUniformVersions = {};
+     // Create uniform buffer bindings for all modules that actually have uniforms
+     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
+       if (shaderModuleHasUniforms(module) && this._usesManagedUniformBuffer(moduleName)) {
+@@ -1376,7 +1379,13 @@ export class GPUVectorModel {
+    * subsequent draw commands.
+    */
+   updateShaderInputs(commandEncoder?: CommandEncoder): void {
+-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
++    // Re-pack only the modules whose values changed since the last upload: draw() calls this for
++    // every draw on WebGPU, and flattening every block of a PBR model each time is wasted work
++    // when nothing has changed.
++    this._uniformStore.setUniforms(
++      this.shaderInputs.getChangedUniformValues(this._uploadedUniformVersions),
++      commandEncoder
++    );
+     this.setBindings(this._getShaderInputBindings());
+     // TODO - this is already tracked through buffer/texture update times?
+     this.setNeedsRedraw('shaderInputs');
+diff --git a/modules/engine/src/shader-inputs.ts b/modules/engine/src/shader-inputs.ts
+index 1d4186a34..a8037d8bb 100644
+--- a/modules/engine/src/shader-inputs.ts
++++ b/modules/engine/src/shader-inputs.ts
+@@ -58,6 +58,8 @@ export class ShaderInputs<
+   moduleBindings: Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
+   /** Stores shader resource bindings that are not owned by a shader module. */
+   directBindings: Record<string, ShaderInputBinding> = {};
++  /** Incremented each time a module's uniform values are replaced, so uploads can skip unchanged modules. */
++  moduleUniformVersions: Record<string, number> = {};
+   /** Tracks if uniforms have changed */
+   // moduleUniformsChanged: Record<keyof ShaderPropsT, false | string>;
+ 
+@@ -144,7 +146,7 @@ export class ShaderInputs<
+           module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+         );
+         this.moduleBindings[moduleName] = {...oldBindings, ...bindings};
+-        // this.moduleUniformsChanged ||= moduleName;
++        this._bumpUniformVersion(moduleName as string);
+       }
+ 
+       // console.log(`setProps(${String(moduleName)}`, moduleName, this.moduleUniforms[moduleName])
+@@ -175,6 +177,26 @@ export class ShaderInputs<
+   }
+ 
+   /** Get all uniform values for all modules */
++  /**
++   * Returns the uniform values of the modules whose values were replaced since the versions
++   * recorded in `seen`, and records the current versions there. A caller that uploads uniforms
++   * every draw passes its own `seen` map and re-packs only what changed.
++   */
++  getChangedUniformValues(
++    seen: Record<string, number>
++  ): Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> {
++    const changed: Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> =
++      {};
++    for (const [moduleName, version] of Object.entries(this.moduleUniformVersions)) {
++      if (seen[moduleName] !== version) {
++        changed[moduleName as keyof ShaderPropsT] =
++          this.moduleUniforms[moduleName as keyof ShaderPropsT];
++        seen[moduleName] = version;
++      }
++    }
++    return changed;
++  }
++
+   getUniformValues(): Partial<
+     Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
+   > {
+@@ -231,6 +253,11 @@ export class ShaderInputs<
+       module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+     );
+     this.moduleBindings[moduleName] = {};
++    this._bumpUniformVersion(moduleName as string);
++  }
++
++  _bumpUniformVersion(moduleName: string): void {
++    this.moduleUniformVersions[moduleName] = (this.moduleUniformVersions[moduleName] || 0) + 1;
+   }
+ }
+ 
+-- 
+2.50.1
+

@@ -1,82 +1,56 @@
-# Comments for existing upstream trackers
+# Comments on existing upstream trackers
 
-Posted on 2026-11-30 as written below. Each stands alone, without links to this project,
-because this project is not published yet.
+I posted these comments on 2026-11-30 and have edited them since to carry issue and pull request
+numbers. The text below is each comment as it stood on GitHub on 2026-11-30.
 
 - 1: https://github.com/visgl/luma.gl/issues/3621#issuecomment-7300826115
 - 2: https://github.com/visgl/deck.gl/issues/11146#issuecomment-7300826578
 - 3: https://github.com/visgl/deck.gl/issues/9504#issuecomment-7300827127
 
-They promise: the harness published and linked from luma.gl#3621, one issue with before and after
-images per bug, a PR where a fix exists, and a write-up of model parameter ownership before its
-three patches are proposed.
+The comments make four promises:
 
-## 1. visgl/luma.gl#3621, Tracker: glTF extension completeness, glTF 2.1 and conformance
+- luma.gl#3621 links this project.
+- Each bug gets one issue with before and after images.
+- Each fix gets a pull request.
+- A write-up of model parameter ownership comes before its patches are proposed.
 
-I can take the "WebGL2/WebGPU screenshot/reference-fidelity tests" item. I have a harness that
-draws Khronos sample assets through deck.gl's `ScenegraphLayer` on both backends, with luma.gl,
-deck.gl and loaders.gl run from source at master, before and after a patch, and reports the image
-difference. It has 43 cases so far, on NegativeScaleTest, TwoSidedPlane, MetalRoughSpheres,
-AlphaBlendModeTest, CompareNormal, TextureTransformTest, TextureTransformMultiTest, CarConcept,
-DamagedHelmet, EnvironmentTest, NodePerformanceTest and Box (Draco). I'll publish it and link it
-here.
+## 1. visgl/luma.gl#3621, the glTF extension and conformance tracker
 
-It found these glTF bugs in luma.gl master (`aa7dd81`). Each will get its own issue with before
-and after images, and a PR where I have a fix:
+I can take the "WebGL2/WebGPU screenshot/reference-fidelity tests" item. I have a test runner that draws Khronos sample assets through deck.gl's `ScenegraphLayer` on WebGL2 and WebGPU. It runs luma.gl, deck.gl and loaders.gl from source at master, renders each case before and after a patch, and reports the image difference. It has 66 cases so far, on these models: NegativeScaleTest, TwoSidedPlane, MetalRoughSpheres, AlphaBlendModeTest, CompareNormal, TextureTransformTest, TextureTransformMultiTest, MultiUVTest, ClearCoatCarPaint, CarConcept, DamagedHelmet, EnvironmentTest, NodePerformanceTest and the Draco-compressed Box. The project is [chrisgervang/gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa).
 
-- **WebGPU: a mesh referenced by several nodes is drawn only at its last node**
-  (NegativeScaleTest, TextureTransformTest). `parseGLTF` shares one `Model` between the nodes.
-  Fix ready.
-- **Front faces are not reversed under mirrored nodes** (NegativeScaleTest; glTF 2.0 section
-  3.7.4). Fix ready, stacked on the one above.
-- **The PBR shaders ignore `baseColorMapEnabled`, `normalMapEnabled` and
-  `metallicRoughnessMapEnabled`** (DamagedHelmet, CompareNormal). Fix ready. Related to the
-  material-variant specialization item.
-- **`KHR_texture_transform`:** with loaders.gl's defaults the transforms are baked into
-  `TEXCOORD_2` and up, which luma.gl skips with a warning, so TextureTransformTest and
-  TextureTransformMultiTest draw blank panels. With the extension excluded from loaders.gl,
-  luma.gl applies offset and scale correctly, but rotation comes out in the opposite direction
-  from the Khronos screenshots. No fix yet.
-- **Plain `BLEND` materials keep depth writes on.** Not investigated.
-- **ClearCoatCarPaint draws unshaded under default lights**, on both backends. Not investigated.
+It found these glTF bugs in luma.gl master at `aa7dd81`. Each has its own issue with before and after images, and a pull request where I have a fix. I last updated this list on 2026-11-30.
 
-Other luma.gl findings from the same runs are not about glTF extensions and will get their own
-issues: a glTF pipeline keeps `depth24plus` in a `depth32float` pass, the prefiltered environment
-is blotchy with small bright lights at the default sample count, and the per-draw cost of
-uniform handling on glTF scenes.
+- **On WebGPU, a mesh referenced by several nodes is drawn only at its last node.** NegativeScaleTest and TextureTransformTest show it. `parseGLTF` shares one `Model` between the nodes. The issue is #4137 and the fix is #4144.
+- **Front faces are not reversed under mirrored nodes.** NegativeScaleTest shows it, and glTF 2.0 section 3.7.4 requires the reversal. The issue is #4138 and the fix is #4147, which is stacked on #4144.
+- **The PBR shaders ignore `baseColorMapEnabled`, `normalMapEnabled` and `metallicRoughnessMapEnabled`.** DamagedHelmet and CompareNormal show it. The issue is #4139 and the fix is #4145. This relates to the material-variant specialization item.
+- **`KHR_texture_transform` rotation turns the wrong way.** TextureTransformTest and TextureTransformMultiTest show it. The matrix follows the GLSL sample in the extension's README, which has its sines swapped, as KhronosGroup/glTF#1563 reports. The issue is #4141. A patch exists and no pull request is open yet. loaders.gl bakes with the same matrix.
+- **With loaders.gl's defaults, the two `KHR_texture_transform` test models draw blank panels.** loaders.gl bakes the transforms into `TEXCOORD_2` and up, and luma.gl skips those sets with a warning. I have not filed this, because it is a question of the default in loaders.gl. The write-up is [loaders-texture-transform.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/loaders-texture-transform.md).
+- **Plain `BLEND` materials keep depth writes on.** AlphaBlendModeTest shows it. The issue is #4143. Turning depth writes off is only right once blended surfaces are drawn last, so the draw order needs a decision first.
+- **Normal mapping divides by zero where texture coordinates do not vary.** This is why ClearCoatCarPaint drew unshaded. The issue is #4142. A patch exists and no pull request is open yet.
 
-## 2. visgl/deck.gl#11146, Tracker: HDR color support
+Other findings from the same runs are not about glTF extensions:
 
-A data point for the final scene-to-output pass and the lighting audit. `ScenegraphLayer`'s PBR
-output is the linear colour raised to 1/2.2 and clamped per channel, with no exposure and no tone
-curve. Under one directional light of intensity 8, the navy material of Khronos NegativeScaleTest
-turns pale cyan and the whites flatten at the clamp, the same on WebGL and WebGPU. luma.gl's PBR
-module already has exposure and tone mappers behind a define that the layer does not set.
+- A glTF pipeline keeps `depth24plus` in a `depth32float` pass. The issue is #4140 and the fix is #4146.
+- The prefiltered environment is blotchy with small bright lights at the default sample count. The write-up is [luma-prefilter-sample-count.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-prefilter-sample-count.md).
+- A `ScenegraphLayer` frame costs about 0.1 ms of main-thread time per draw at master, and most of that is uniform handling. The write-up is [luma-draw-cost.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-draw-cost.md).
+- In deck.gl, `ScenegraphLayer` never passes `TEXCOORD_1`. The issue is visgl/deck.gl#11415.
 
-I would rather this be solved by the output transform tracked here than by a new default on the
-layer, so I am not opening a separate issue. I can add this scene as a test case for the SDR
-path.
+## 2. visgl/deck.gl#11146, the HDR color support tracker
 
-## 3. visgl/deck.gl#9504, Tracker: WebGPU
+Here is a data point for the final scene-to-output pass and the lighting audit. `ScenegraphLayer`'s PBR output is the linear color raised to 1/2.2 and clamped per channel. It has no exposure and no tone curve. Under one directional light of intensity 8, the navy material of Khronos NegativeScaleTest turns pale cyan and the whites clip, the same on WebGL and WebGPU. luma.gl's PBR module already has exposure and tone mappers behind a define that the layer does not set.
 
-WebGPU-only bugs found while comparing glTF renders on both backends (Khronos sample assets
-through `ScenegraphLayer`, deck.gl master `52a139b`). Each will get its own issue with before and
-after images. Listing them here so the tracker has them:
+I would rather the output transform tracked here solve this than a new default on the layer, so I am not opening a separate issue. I can add this scene as a test case for the SDR path. The write-up and images are in [deck-scenegraph-tone-mapping.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/deck-scenegraph-tone-mapping.md) in [chrisgervang/gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa).
 
-- `ScenegraphLayer` WGSL: back faces of double-sided materials are lit as if facing away
-  (TwoSidedPlane). Fix ready.
-- core: a model's own depth bias is replaced by the layer's polygon offset. Patch exists.
-- core: a model's own depth-write setting is forced on, so blended glTF materials write depth.
-  Patch exists.
-- core: with `ShadowMapEffect`, the shadow pass's `blend: false` and `cullMode: 'none'` stay on
-  the models for the screen pass. No fix yet.
-- `ShadowMapEffect` with a glTF model fails validation: the model's pipeline keeps `depth24plus`
-  in the `depth32float` shadow pass. luma.gl fix ready.
-- luma.gl: a glTF mesh referenced by several nodes is drawn only at its last node. luma.gl fix
-  ready.
-- A WebGPU canvas has no multisampling, so edges are aliased where WebGL's are not. A luma.gl
-  patch adds an opt-in sample count.
+## 3. visgl/deck.gl#9504, the WebGPU tracker
 
-The second, third and fourth are one design question: whether `Layer` and the passes may
-overwrite pipeline parameters that a model sets for itself. I will write that up separately
-before proposing the patches.
+I found these WebGPU-only bugs while comparing glTF renders on WebGL and WebGPU. The renders draw Khronos sample assets through `ScenegraphLayer` at deck.gl master `52a139b`. The write-ups and images are in [chrisgervang/gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa). I am listing them here so the tracker has them, and I last updated the list on 2026-11-30.
+
+- In `ScenegraphLayer`'s WGSL shader, back faces of double-sided materials are lit as if facing away. TwoSidedPlane shows it. The issue is #11412 and the fix is #11418.
+- In core, with `ShadowMapEffect`, the shadow pass's `blend: false` and `cullMode: 'none'` stay on the models for the screen pass. The issue is #11416. A patch exists and no pull request is open yet.
+- In core, the layer's polygon offset replaces a model's own depth bias. A patch exists. The write-up is [deck-webgpu-depth-bias.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/deck-webgpu-depth-bias.md).
+- In core, deck.gl forces depth writes on over a model's own setting, so blended glTF materials write depth. A patch exists. The write-up is [deck-webgpu-model-depth-state.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/deck-webgpu-model-depth-state.md).
+- `ShadowMapEffect` with a glTF model fails validation, because the model's pipeline keeps `depth24plus` in the `depth32float` shadow pass. The issue is visgl/luma.gl#4140 and the fix is visgl/luma.gl#4146.
+- luma.gl draws a glTF mesh referenced by several nodes only at its last node. The issue is visgl/luma.gl#4137 and the fix is visgl/luma.gl#4144.
+- A WebGPU canvas has no multisampling, so edges are aliased where WebGL's are not. A luma.gl patch adds an opt-in sample count. The write-up is [luma-webgpu-msaa.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-webgpu-msaa.md).
+
+The depth-bias and depth-write items are one design question, together with the same loss on WebGL. The question is whether `Layer` and the passes may overwrite pipeline parameters that a model sets for itself. I will write that up separately before proposing those patches. The draft is [model-parameter-ownership.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/model-parameter-ownership.md).

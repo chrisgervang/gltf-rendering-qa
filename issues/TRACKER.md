@@ -35,6 +35,15 @@ In suggested order. "Depends on" means the evidence, or the fix itself, needs th
 
 Filed upstream on 2026-11-30 (also in [filed.json](filed.json)): 1: [visgl/luma.gl#4137](https://github.com/visgl/luma.gl/issues/4137), 2: [visgl/luma.gl#4138](https://github.com/visgl/luma.gl/issues/4138), 3: [visgl/deck.gl#11412](https://github.com/visgl/deck.gl/issues/11412), 4: [visgl/deck.gl#11413](https://github.com/visgl/deck.gl/issues/11413), 5: [visgl/luma.gl#4139](https://github.com/visgl/luma.gl/issues/4139), 6: [visgl/luma.gl#4140](https://github.com/visgl/luma.gl/issues/4140).
 
+I opened these pull requests on 2026-11-30, and [pulls.json](pulls.json) lists them too. Each adds tests to the library's own suite.
+
+- 1: [visgl/luma.gl#4144](https://github.com/visgl/luma.gl/pull/4144)
+- 2: [visgl/luma.gl#4147](https://github.com/visgl/luma.gl/pull/4147), stacked on [visgl/luma.gl#4144](https://github.com/visgl/luma.gl/pull/4144)
+- 3: [visgl/deck.gl#11418](https://github.com/visgl/deck.gl/pull/11418)
+- 4: [visgl/deck.gl#11419](https://github.com/visgl/deck.gl/pull/11419)
+- 5: [visgl/luma.gl#4145](https://github.com/visgl/luma.gl/pull/4145). It also gates the same lookup in `@luma.gl/anari`, which review found.
+- 6: [visgl/luma.gl#4146](https://github.com/visgl/luma.gl/pull/4146)
+
 Notes a reviewer should have before opening these:
 
 - **1** gives every extra node its own copy of the mesh on WebGPU. Each copy uploads its vertex
@@ -170,9 +179,25 @@ changed in place in the object `getUniformValues()` returns would no longer reac
 review left revision tracking to be judged separately "if the remaining gain warrants the extra
 state and a changed mutation contract". The patch here changes that same contract: values written
 straight into `moduleUniforms` without `setProps` are not picked up. #3421 measures 3 to 17 % less
-frame time on its scenes; the figures above are what the skipped uploads add on glTF scenes. If it
-goes ahead it should be rebased on #3421 (both change `shader-inputs.ts`), with a unit test that a
-module changed with `setProps` uploads on the next draw. The branch's commit message says "on
+frame time on its scenes; the figures above are what the skipped uploads add on glTF scenes.
+
+I measured the patch on top of #3421 on 2026-11-30. #3421 at `601faafa3` applies onto the pinned commit without
+conflicts, and the patch applies on top of it without conflicts. Each ratio comes from its own
+interleaved pair of five rounds:
+
+| Scene | Draws | Backend | #3421 / master | #3421 with the fix / #3421 |
+| --- | ---: | --- | ---: | ---: |
+| CarConcept | 109 | WebGL | 0.92 | 0.45 |
+| CarConcept | 109 | WebGPU | 0.93 | 0.47 |
+| CarConcept, nine layers | 981 | WebGL | 0.91 | 0.42 |
+| CarConcept, nine layers | 981 | WebGPU | 0.91 | 0.46 |
+
+#3421 alone takes 7 to 9 % off the frame time on these scenes, and the fix then removes 53 to 58 %
+of what remains. The picture is the same in every pair. The cases are
+`luma-upload-changed-uniforms-pr-3421`, `-on-pr-3421` and their `-many-draws` variants. The gain
+left after #3421 is the case for raising revision tracking there again. Nothing is posted on #3421
+yet. If the fix goes ahead it needs a unit test that a module changed with `setProps` uploads on
+the next draw. The branch's commit message says "on
 WebGPU" but the change applies to both backends.
 
 ### G. Depth writes and draw order for `BLEND` materials (luma.gl and deck.gl)

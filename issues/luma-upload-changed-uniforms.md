@@ -93,6 +93,45 @@ left sphere column is missing in both variants and in the control: the separate 
   master figures come from one profiled page per backend (300 frames), taken once with a temporary
   copy of the `luma-draw-cost` case whose `before` is `master`; that profile is not committed.
 
+## With luma.gl#3421
+
+[luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421) is an open pull request that reduces
+allocations when luma.gl writes shader module uniforms. It changes `shader-inputs.ts` too. Its head
+`601faafa3`, squashed onto the luma.gl commit in Environment, applies without conflicts. The patch
+here then applies on top of it without conflicts.
+
+The table gives main-thread milliseconds per frame, as the median of five round medians. Each ratio
+comes from its own pair of variants, interleaved over five rounds.
+
+| Scene | Draws per frame | Backend | master | #3421 | #3421 / master | #3421 with the fix | with the fix / #3421 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| `CarConcept` | 109 | WebGL2 | 11.2 ms | 10.3 ms | 0.92 | 4.6 ms | 0.45 |
+| `CarConcept` | 109 | WebGPU | 12.1 ms | 11.2 ms | 0.93 | 5.3 ms | 0.47 |
+| `CarConcept` ×9 | 981 | WebGL2 | 101.9 ms | 92.8 ms | 0.91 | 38.1 ms | 0.42 |
+| `CarConcept` ×9 | 981 | WebGPU | 110.4 ms | 100.9 ms | 0.91 | 46.3 ms | 0.46 |
+
+The #3421 column is from the pair that compares it with master. In the pair that adds the fix,
+#3421 measured 10.3, 11.2, 91.6 and 99.9 ms in the same row order.
+
+- #3421 alone takes 7 to 9 % off the frame time on these scenes.
+- The fix then removes 53 to 58 % of what remains.
+- The round medians of the two variants do not overlap in any pair.
+- The picture is the same in every pair. RMSE is 0 on WebGL and at most 0.0003 on WebGPU, under the
+  0.001 that this project treats as unchanged.
+- The machine was loaded during the rounds, with a 1-minute load average of 16 on 10 cores. Read
+  the ratios and not the absolute times.
+
+The review of #3421 on 2026-10-12 removed revision tracking from it, because a value changed in
+place in the object that `getUniformValues()` returns would no longer reach the GPU. The patch here
+has that same limit, on top of #3421 as on master.
+
+To reproduce, run
+`npm run qa -- --case luma-upload-changed-uniforms-pr-3421 --case luma-upload-changed-uniforms-on-pr-3421 --case luma-upload-changed-uniforms-pr-3421-many-draws --case luma-upload-changed-uniforms-on-pr-3421-many-draws --measure`.
+[`luma-upload-changed-uniforms-pr-3421.patch`](../patches/luma.gl/luma-upload-changed-uniforms-pr-3421.patch)
+is #3421 squashed into one commit, credited to its author.
+[`luma-upload-changed-uniforms-on-pr-3421.patch`](../patches/luma.gl/luma-upload-changed-uniforms-on-pr-3421.patch)
+holds that commit and the fix. Raw numbers are in the `timing.json` of each case under `results/`.
+
 ## Proposed fix
 
 [`patches/luma.gl/luma-upload-changed-uniforms.patch`](../patches/luma.gl/luma-upload-changed-uniforms.patch)

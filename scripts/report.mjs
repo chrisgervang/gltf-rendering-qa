@@ -41,6 +41,8 @@ const trackerSource = read('issues/TRACKER.md');
 const versions = readJSON('versions.json');
 /** Issue draft id to the URL of the issue filed upstream for it. */
 const filed = exists('issues/filed.json') ? readJSON('issues/filed.json') : {};
+/** Issue draft id to the URL of the pull request opened upstream for it. */
+const pulls = exists('issues/pulls.json') ? readJSON('issues/pulls.json') : {};
 
 /** Where the tracker first links each issue draft: section 1 to 3, and the row number or letter. */
 function readTrackerOrder() {
@@ -318,6 +320,7 @@ const issues = orderedIssueIds.map(id => {
     `<header><p class="chips"><span class="chip ${tracker.status}">${esc(tracker.label)}</span><span class="chip repo">${repo}</span>` +
     (backendLabel ? `<span class="chip backend">${backendLabel}</span>` : '') +
     (filed[id] ? `<a class="chip filed" href="${filed[id]}" target="_blank" rel="noopener">${filed[id].replace('https://github.com/', '').replace('/issues/', '#')}</a>` : '') +
+    (pulls[id] ? `<a class="chip filed" href="${pulls[id]}" target="_blank" rel="noopener">PR ${pulls[id].replace('https://github.com/', '').replace('/pull/', '#')}</a>` : '') +
     `</p><h3><a href="#${id}">${esc(draft.title)}</a></h3></header>` +
     (draft.summary ? `<div class="summary">${renderDraft(draft.summary)}</div>` : '') +
     cases.map(c => c.html).join('') +
@@ -465,7 +468,7 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 const body = `<div class="page">
 <header>
   <h1>glTF rendering QA</h1>
-  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Issues filed upstream are linked on each card.</p>
+  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Issues and pull requests opened upstream are linked on each card.</p>
   <p class="facts">
     <span><b>${issues.length - issues.filter(i => !i.caseCount).length}</b> issue drafts</span>
     <span><b>${listCaseIds().length}</b> cases</span>

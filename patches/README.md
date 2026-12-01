@@ -26,6 +26,8 @@ unchanged except one comment in `luma-upload-changed-uniforms`, which lost a tim
 | `deck-scenegraph-texcoord-1` | deck.gl | 1 | 2 files, +18 −2 | Written on master of 2026-11-30 |
 | `deck-webgpu-shadow-pass-parameters` | deck.gl | 1 | 1 file, +16 −1 | Written on master of 2026-11-30. Edits the lines `deck-webgpu-depth-bias` edits; that patch needs rebasing onto it |
 | `luma-upload-changed-uniforms` | luma.gl | 1 | 3 files, +45 −3 | Cleanly |
+| `luma-upload-changed-uniforms-pr-3421` | luma.gl | 1 | 9 files, +389 −58 | Not this project's work. It is [luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421) at `601faafa3`, squashed and credited to its author, so the fix can be measured on top of it. Cleanly |
+| `luma-upload-changed-uniforms-on-pr-3421` | luma.gl | 2 | 11 files, +434 −61 | The squashed #3421 commit and the `luma-upload-changed-uniforms` commit on top of it. Cleanly |
 | `luma-pbr-map-enabled-flags` | luma.gl | 1 | 2 files, +43 −30 | Cleanly |
 | `luma-webgpu-shared-mesh` | luma.gl | 1 | 1 file, +3 −1 | Written on master of 2026-11-30 |
 | `luma-mirrored-node-front-face` | luma.gl | 2 | 1 file, +54 −5 | Not alone: rewritten on 2026-11-30 to give each winding its own models, it edits the mesh-copy condition that `luma-webgpu-shared-mesh` changes in `parse-gltf.ts`. Stacked on `luma-webgpu-shared-mesh` (2 commits; its own commit is +51 −4); both apply cleanly in that order |
