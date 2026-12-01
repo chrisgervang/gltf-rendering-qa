@@ -1,0 +1,17 @@
+{
+  "id": "deck-scenegraph-texcoord-1",
+  "title": "ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (TextureTransformMultiTest)",
+  "repo": "deck.gl",
+  "base": {"luma.gl": "qa/luma-texture-transform-rotation"},
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [700, 820],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 8.2, "fovy": 30},
+  "placement": {"translation": [0, 0.2, 0]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "The UV 1 column samples TEXCOORD_1, transformed by KHR_texture_transform (left to luma.gl). Before: blank in every row, because ScenegraphLayer's vertex shaders set the second texture coordinate to zero. After: the same check marks as the UV 0 and Sample columns, as in the screenshot. UV 0 and Sample do not change.",
+  "notes": "luma.gl runs with qa/luma-texture-transform-rotation in both variants (base), so the transformed tiles show check marks instead of the strokes master draws with its reversed rotation. Same camera and environment as loaders-texture-transform-multi-excluded."
+}

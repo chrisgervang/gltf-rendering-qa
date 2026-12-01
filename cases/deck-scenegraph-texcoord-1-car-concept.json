@@ -1,0 +1,18 @@
+{
+  "id": "deck-scenegraph-texcoord-1-car-concept",
+  "title": "ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (CarConcept occlusion maps)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-scenegraph-texcoord-1",
+  "base": {"luma.gl": "qa/luma-texture-transform-rotation"},
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": ["webgl", "webgpu"],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 35, "rotationX": 15, "zoom": 7.4, "fovy": 30},
+  "placement": {"translation": [0.005, -0.495, -0.238]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "reference": "screenshot/screenshot.jpg",
+  "crop": [290, 300, 200, 200],
+  "cropScale": 2,
+  "review": "A showcase model in which 25 of its 29 materials (all but glass and lights) share one occlusion atlas on TEXCOORD_1. Before: every one of them takes the atlas's corner texel, which is nearly black (2 of 255), as its occlusion everywhere, so they keep only a small part of their environment light. After: the atlas applies per pixel, and the tyres, wheels and interior come out lighter, keeping the darkening the atlas bakes in. The change is largest on the tyres, wheels and interior, and small on the paint. The crop is the front wheel.",
+  "notes": "Same camera, placement and environment as luma-upload-changed-uniforms. luma.gl runs with qa/luma-texture-transform-rotation in both variants (base); the model's one rotated transform is on a normal map scaled 30 times, so it does not show at this distance. The screenshot's camera and lighting differ; it is there for the look of the model, not for comparison."
+}

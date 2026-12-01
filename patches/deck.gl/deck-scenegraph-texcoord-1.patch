@@ -1,0 +1,110 @@
+From 3f4f16b57267cc24c21ec126b489d63dee13f855 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:47:28 -0800
+Subject: [PATCH] fix(mesh-layers): ScenegraphLayer passes TEXCOORD_1 to the
+ PBR shader
+
+luma.gl's glTF parser binds TEXCOORD_1 as the attribute texCoords1, defines
+HAS_UV_1 when a primitive has it, and its PBR fragment code reads pbr_vUV1 for
+every texture whose texCoord is 1. ScenegraphLayer's vertex shaders never
+declared the attribute and set pbr_vUV1 to zero (GLSL), or set
+fragmentInputs.pbr_vUV1 to zero (WGSL), so such a texture sampled a single
+texel: TextureTransformMultiTest's "UV 1" column was blank and MultiUVTest's
+emissive logo was missing, on WebGL and WebGPU.
+
+Both shaders now take texCoords1 under HAS_UV_1 (WGSL location 4, the one
+luma.gl's own glTF shader uses) and pass it on; WGSL carries it to the
+fragment stage in a new varying at location 6. Without TEXCOORD_1 the value
+stays zero, as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../scenegraph-layer/scenegraph-layer-vertex.glsl.ts  |  9 ++++++++-
+ .../src/scenegraph-layer/scenegraph-layer.wgsl.ts     | 11 ++++++++++-
+ 2 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
+index b717191..3f1e91f 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
+@@ -21,6 +21,9 @@ in vec3 positions;
+ #ifdef HAS_UV
+   in vec2 texCoords;
+ #endif
++#ifdef HAS_UV_1
++  in vec2 texCoords1;
++#endif
+ #ifdef LIGHTING_PBR
+   #ifdef HAS_NORMALS
+     in vec3 normals;
+@@ -90,7 +93,11 @@ void main(void) {
+     #else
+       pbr_vUV0 = vec2(0., 0.);
+     #endif
+-    pbr_vUV1 = vec2(0., 0.);
++    #ifdef HAS_UV_1
++      pbr_vUV1 = texCoords1;
++    #else
++      pbr_vUV1 = vec2(0., 0.);
++    #endif
+     geometry.uv = pbr_vUV0;
+   #endif
+ 
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+index 5c157ab..56a6448 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+@@ -10,6 +10,9 @@ struct VertexInputs {
+ #endif
+ #ifdef HAS_UV
+   @location(3) texCoords: vec2<f32>,
++#endif
++#ifdef HAS_UV_1
++  @location(4) texCoords1: vec2<f32>,
+ #endif
+   @location(6) instancePositions: vec3<f32>,
+   @location(7) instancePositions64Low: vec3<f32>,
+@@ -28,6 +31,7 @@ struct FragmentInputs {
+   @location(3) pbrUV: vec2<f32>,
+   @location(4) pbrNormal: vec3<f32>,
+   @location(5) pickingColor: vec3<f32>,
++  @location(6) pbrUV1: vec2<f32>,
+ };
+ 
+ @vertex
+@@ -42,11 +46,15 @@ fn vertexMain(
+ 
+   var vertexPosition = inputs.positions;
+   var texCoord = vec2<f32>(0.0, 0.0);
++  var texCoord1 = vec2<f32>(0.0, 0.0);
+   var normal = vec3<f32>(0.0, 0.0, 1.0);
+ 
+ #ifdef HAS_UV
+   texCoord = inputs.texCoords;
+ #endif
++#ifdef HAS_UV_1
++  texCoord1 = inputs.texCoords1;
++#endif
+ #ifdef HAS_NORMALS
+   normal = inputs.normals;
+ #endif
+@@ -97,6 +105,7 @@ fn vertexMain(
+   outputs.vTexCoord = texCoord;
+   outputs.pbrPosition = geometry.position.xyz;
+   outputs.pbrUV = texCoord;
++  outputs.pbrUV1 = texCoord1;
+   outputs.pbrNormal = geometry.normal;
+   outputs.pickingColor = geometry.pickingColor;
+   DECKGL_FILTER_GL_POSITION(&outputs.position, geometry);
+@@ -123,7 +132,7 @@ fn fragmentMain(inputs: FragmentInputs) -> @location(0) vec4<f32> {
+   fragmentInputs.pbr_vPosition = inputs.pbrPosition;
+   // scenegraphPbrMaterial uses the indexed UV fields from the current PBR module.
+   fragmentInputs.pbr_vUV0 = inputs.pbrUV;
+-  fragmentInputs.pbr_vUV1 = vec2<f32>(0.0);
++  fragmentInputs.pbr_vUV1 = inputs.pbrUV1;
+   fragmentInputs.pbr_vNormal = inputs.pbrNormal;
+   // Vertex color is part of the material base color and must be applied before lighting.
+   fragColor = pbr_filterColor(fragColor);
+-- 
+2.50.1
+

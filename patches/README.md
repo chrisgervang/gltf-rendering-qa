@@ -23,6 +23,7 @@ unchanged except one comment in `luma-upload-changed-uniforms`, which lost a tim
 | `deck-ibl-up-axis-wgsl` | deck.gl | 2 | 2 files, +47 −8 | Not alone: it edits the GLSL conversion that `deck-ibl-up-axis` adds to `scenegraph-pbr-material.ts`. Stacked on `deck-ibl-up-axis` (2 commits); both apply cleanly in that order |
 | `deck-wgsl-front-facing` | deck.gl | 1 | 1 file, +5 −1 | Cleanly |
 | `deck-webgpu-model-depth-state` | deck.gl | 2 | 3 files, +32 −13 | Not alone: it composes with the per-model parameter snapshot (`ownModelParameters`) that `deck-webgpu-depth-bias` adds to `layer.ts`. Stacked on `deck-webgpu-depth-bias` (2 commits); both apply cleanly in that order |
+| `deck-scenegraph-texcoord-1` | deck.gl | 1 | 2 files, +18 −2 | Written on master of 2026-11-30 |
 | `luma-upload-changed-uniforms` | luma.gl | 1 | 3 files, +45 −3 | Cleanly |
 | `luma-pbr-map-enabled-flags` | luma.gl | 1 | 2 files, +43 −30 | Cleanly |
 | `luma-webgpu-shared-mesh` | luma.gl | 1 | 1 file, +3 −1 | Written on master of 2026-11-30 |

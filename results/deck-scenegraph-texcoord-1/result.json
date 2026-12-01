@@ -1,0 +1,668 @@
+{
+  "case": "deck-scenegraph-texcoord-1",
+  "title": "ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (TextureTransformMultiTest)",
+  "repo": "deck.gl",
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "review": "The UV 1 column samples TEXCOORD_1, transformed by KHR_texture_transform (left to luma.gl). Before: blank in every row, because ScenegraphLayer's vertex shaders set the second texture coordinate to zero. After: the same check marks as the UV 0 and Sample columns, as in the screenshot. UV 0 and Sample do not change.",
+  "generatedAt": "2026-12-01T04:57:11.658Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-texture-transform-rotation",
+        "branch": "qa/luma-texture-transform-rotation",
+        "commit": "8d0ccbf798af011970577929de1cbcaa9d398823",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-scenegraph-texcoord-1",
+        "branch": "qa/deck-scenegraph-texcoord-1",
+        "commit": "3f4f16b57267cc24c21ec126b489d63dee13f855",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-texture-transform-rotation",
+        "branch": "qa/luma-texture-transform-rotation",
+        "commit": "8d0ccbf798af011970577929de1cbcaa9d398823",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:50241/?case=deck-scenegraph-texcoord-1&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9999999403953552,
+                -1.399999976158142,
+                -0.02500000037252903
+              ],
+              [
+                0.9999999403953552,
+                1,
+                0.03505159914493561
+              ]
+            ],
+            "center": [
+              0,
+              -0.19999998807907104,
+              0.005025799386203289
+            ],
+            "size": [
+              1.9999998807907104,
+              2.399999976158142,
+              0.06005159951746464
+            ],
+            "radius": 1.5623384399135918,
+            "recommendedOrbitDistance": 2.390230090700248
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_unlit": {
+              "extensionName": "KHR_materials_unlit",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Unlit materials bypass the default lighting path."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          },
+          "canvas": {
+            "width": 700,
+            "height": 820,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "(default)": 29
+            },
+            "depthWriteEnabled": {
+              "(default)": 29
+            },
+            "depthCompare": {
+              "(default)": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-scenegraph-texcoord-1/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:50254/?case=deck-scenegraph-texcoord-1&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9999999403953552,
+                -1.399999976158142,
+                -0.02500000037252903
+              ],
+              [
+                0.9999999403953552,
+                1,
+                0.03505159914493561
+              ]
+            ],
+            "center": [
+              0,
+              -0.19999998807907104,
+              0.005025799386203289
+            ],
+            "size": [
+              1.9999998807907104,
+              2.399999976158142,
+              0.06005159951746464
+            ],
+            "radius": 1.5623384399135918,
+            "recommendedOrbitDistance": 2.390230090700248
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_unlit": {
+              "extensionName": "KHR_materials_unlit",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Unlit materials bypass the default lighting path."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          },
+          "canvas": {
+            "width": 700,
+            "height": 820,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "(default)": 29
+            },
+            "depthWriteEnabled": {
+              "(default)": 29
+            },
+            "depthCompare": {
+              "(default)": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-scenegraph-texcoord-1/webgl-after.png"
+      },
+      "rmse": 0.0592011
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:50241/?case=deck-scenegraph-texcoord-1&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9999999403953552,
+                -1.399999976158142,
+                -0.02500000037252903
+              ],
+              [
+                0.9999999403953552,
+                1,
+                0.03505159914493561
+              ]
+            ],
+            "center": [
+              0,
+              -0.19999998807907104,
+              0.005025799386203289
+            ],
+            "size": [
+              1.9999998807907104,
+              2.399999976158142,
+              0.06005159951746464
+            ],
+            "radius": 1.5623384399135918,
+            "recommendedOrbitDistance": 2.390230090700248
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_unlit": {
+              "extensionName": "KHR_materials_unlit",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Unlit materials bypass the default lighting path."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less-equal": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          },
+          "canvas": {
+            "width": 700,
+            "height": 820,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less-equal": 29
+            },
+            "depthBias": {
+              "0": 29
+            },
+            "depthBiasSlopeScale": {
+              "0": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-scenegraph-texcoord-1/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:50254/?case=deck-scenegraph-texcoord-1&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9999999403953552,
+                -1.399999976158142,
+                -0.02500000037252903
+              ],
+              [
+                0.9999999403953552,
+                1,
+                0.03505159914493561
+              ]
+            ],
+            "center": [
+              0,
+              -0.19999998807907104,
+              0.005025799386203289
+            ],
+            "size": [
+              1.9999998807907104,
+              2.399999976158142,
+              0.06005159951746464
+            ],
+            "radius": 1.5623384399135918,
+            "recommendedOrbitDistance": 2.390230090700248
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_unlit": {
+              "extensionName": "KHR_materials_unlit",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Unlit materials bypass the default lighting path."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less-equal": 29
+            },
+            "depthBias": {
+              "(default)": 29
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          },
+          "canvas": {
+            "width": 700,
+            "height": 820,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 29,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 29
+            },
+            "cullMode": {
+              "back": 27,
+              "none": 2
+            },
+            "depthWriteEnabled": {
+              "true": 29
+            },
+            "depthCompare": {
+              "less-equal": 29
+            },
+            "depthBias": {
+              "0": 29
+            },
+            "depthBiasSlopeScale": {
+              "0": 29
+            },
+            "blend": {
+              "(default)": 29
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-scenegraph-texcoord-1/webgpu-after.png"
+      },
+      "rmse": 0.0592023
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0233568,
+    "after": 0.0234416
+  }
+}

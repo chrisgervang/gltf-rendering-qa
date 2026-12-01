@@ -1,0 +1,15 @@
+{
+  "id": "deck-scenegraph-texcoord-1-multi-uv",
+  "title": "ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (MultiUVTest)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-scenegraph-texcoord-1",
+  "model": "MultiUVTest/glTF-Binary/MultiUVTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [600, 600],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": -49, "rotationX": 28, "zoom": 7.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "reference": "screenshot/screenshot.jpg",
+  "compareBackends": true,
+  "review": "A cube whose base colour comes from TEXCOORD_0 and whose emissive glTF logo comes from TEXCOORD_1, with no texture transform. Before: no logo on any face (the emissive texture is sampled at one texel). After: a logo on each visible face, as in the screenshot. The face colours do not change.",
+  "notes": "Camera close to the screenshot's (the model's own camera node sits at about 49 degrees around and 28 degrees up). Colours are lighter than the screenshot (no tone mapping, see the README)."
+}
