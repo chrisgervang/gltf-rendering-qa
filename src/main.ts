@@ -13,7 +13,7 @@
 // composited over the background colour, as a PNG data URL.
 
 import {consoleMessages} from './console-hook';
-import {AmbientLight, Deck, DirectionalLight, LightingEffect, MapView, OrbitView} from '@deck.gl/core';
+import {AmbientLight, Deck, DirectionalLight, LightingEffect, MapView, OrbitView, ShadowMapEffect} from '@deck.gl/core';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {ModelNode} from '@luma.gl/engine';
@@ -26,6 +26,11 @@ import {createEnvironment, type EnvironmentSpec} from './environment';
 declare const __QA_BUILD__: {variant: string | null; case: string | null; checkouts?: unknown};
 
 type Light = {color?: number[]; intensity?: number; direction?: number[]};
+type Placement = {position?: number[]; orientation?: number[]; scale?: number[]; translation?: number[]; sizeScale?: number};
+/** Pipeline parameters an application sets on the models of one glTF mesh or material. */
+type ModelParameterRule = {mesh?: string; material?: string; parameters: Record<string, unknown>};
+/** Another ScenegraphLayer drawn after the main one: the case's model (or `model`) again. */
+type ExtraLayer = {model?: string; placement?: Placement; layer?: Record<string, unknown>; modelParameters?: ModelParameterRule[]};
 type CaseFile = {
   id: string;
   title: string;
@@ -37,10 +42,13 @@ type CaseFile = {
   camera:
     | {view: 'orbit'; target?: number[]; rotationOrbit?: number; rotationX?: number; zoom: number; orbitAxis?: 'Y' | 'Z'; fovy?: number}
     | {view: 'map'; longitude: number; latitude: number; zoom: number; pitch?: number; bearing?: number; fovy?: number};
-  placement?: {position?: number[]; orientation?: number[]; scale?: number[]; translation?: number[]; sizeScale?: number};
+  placement?: Placement;
   lighting?: {ambient?: Light; directional?: Light[]};
   environment?: EnvironmentSpec;
   layer?: Record<string, unknown>;
+  modelParameters?: ModelParameterRule[];
+  extraLayers?: ExtraLayer[];
+  shadowMap?: {direction: number[]; quality?: string; shadowColor?: number[]};
   deviceProps?: Record<string, Record<string, unknown>>;
   loadOptions?: Record<string, unknown>;
   settleFrames?: number;
@@ -138,19 +146,80 @@ function lightingEffect(c: CaseFile) {
   return new LightingEffect(lights as never);
 }
 
-/** Diagnostics of the luma.gl scenegraph: how many models sit under a mirrored node, their front faces. */
-function describeScenegraph(scene: {traverse: (cb: (node: unknown, ctx: {worldMatrix: {determinant(): number}}) => void) => void}) {
-  const models = {total: 0, mirrored: 0, frontFace: {} as Record<string, number>, cullMode: {} as Record<string, number>};
+/** ShadowMapEffect (WebGPU only; deck.gl throws on WebGL) for a case's `shadowMap`. */
+function shadowMapEffects(c: CaseFile) {
+  if (!c.shadowMap) return [];
+  if (backend !== 'webgpu') {
+    qa.info.shadowMap = 'not added: ShadowMapEffect requires WebGPU';
+    return [];
+  }
+  return [new ShadowMapEffect({direction: c.shadowMap.direction, quality: c.shadowMap.quality, shadowColor: c.shadowMap.shadowColor} as never)];
+}
+
+type Scene = {id: string; children?: unknown[]; traverse: (cb: (node: unknown, ctx: {worldMatrix: {determinant(): number}}) => void) => void};
+type LumaModel = {id: string; material?: {id: string} | null; parameters?: Record<string, unknown>; setParameters(parameters: Record<string, unknown>): void};
+
+/** Pipeline parameters counted in the diagnostics. */
+const DIAGNOSTIC_PARAMETERS = ['frontFace', 'cullMode', 'depthWriteEnabled', 'depthCompare', 'depthBias', 'depthBiasSlopeScale', 'blend'];
+
+/**
+ * Each model once, with whether its first node is mirrored (a model can be drawn from several
+ * nodes) and its glTF mesh name: luma.gl puts each primitive's ModelNode in a GroupNode named after
+ * the mesh, and ScenegraphLayer names every model after the layer.
+ */
+function forEachModel(scene: Scene, callback: (model: LumaModel, mirrored: boolean, mesh: string | undefined) => void) {
+  const meshOf = new Map<unknown, string>();
+  const walk = (group: {id: string; children?: unknown[]}) => {
+    for (const child of group.children ?? []) {
+      if (child instanceof ModelNode) meshOf.set(child, group.id);
+      else if ((child as {children?: unknown[]}).children) walk(child as {id: string; children?: unknown[]});
+    }
+  };
+  walk(scene);
+  const seen = new Set<unknown>();
   scene.traverse((node, {worldMatrix}) => {
-    if (!(node instanceof ModelNode)) return;
-    const parameters = (node.model as unknown as {parameters: {frontFace?: string; cullMode?: string}}).parameters ?? {};
-    models.total++;
-    if (worldMatrix.determinant() < 0) models.mirrored++;
-    const frontFace = parameters.frontFace ?? '(default)';
-    const cullMode = parameters.cullMode ?? '(default)';
-    models.frontFace[frontFace] = (models.frontFace[frontFace] ?? 0) + 1;
-    models.cullMode[cullMode] = (models.cullMode[cullMode] ?? 0) + 1;
+    if (!(node instanceof ModelNode) || seen.has(node.model)) return;
+    seen.add(node.model);
+    callback(node.model as unknown as LumaModel, worldMatrix.determinant() < 0, meshOf.get(node));
   });
+}
+
+/** `mesh` is a glTF mesh name, `material` a glTF material name; a rule with both needs both, a rule with neither names every model. */
+function ruleMatches(rule: ModelParameterRule, model: LumaModel, mesh: string | undefined) {
+  if (rule.mesh !== undefined && mesh !== rule.mesh) return false;
+  return rule.material === undefined || model.material?.id === rule.material;
+}
+
+/** Sets each rule's parameters over what luma.gl gave the matching models, as an application would, before the layer draws them. */
+function applyModelParameterRules(scene: Scene, rules: ModelParameterRule[]) {
+  forEachModel(scene, (model, _mirrored, mesh) => {
+    const parameters = Object.assign({}, ...rules.filter(rule => ruleMatches(rule, model, mesh)).map(rule => rule.parameters));
+    if (Object.keys(parameters).length) model.setParameters({...model.parameters, ...parameters});
+  });
+}
+
+/**
+ * Diagnostics of the luma.gl scenegraph: how many models sit under a mirrored node, and for each
+ * pipeline parameter in DIAGNOSTIC_PARAMETERS how many models have each value. `matched` lists the
+ * models the case's modelParameters rules name, with those parameters.
+ */
+function describeScenegraph(scene: Scene, rules: ModelParameterRule[] = []) {
+  const counts: Record<string, Record<string, number>> = Object.fromEntries(DIAGNOSTIC_PARAMETERS.map(key => [key, {}]));
+  const models = {total: 0, mirrored: 0, ...counts, matched: [] as Record<string, unknown>[]};
+  forEachModel(scene, (model, mirrored, mesh) => {
+    const parameters = model.parameters ?? {};
+    models.total++;
+    if (mirrored) models.mirrored++;
+    for (const key of DIAGNOSTIC_PARAMETERS) {
+      const value = parameters[key] === undefined ? '(default)' : String(parameters[key]);
+      counts[key][value] = (counts[key][value] ?? 0) + 1;
+    }
+    if (rules.some(rule => ruleMatches(rule, model, mesh))) {
+      const own = Object.fromEntries(DIAGNOSTIC_PARAMETERS.map(key => [key, parameters[key] ?? '(default)']));
+      models.matched.push({mesh, material: model.material?.id, ...own});
+    }
+  });
+  if (!rules.length) delete (models as Partial<typeof models>).matched;
   return models;
 }
 
@@ -172,8 +241,9 @@ async function run(c: CaseFile) {
   };
   const gltf = load(MODELS_URL + c.model, GLTFLoader, loadOptions as never);
   const {view, viewState} = viewFor(c);
-  let firstDraw = false;
-  let scenegraphRoot: Parameters<typeof describeScenegraph>[0] | null = null;
+  /** Layers (main, then extraLayers) whose first draw has not happened yet. */
+  const awaitingFirstDraw = new Set<string>();
+  const scenegraphRoots = new Map<string, Scene>();
 
   const deck: Deck = new Deck({
     parent: sceneEl,
@@ -189,7 +259,7 @@ async function run(c: CaseFile) {
     initialViewState: viewState,
     controller: interactive,
     layers: [],
-    effects: [lightingEffect(c)],
+    effects: [lightingEffect(c), ...shadowMapEffects(c)],
     onDeviceInitialized: device => {
       qa.info.device = {type: device.type, info: device.info};
       const handle = (device as unknown as {handle?: EventTarget}).handle;
@@ -210,31 +280,47 @@ async function run(c: CaseFile) {
   async function start(device: Parameters<typeof createEnvironment>[0]) {
     const environment = createEnvironment(device, c.environment);
     const scenegraph = await gltf;
-    const layer = new ScenegraphLayer({
-      id: 'model',
-      data: [{}],
-      scenegraph,
-      getPosition: c.placement?.position ?? [0, 0, 0],
-      getOrientation: c.placement?.orientation ?? [0, 0, 0],
-      getScale: c.placement?.scale ?? [1, 1, 1],
-      getTranslation: c.placement?.translation ?? [0, 0, 0],
-      sizeScale: c.placement?.sizeScale ?? 1,
-      _lighting: 'pbr',
-      _imageBasedLightingEnvironment: environment,
-      getScene: (scenegraphs: {scenes: Parameters<typeof describeScenegraph>[0][]; modelBounds?: unknown; extensionSupport?: Map<string, unknown>}) => {
-        const scene = scenegraphs.scenes[0];
-        scenegraphRoot = scene;
-        qa.info.modelBounds = scenegraphs.modelBounds;
-        qa.info.extensionSupport = scenegraphs.extensionSupport ? Object.fromEntries(scenegraphs.extensionSupport) : undefined;
-        qa.info.modelsAtCreation = describeScenegraph(scene);
-        return scene;
-      },
-      onFirstDraw: () => {
-        firstDraw = true;
-      },
-      ...c.layer
-    } as never);
-    deck.setProps({layers: [layer]});
+    // The main layer records its diagnostics in qa.info; each extra layer in qa.info.extraLayers[i].
+    const makeLayer = (id: string, graph: unknown, placement: Placement | undefined, props: Record<string, unknown> | undefined, rules: ModelParameterRule[], record: Record<string, unknown>) => {
+      awaitingFirstDraw.add(id);
+      return new ScenegraphLayer({
+        id,
+        data: [{}],
+        scenegraph: graph,
+        getPosition: placement?.position ?? [0, 0, 0],
+        getOrientation: placement?.orientation ?? [0, 0, 0],
+        getScale: placement?.scale ?? [1, 1, 1],
+        getTranslation: placement?.translation ?? [0, 0, 0],
+        sizeScale: placement?.sizeScale ?? 1,
+        _lighting: 'pbr',
+        _imageBasedLightingEnvironment: environment,
+        getScene: (scenegraphs: {scenes: Scene[]; modelBounds?: unknown; extensionSupport?: Map<string, unknown>}) => {
+          const scene = scenegraphs.scenes[0];
+          scenegraphRoots.set(id, scene);
+          record.modelBounds = scenegraphs.modelBounds;
+          record.extensionSupport = scenegraphs.extensionSupport ? Object.fromEntries(scenegraphs.extensionSupport) : undefined;
+          record.modelsAtCreation = describeScenegraph(scene, rules);
+          if (rules.length) {
+            applyModelParameterRules(scene, rules);
+            record.modelsWithCaseParameters = describeScenegraph(scene, rules);
+          }
+          return scene;
+        },
+        onFirstDraw: () => {
+          awaitingFirstDraw.delete(id);
+        },
+        ...props
+      } as never);
+    };
+    const layers = [makeLayer('model', scenegraph, c.placement, c.layer, c.modelParameters ?? [], qa.info)];
+    const extraRecords: Record<string, unknown>[] = [];
+    for (const [i, extra] of (c.extraLayers ?? []).entries()) {
+      const graph = extra.model && extra.model !== c.model ? await load(MODELS_URL + extra.model, GLTFLoader, loadOptions as never) : scenegraph;
+      extraRecords.push({model: extra.model ?? c.model});
+      layers.push(makeLayer(`extra-${i}`, graph, {...c.placement, ...extra.placement}, {...c.layer, ...extra.layer}, extra.modelParameters ?? [], extraRecords[i]));
+    }
+    if (extraRecords.length) qa.info.extraLayers = extraRecords;
+    deck.setProps({layers});
 
     // Wait for the first draw, then draw a few more frames so every pipeline and texture is in use.
     await new Promise<void>((resolve, reject) => {
@@ -243,7 +329,7 @@ async function run(c: CaseFile) {
       const tick = () => {
         if (qa.state === 'error') return reject(new Error(qa.error ?? 'error'));
         if (performance.now() - started > 60_000) return reject(new Error('no first draw within 60 s'));
-        if (firstDraw) {
+        if (!awaitingFirstDraw.size) {
           deck.redraw('qa-settle');
           settled++;
         }
@@ -255,7 +341,12 @@ async function run(c: CaseFile) {
 
     const canvas = sceneEl.querySelector('canvas')!;
     qa.info.canvas = {width: canvas.width, height: canvas.height, devicePixelRatio: window.devicePixelRatio};
-    if (scenegraphRoot) qa.info.modelsAfterDraw = describeScenegraph(scenegraphRoot);
+    const mainRoot = scenegraphRoots.get('model');
+    if (mainRoot) qa.info.modelsAfterDraw = describeScenegraph(mainRoot, c.modelParameters);
+    extraRecords.forEach((record, i) => {
+      const root = scenegraphRoots.get(`extra-${i}`);
+      if (root) record.modelsAfterDraw = describeScenegraph(root, c.extraLayers![i].modelParameters);
+    });
     qa.capture = () => {
       // WebGPU discards the canvas texture when the task ends: redraw and read in the same task.
       deck.redraw('qa-capture');

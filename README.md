@@ -94,15 +94,19 @@ the browser version, mode, WebGL renderer and WebGPU adapter.
 The page loads the model with loaders.gl's `GLTFLoader` (workers off, Draco decoder files from the
 loaders.gl checkout), builds the environment if the case has one, then adds the `ScenegraphLayer`.
 luma.gl creates the glTF textures synchronously from the decoded images when the scenegraph is built.
-After the layer's `onFirstDraw`, the page forces eight more redraws (`settleFrames`), then reports
+After the `onFirstDraw` of every layer, the page forces eight more redraws (`settleFrames`), then reports
 `window.qa.state = 'ready'`. `window.qa.capture()` redraws and reads the canvas in the same task
 (WebGPU discards the canvas texture when the task ends) and composites it over the case background
 at device pixel ratio 1.
 
 `window.qa` also carries diagnostics that land in `result.json`: the device, the model bounds (to
-choose a camera), the number of models under a mirrored node, each model's front face and cull mode
-right after luma.gl built them (`modelsAtCreation`) and after the frames were drawn
+choose a camera), the number of models under a mirrored node, how many models have each value of
+the pipeline parameters `frontFace`, `cullMode`, `depthWriteEnabled`, `depthCompare`, `depthBias`,
+`depthBiasSlopeScale` and `blend` right after luma.gl built them (`modelsAtCreation`), after the
+case's `modelParameters` were set (`modelsWithCaseParameters`) and after the frames were drawn
 (`modelsAfterDraw`), and every console warning or error and WebGPU validation error (`errors`).
+With `modelParameters`, each of these also lists the models the rules name (`matched`). Extra
+layers record the same under `info.extraLayers[i]`.
 
 ## Case format
 
@@ -137,6 +141,9 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `lighting` | no | `{"ambient": {"color", "intensity"}, "directional": [{"color", "intensity", "direction"}]}`. Default: white ambient 1 and one white directional light of intensity 2 travelling `[1, -1, -1]` |
 | `environment` | no | Image-based lighting: `{"type": "sky-ground", "sky": [r, g, b], "ground": [r, g, b]}` (linear colours; default red sky, green ground), `{"type": "uniform", "color": [r, g, b]}`, or none. Optional `intensity`, `rotation` |
 | `layer` | no | Extra `ScenegraphLayer` props, spread last (for example `{"_lighting": "flat"}`) |
+| `modelParameters` | no | Pipeline parameters set on some models as an application would, in the layer's `getScene`, after luma.gl built them and before the layer draws them: `[{"mesh": "<glTF mesh name>", "material": "<glTF material name>", "parameters": {"depthBias": -8}}]`. A rule with both names needs both; a rule with neither applies to every model. Each rule's parameters are spread over the model's own (`model.setParameters({...model.parameters, ...parameters})`) |
+| `extraLayers` | no | More `ScenegraphLayer`s drawn after the main one, each `{"model", "placement", "layer", "modelParameters"}`. `model` defaults to the case model; `placement` and `layer` are spread over the case's; `modelParameters` is the layer's own. For scenes that need two copies of a model, for example coplanar surfaces |
+| `shadowMap` | no | Adds deck.gl's `ShadowMapEffect` on WebGPU (it throws on WebGL, so it is skipped there): `{"direction": [x, y, z], "quality": "low" \| "balanced" \| "cinematic", "shadowColor": [r, g, b, a]}`, direction of travel in deck.gl common space, colour 0 to 1 |
 | `deviceProps` | no | Per backend, spread into Deck's `deviceProps`: `{"webgpu": {"createCanvasContext": {"samples": 4}}}` |
 | `loadOptions` | no | loaders.gl options, spread over the defaults: `{"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}` |
 | `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
