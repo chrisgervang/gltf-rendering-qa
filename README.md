@@ -22,7 +22,8 @@ npm run qa -- --case luma-mirrored-node-front-face
 ```
 
 Disk: about 220 MB for `upstream/` (partial, shallow, sparse clones of `modules/` without test
-data, plus one worktree per branch), 410 MB for `models/` and 220 MB for `node_modules/`.
+data, plus one worktree per branch), 315 MB for `models/` and 220 MB for `node_modules/`; about
+750 MB in all.
 
 `@deck.gl/*`, `@luma.gl/*` and `@loaders.gl/*` are never installed from npm. Vite aliases every
 entry point in their `package.json` exports maps to the TypeScript source in a checkout
