@@ -337,13 +337,18 @@ async function runTiming(browser, c, servers, variants, backends, result, outDir
       for (const v of variants) {
         if (!profiles[v].length) continue;
         entry.profile[v] = summarizeProfiles(profiles[v], fileOf);
-        writeFileSync(join(outDir, `${backend}-${v}.cpuprofile`), JSON.stringify(profiles[v].at(-1)));
+        writeFileSync(join(outDir, `${backend}-${v}.cpuprofile`), withoutLocalPaths(JSON.stringify(profiles[v].at(-1))));
       }
     }
   }
   timing.machine.loadavgAtEnd = loadavg().map(round2);
-  writeFileSync(join(outDir, 'timing.json'), JSON.stringify(timing, null, 2) + '\n');
+  writeFileSync(join(outDir, 'timing.json'), withoutLocalPaths(JSON.stringify(timing, null, 2)) + '\n');
   return true;
+}
+
+/** Replaces this checkout's absolute path (plain and URL-encoded, as in puppeteer's script URLs) with ".". */
+function withoutLocalPaths(text) {
+  return text.split(encodeURIComponent(ROOT)).join('.').split(ROOT).join('.');
 }
 
 const short = checkout => `${checkout.branch} ${checkout.commit.slice(0, 9)}${checkout.dirty ? ' (dirty)' : ''}`;
