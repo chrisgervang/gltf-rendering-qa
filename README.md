@@ -185,13 +185,12 @@ pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no chan
 - Colours: ScenegraphLayer's stock PBR output has no tone mapping (luma.gl's scene colour
   management is not enabled by the layer), so renders are lighter than the Khronos screenshots.
   Compare structure (which faces show, where light falls), not exact colours.
-- `NegativeScaleTest` on WebGPU: the unmirrored spheres in the left column are missing in before
-  and after alike. That model draws one mesh from two nodes; the likely cause is that per-draw
-  uniforms of a shared model are overwritten before the WebGPU pass executes (not confirmed).
-- `NegativeScaleTest` draws three sphere meshes from both a mirrored and an unmirrored node. The
-  luma.gl front-face fix cannot serve both with one pipeline and logs a warning for each; on WebGL
-  (with deck.gl's material-parameter fix) the white sphere's defect moves from the mirrored column
-  to the unmirrored one.
+- A glTF mesh drawn from several nodes is one luma.gl model on luma.gl master. On WebGPU every draw
+  of that model in a pass reads the uniforms of its last draw, so only the last node's copy shows
+  (the left sphere column of `NegativeScaleTest` is missing). `qa/luma-webgpu-shared-mesh` fixes it.
+  A WebGPU case on such a model that is about something else needs that branch in both variants:
+  `"base": {"luma.gl": "qa/luma-webgpu-shared-mesh"}` for a deck.gl case, or a luma.gl branch
+  stacked on it with `"before": "qa/luma-webgpu-shared-mesh"`.
 - On WebGL, deck.gl master's Layer replaces every model's pipeline parameters before each draw, so
   glTF cull mode and front face never reach the GPU. Cases for luma.gl changes that set pipeline
   parameters need `"base": {"deck.gl": "qa/deck-material-pipeline-parameters"}` to show anything on
