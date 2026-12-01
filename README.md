@@ -259,11 +259,24 @@ pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no chan
 - The image-based-lighting up-axis fix in deck.gl converts from +Z up unconditionally. In a Y-up
   orbit view (the default here) master already samples the environment the right way up and the fix
   turns it; up-axis cases should use a map view.
-- `KHR_texture_transform`: loaders.gl bakes it into extra texture coordinates that luma.gl does not
-  bind. A case can leave the extension to luma.gl with
-  `"loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}`.
-- Draco-compressed variants decode on the main thread from the loaders.gl source; the Draco and
-  KTX2 variants of the models have not been tried.
+- `KHR_texture_transform`: loaders.gl bakes it into extra texture coordinates (`TEXCOORD_2` and up)
+  that luma.gl does not bind, and the page's default loader options leave it to loaders.gl. A case
+  can leave the extension to luma.gl with
+  `"loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}`; luma.gl then draws
+  offsets and scales right but rotations in the opposite direction, and deck.gl's `ScenegraphLayer`
+  never passes `TEXCOORD_1` (`loaders-texture-transform*`). Models here that use the extension:
+  `TextureTransformTest`, `TextureTransformMultiTest`, `CarConcept`, `ClearCoatCarPaint`,
+  `CompareBaseColor`.
+- Draco: Box's `glTF-Draco` variant loads with the page's options, which decode on the main thread
+  with the decoder files from the loaders.gl checkout. With loaders.gl's defaults the worker comes
+  from `unpkg.com/@loaders.gl/scene@beta`, and without workers the decoder from Google's Draco CDN
+  (`loaders-draco-from-source*`). The KTX2 variants have not been tried.
+- `NodePerformanceTest` (10,000 meshes) loads on WebGL in about a minute per page; on WebGPU the page
+  did not report ready within the runner's 120 s, its main thread busy in JavaScript throughout.
+  Not investigated.
+- Timings depend on everything else the machine is doing; the runner refuses to time while another
+  run of this project is going, but other processes are recorded only through the load averages in
+  `timing.json`.
 - Commits are signed when git is set up to sign, so `qa/*` commit ids differ between machines.
   `npm run upstream -- --check` compares each branch's tree with its patch file.
 - Moving to a newer master: update the commits in `versions.json`, delete `upstream/`, run
