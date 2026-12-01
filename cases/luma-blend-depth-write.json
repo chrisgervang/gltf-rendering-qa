@@ -1,0 +1,14 @@
+{
+  "id": "luma-blend-depth-write",
+  "title": "gltf: BLEND materials keep depth writes on (luma.gl change alone, through deck.gl master's ScenegraphLayer)",
+  "repo": "luma.gl",
+  "branch": "qa/luma-blend-depth-write",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "luma.gl's glTF parser turns depth writes off for transmission materials and for material-variant mappings, but not for a plain BLEND material. The branch sets depthWriteEnabled false for BLEND. Through deck.gl master's ScenegraphLayer it changes nothing on either backend: on WebGL, Layer replaces every model's parameters before the draw (modelsAtCreation: depthWriteEnabled false for the two MatBlend models after the change; modelsAfterDraw: '(default)'); on WebGPU, ScenegraphLayer creates every model with depthWriteEnabled true (modelsAtCreation: true for all nine) and the pass default sets it again. The same comparison with deck.gl's parameter branches under both variants: luma-blend-depth-write-webgl, luma-blend-depth-write-webgpu."
+}

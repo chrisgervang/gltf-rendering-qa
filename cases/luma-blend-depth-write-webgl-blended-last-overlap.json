@@ -1,0 +1,18 @@
+{
+  "id": "luma-blend-depth-write-webgl-blended-last-overlap",
+  "title": "gltf: BLEND materials keep depth writes on, WebGL, two overlapping blended panels drawn after opaque ones, farther one last",
+  "repo": "luma.gl",
+  "branch": "qa/luma-blend-depth-write",
+  "base": {"deck.gl": "qa/deck-material-pipeline-parameters"},
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "modelParameters": [{"material": "MatBlend", "parameters": {"depthCompare": "never"}}],
+  "extraLayers": [{"modelParameters": [{"material": "MatBed", "parameters": {"depthCompare": "never"}}, {"material": "MatOpaque", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff25", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoffDefault", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff75", "parameters": {"depthCompare": "never"}}]}, {"placement": {"translation": [0.55, 0, -0.25]}, "modelParameters": [{"material": "MatBed", "parameters": {"depthCompare": "never"}}, {"material": "MatOpaque", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff25", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoffDefault", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff75", "parameters": {"depthCompare": "never"}}]}],
+  "crop": [180, 100, 240, 230],
+  "cropScale": 2,
+  "review": "Two overlapping BLEND panels, both drawn after every opaque primitive, the farther one last (see notes). Before (luma.gl master, depth writes on): where the near panel covers the far one, the far panel is cut away, also under the near panel's transparent top, where it should show through. After (depth writes off): the far panel shows through the near panel's transparent top, but it is also drawn over the near panel's opaque bottom, where it should be hidden. Without sorting the blended primitives back to front, turning depth writes off trades one error for the other; sorted back to front, both would be right.",
+  "notes": "Three ScenegraphLayers of the model stand in for a layer that draws blended primitives after opaque ones, without sorting the blended ones: the first draws everything but MatBlend (the case hides the MatBlend models with depthCompare 'never'), the second only the MatBlend models at the same place, the third only the MatBlend models of a second copy moved 0.55 to the right and 0.25 back, between the first copy's panels and its wall. The second copy's 'Blend' panel is behind the first's and drawn after it, which is what an unsorted blended list does when scene order puts the farther surface later."
+}

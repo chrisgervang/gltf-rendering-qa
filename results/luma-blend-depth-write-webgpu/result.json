@@ -1,0 +1,334 @@
+{
+  "case": "luma-blend-depth-write-webgpu",
+  "title": "gltf: BLEND materials keep depth writes on, WebGPU, with deck.gl keeping models' own depth state, drawn in scene order",
+  "repo": "luma.gl",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "review": "The luma.gl change with deck.gl's qa/deck-webgpu-model-depth-state (stacked on qa/deck-webgpu-depth-bias) under both variants, so the material's depth writes reach the GPU on WebGPU. ScenegraphLayer draws in scene order: the green arrows, the MatBlend decal (an alpha-0 red X over the 'Blend' label), the MatOpaque decal (the green check marks, behind the X), the cutoff panels, the 'Blend' panel (MatBlend), the 'Opaque' panel, and last the bed with the wall. Before (luma.gl master, depth writes on): grey square next to 'Blend' (the X hides the check drawn after it), and the panel's transparent top shows the page background instead of the wall. After (modelsAfterDraw: depthWriteEnabled false for MatBlend): the check shows; the wall covers the whole panel. Further from the blended-last render (luma-blend-depth-write-webgpu-blended-last) than before: worse on this model.",
+  "generatedAt": "2026-12-01T05:00:42.358Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-webgpu-model-depth-state",
+        "branch": "qa/deck-webgpu-model-depth-state",
+        "commit": "767457729eaeb3e62b0a05c5658253d5cafde2c3",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-webgpu-model-depth-state",
+        "branch": "qa/deck-webgpu-model-depth-state",
+        "commit": "767457729eaeb3e62b0a05c5658253d5cafde2c3",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-blend-depth-write",
+        "branch": "qa/luma-blend-depth-write",
+        "commit": "6c8736690dbcaecc036b270c55dd9e71bbb0ebb7",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:51252/?case=luma-blend-depth-write-webgpu&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -4.300000190734863,
+                -0.10000002384185791,
+                -0.75
+              ],
+              [
+                4.300000190734863,
+                2.2995333671569824,
+                0.550000011920929
+              ]
+            ],
+            "center": [
+              0,
+              1.0997666716575623,
+              -0.09999999403953552
+            ],
+            "size": [
+              8.600000381469727,
+              2.3995333909988403,
+              1.300000011920929
+            ],
+            "radius": 4.511312643976037,
+            "recommendedOrbitDistance": 8.564991623344943
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "none": 8,
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 7,
+              "true": 2
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 400,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "none": 8,
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "0": 9
+            },
+            "depthBiasSlopeScale": {
+              "0": 9
+            },
+            "blend": {
+              "(default)": 7,
+              "true": 2
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/luma-blend-depth-write-webgpu/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:51262/?case=luma-blend-depth-write-webgpu&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -4.300000190734863,
+                -0.10000002384185791,
+                -0.75
+              ],
+              [
+                4.300000190734863,
+                2.2995333671569824,
+                0.550000011920929
+              ]
+            ],
+            "center": [
+              0,
+              1.0997666716575623,
+              -0.09999999403953552
+            ],
+            "size": [
+              8.600000381469727,
+              2.3995333909988403,
+              1.300000011920929
+            ],
+            "radius": 4.511312643976037,
+            "recommendedOrbitDistance": 8.564991623344943
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "none": 8,
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 7,
+              "false": 2
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 7,
+              "true": 2
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 400,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "none": 8,
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 7,
+              "false": 2
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "0": 9
+            },
+            "depthBiasSlopeScale": {
+              "0": 9
+            },
+            "blend": {
+              "(default)": 7,
+              "true": 2
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/luma-blend-depth-write-webgpu/webgpu-after.png"
+      },
+      "rmse": 0.0518723,
+      "rmseCrop": 0.116869
+    }
+  }
+}

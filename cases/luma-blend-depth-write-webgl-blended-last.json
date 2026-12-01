@@ -1,0 +1,18 @@
+{
+  "id": "luma-blend-depth-write-webgl-blended-last",
+  "title": "gltf: BLEND materials keep depth writes on, WebGL, with blended primitives drawn after opaque ones",
+  "repo": "luma.gl",
+  "branch": "qa/luma-blend-depth-write",
+  "base": {"deck.gl": "qa/deck-material-pipeline-parameters"},
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "modelParameters": [{"material": "MatBlend", "parameters": {"depthCompare": "never"}}],
+  "extraLayers": [{"modelParameters": [{"material": "MatBed", "parameters": {"depthCompare": "never"}}, {"material": "MatOpaque", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff25", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoffDefault", "parameters": {"depthCompare": "never"}}, {"material": "MatCutoff75", "parameters": {"depthCompare": "never"}}]}],
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "The scene of luma-blend-depth-write-webgl, with the two MatBlend models drawn after everything else (see notes). Before and after are the same image: with blended primitives last, the check (MatOpaque) is drawn before the alpha-0 X and the wall before the panel, so the 'Blend' cell shows its check and the wall shows through the panel's transparent top whether or not the blended surfaces write depth, as in the Khronos screenshot. On this model the draw order, not the depth writes, decides the result. The 'Opaque' red X is a separate problem (the OPAQUE material is blended).",
+  "notes": "Two ScenegraphLayers of the same model at the same place stand in for a layer that draws blended primitives after opaque ones: in the first, the case hides the MatBlend models (depthCompare 'never', so they write neither colour nor depth); in the second, drawn after it, it hides every other material the same way. Within each layer the order is the scene order. deck.gl and luma.gl have no such order today; luma.gl's GroupNode.traverseDepthSorted exists but ScenegraphLayer does not use it."
+}

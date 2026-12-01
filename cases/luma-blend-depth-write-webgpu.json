@@ -1,0 +1,15 @@
+{
+  "id": "luma-blend-depth-write-webgpu",
+  "title": "gltf: BLEND materials keep depth writes on, WebGPU, with deck.gl keeping models' own depth state, drawn in scene order",
+  "repo": "luma.gl",
+  "branch": "qa/luma-blend-depth-write",
+  "base": {"deck.gl": "qa/deck-webgpu-model-depth-state"},
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "The luma.gl change with deck.gl's qa/deck-webgpu-model-depth-state (stacked on qa/deck-webgpu-depth-bias) under both variants, so the material's depth writes reach the GPU on WebGPU. ScenegraphLayer draws in scene order: the green arrows, the MatBlend decal (an alpha-0 red X over the 'Blend' label), the MatOpaque decal (the green check marks, behind the X), the cutoff panels, the 'Blend' panel (MatBlend), the 'Opaque' panel, and last the bed with the wall. Before (luma.gl master, depth writes on): grey square next to 'Blend' (the X hides the check drawn after it), and the panel's transparent top shows the page background instead of the wall. After (modelsAfterDraw: depthWriteEnabled false for MatBlend): the check shows; the wall covers the whole panel. Further from the blended-last render (luma-blend-depth-write-webgpu-blended-last) than before: worse on this model."
+}

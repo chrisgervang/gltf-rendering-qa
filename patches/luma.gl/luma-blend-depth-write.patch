@@ -1,0 +1,47 @@
+From 6c8736690dbcaecc036b270c55dd9e71bbb0ebb7 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:47:04 -0800
+Subject: [PATCH] fix(gltf): BLEND materials write no depth
+
+parsePBRMaterial turned depth writes off for KHR_materials_transmission
+materials, and the material-variant path already set depthWriteEnabled to
+alphaMode !== 'BLEND', but a plain BLEND material kept depth writes on. A
+blended surface then hides whatever is drawn after it behind it: the
+alpha-0 parts of a decal or a fading panel cut holes through the scene.
+
+applyAlphaBlendParameters now sets depthWriteEnabled: false (and depthMask
+false in glParameters), as the transmission approximation does and as the
+Khronos sample renderer and three.js GLTFLoader do for BLEND.
+
+Without an order that draws blended primitives after opaque ones, an opaque
+surface drawn later behind a blended one now covers it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/gltf/parsers/parse-pbr-material.ts | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/modules/engine/src/gltf/parsers/parse-pbr-material.ts b/modules/engine/src/gltf/parsers/parse-pbr-material.ts
+index 2d7743f8f..3bfd75317 100644
+--- a/modules/engine/src/gltf/parsers/parse-pbr-material.ts
++++ b/modules/engine/src/gltf/parsers/parse-pbr-material.ts
+@@ -538,6 +538,8 @@ function parseMaterial(
+ 
+ function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
+   parsedMaterial.parameters.blend = true;
++  // Blended surfaces do not hide what is drawn after them, as for transmission and variants.
++  parsedMaterial.parameters.depthWriteEnabled = false;
+   parsedMaterial.parameters.blendColorOperation = 'add';
+   parsedMaterial.parameters.blendColorSrcFactor = 'src-alpha';
+   parsedMaterial.parameters.blendColorDstFactor = 'one-minus-src-alpha';
+@@ -546,6 +548,7 @@ function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
+   parsedMaterial.parameters.blendAlphaDstFactor = 'one-minus-src-alpha';
+ 
+   parsedMaterial.glParameters['blend'] = true;
++  parsedMaterial.glParameters['depthMask'] = false;
+   parsedMaterial.glParameters['blendEquation'] = GLEnum.FUNC_ADD;
+   parsedMaterial.glParameters['blendFunc'] = [
+     GLEnum.SRC_ALPHA,
+-- 
+2.50.1
+
