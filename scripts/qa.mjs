@@ -447,8 +447,8 @@ try {
     console.log(`${c.id} (${c.repo}, ${c.model})`);
     const result = await runCase(browser, c);
     for (const [backend, entry] of Object.entries(result.backends)) {
-      // expectError: an observation case whose finding is that the page fails (no image).
-      if (c.expectError && c.branch === null && entry.before?.state === 'error') {
+      // expectError: an observation case whose finding is that the page fails or never settles (no image).
+      if (c.expectError && c.branch === null && ['error', 'timeout'].includes(entry.before?.state)) {
         console.log(`  ${backend}: failed as the case expects (expectError)`);
         continue;
       }
