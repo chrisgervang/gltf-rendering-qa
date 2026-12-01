@@ -1,7 +1,15 @@
 # Comments for existing upstream trackers
 
-Drafts. Nothing here is posted. Each is written to stand alone, without links to this project,
+Posted on 2026-11-30 as written below. Each stands alone, without links to this project,
 because this project is not published yet.
+
+- 1: https://github.com/visgl/luma.gl/issues/3621#issuecomment-7300826115
+- 2: https://github.com/visgl/deck.gl/issues/11146#issuecomment-7300826578
+- 3: https://github.com/visgl/deck.gl/issues/9504#issuecomment-7300827127
+
+They promise: the harness published and linked from luma.gl#3621, one issue with before and after
+images per bug, a PR where a fix exists, and a write-up of model parameter ownership before its
+three patches are proposed.
 
 ## 1. visgl/luma.gl#3621, Tracker: glTF extension completeness, glTF 2.1 and conformance
 

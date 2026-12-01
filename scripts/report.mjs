@@ -461,7 +461,7 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 const body = `<div class="page">
 <header>
   <h1>glTF rendering QA</h1>
-  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Nothing here is filed upstream yet.</p>
+  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. No issue or pull request here is filed upstream yet.</p>
   <p class="facts">
     <span><b>${issues.length - issues.filter(i => !i.caseCount).length}</b> issue drafts</span>
     <span><b>${listCaseIds().length}</b> cases</span>

@@ -1,6 +1,8 @@
 # glTF rendering: correctness, WebGPU parity and performance
 
-Draft of a tracker issue for deck.gl and luma.gl before v10. Nothing here is filed yet.
+Draft of a tracker issue for deck.gl and luma.gl before v10. No issue or pull request here is
+filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
+[comments/upstream-trackers.md](comments/upstream-trackers.md).
 
 Every item below was reproduced with `ScenegraphLayer` on a Khronos glTF test model, on current
 master of deck.gl, luma.gl and loaders.gl run from source (the commits are in
