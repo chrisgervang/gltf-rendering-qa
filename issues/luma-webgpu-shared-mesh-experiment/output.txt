@@ -1,0 +1,44 @@
+$ node issues/luma-webgpu-shared-mesh-experiment/draw-visits.mjs webgpu all
+webgpu, mode all: 11 draws in the captured frame; models drawn more than once in the pass:
+  model #6 visit 1/2: node translation [1,-1,0], determinant 1, drawn
+  model #6 visit 2/2: node translation [3,-1,0], determinant -1, drawn
+  model #7 visit 1/2: node translation [1,-3.5,0], determinant -1, drawn
+  model #7 visit 2/2: node translation [3,-3.5,0], determinant 1, drawn
+  model #8 visit 1/2: node translation [1,-2.25,0], determinant -1, drawn
+  model #8 visit 2/2: node translation [3,-2.25,0], determinant 1, drawn
+wrote issues/luma-webgpu-shared-mesh-experiment/webgpu-all.png
+
+$ node issues/luma-webgpu-shared-mesh-experiment/draw-visits.mjs webgpu first
+webgpu, mode first: 11 draws in the captured frame; models drawn more than once in the pass:
+  model #6 visit 1/2: node translation [1,-1,0], determinant 1, drawn
+  model #6 visit 2/2: node translation [3,-1,0], determinant -1, skipped
+  model #7 visit 1/2: node translation [1,-3.5,0], determinant -1, drawn
+  model #7 visit 2/2: node translation [3,-3.5,0], determinant 1, skipped
+  model #8 visit 1/2: node translation [1,-2.25,0], determinant -1, drawn
+  model #8 visit 2/2: node translation [3,-2.25,0], determinant 1, skipped
+wrote issues/luma-webgpu-shared-mesh-experiment/webgpu-first.png
+
+$ node issues/luma-webgpu-shared-mesh-experiment/draw-visits.mjs webgpu last
+webgpu, mode last: 11 draws in the captured frame; models drawn more than once in the pass:
+  model #6 visit 1/2: node translation [1,-1,0], determinant 1, skipped
+  model #6 visit 2/2: node translation [3,-1,0], determinant -1, drawn
+  model #7 visit 1/2: node translation [1,-3.5,0], determinant -1, skipped
+  model #7 visit 2/2: node translation [3,-3.5,0], determinant 1, drawn
+  model #8 visit 1/2: node translation [1,-2.25,0], determinant -1, skipped
+  model #8 visit 2/2: node translation [3,-2.25,0], determinant 1, drawn
+wrote issues/luma-webgpu-shared-mesh-experiment/webgpu-last.png
+
+$ node issues/luma-webgpu-shared-mesh-experiment/draw-visits.mjs webgl all
+webgl, mode all: 11 draws in the captured frame; models drawn more than once in the pass:
+  model #6 visit 1/2: node translation [1,-1,0], determinant 1, drawn
+  model #6 visit 2/2: node translation [3,-1,0], determinant -1, drawn
+  model #7 visit 1/2: node translation [1,-3.5,0], determinant -1, drawn
+  model #7 visit 2/2: node translation [3,-3.5,0], determinant 1, drawn
+  model #8 visit 1/2: node translation [1,-2.25,0], determinant -1, drawn
+  model #8 visit 2/2: node translation [3,-2.25,0], determinant 1, drawn
+wrote issues/luma-webgpu-shared-mesh-experiment/webgl-all.png
+
+$ magick compare -metric RMSE <a>.png <b>.png null:   (normalised RMSE in parentheses)
+webgpu-all vs webgpu-last: 21.4115 (0.000326718)
+webgpu-all vs webgpu-first: 4429.75 (0.0675937)
+webgpu-all vs webgl-all: 4148.81 (0.0633068)

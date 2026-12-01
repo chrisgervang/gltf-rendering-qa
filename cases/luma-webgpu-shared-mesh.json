@@ -1,0 +1,11 @@
+{
+  "id": "luma-webgpu-shared-mesh",
+  "title": "gltf: one model per node for a mesh drawn from several nodes on WebGPU",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "review": "Look at the two sphere columns under the '1.0' and '-1.0' labels. The model draws each of its three sphere meshes from two nodes, one per column. On WebGPU master the left column is missing: both draws of a sphere model read the transform of the last one. After, on WebGPU, both columns are drawn, as in the Khronos screenshot (screenshot/screenshot-large.jpg in the model folder). WebGL keeps sharing one model per mesh and should not change. The check marks and the lighting of the spheres are the subject of luma-mirrored-node-front-face, not this case."
+}

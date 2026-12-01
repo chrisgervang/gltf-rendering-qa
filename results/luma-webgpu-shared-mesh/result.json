@@ -1,0 +1,564 @@
+{
+  "case": "luma-webgpu-shared-mesh",
+  "title": "gltf: one model per node for a mesh drawn from several nodes on WebGPU",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "review": "Look at the two sphere columns under the '1.0' and '-1.0' labels. The model draws each of its three sphere meshes from two nodes, one per column. On WebGPU master the left column is missing: both draws of a sphere model read the transform of the last one. After, on WebGPU, both columns are drawn, as in the Khronos screenshot (screenshot/screenshot-large.jpg in the model folder). WebGL keeps sharing one model per mesh and should not change. The check marks and the lighting of the spheres are the subject of luma-mirrored-node-front-face, not this case.",
+  "generatedAt": "2026-12-01T00:56:30.522Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-webgpu-shared-mesh",
+        "branch": "qa/luma-webgpu-shared-mesh",
+        "commit": "be6121cdd7e137f9d41ccec519245ca540e7b84d",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:62346/?case=luma-webgpu-shared-mesh&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "(default)": 8
+            },
+            "depthWriteEnabled": {
+              "(default)": 8
+            },
+            "depthCompare": {
+              "(default)": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-shared-mesh/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:62350/?case=luma-webgpu-shared-mesh&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "(default)": 8
+            },
+            "depthWriteEnabled": {
+              "(default)": 8
+            },
+            "depthCompare": {
+              "(default)": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-shared-mesh/webgl-after.png"
+      },
+      "rmse": 0
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:62346/?case=luma-webgpu-shared-mesh&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less-equal": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 8,
+            "mirrored": 3,
+            "frontFace": {
+              "(default)": 8
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less-equal": 8
+            },
+            "depthBias": {
+              "0": 8
+            },
+            "depthBiasSlopeScale": {
+              "0": 8
+            },
+            "blend": {
+              "(default)": 8
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-webgpu-shared-mesh/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:62350/?case=luma-webgpu-shared-mesh&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "0": 11
+            },
+            "depthBiasSlopeScale": {
+              "0": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-webgpu-shared-mesh/webgpu-after.png"
+      },
+      "rmse": 0.047565
+    }
+  }
+}

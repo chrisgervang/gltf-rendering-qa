@@ -1,0 +1,13 @@
+{
+  "id": "luma-webgpu-shared-mesh-texture-transform-test",
+  "title": "gltf: one model per node for a mesh drawn from several nodes on WebGPU (TextureTransformTest markers)",
+  "repo": "luma.gl",
+  "branch": "qa/luma-webgpu-shared-mesh",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 560],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 7.6, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "review": "A second public model that reuses meshes across nodes: the 'Correct' marker mesh is drawn from three nodes (under Rotation, Scale and All) and the 'Not supported' marker mesh from two (under Rotation and Scale). On WebGPU master each marker mesh is drawn only where its last node puts it. After, on WebGPU, every marker is in place, as on WebGL. KHR_texture_transform is left to luma.gl (loadOptions) so the panels show their textures, as in screenshot/screenshot.jpg in the model folder; the texture transforms themselves are not the subject of this case."
+}

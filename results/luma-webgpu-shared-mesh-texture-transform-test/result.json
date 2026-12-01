@@ -1,0 +1,604 @@
+{
+  "case": "luma-webgpu-shared-mesh-texture-transform-test",
+  "title": "gltf: one model per node for a mesh drawn from several nodes on WebGPU (TextureTransformTest markers)",
+  "repo": "luma.gl",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "review": "A second public model that reuses meshes across nodes: the 'Correct' marker mesh is drawn from three nodes (under Rotation, Scale and All) and the 'Not supported' marker mesh from two (under Rotation and Scale). On WebGPU master each marker mesh is drawn only where its last node puts it. After, on WebGPU, every marker is in place, as on WebGL. KHR_texture_transform is left to luma.gl (loadOptions) so the panels show their textures, as in screenshot/screenshot.jpg in the model folder; the texture transforms themselves are not the subject of this case.",
+  "generatedAt": "2026-12-01T00:56:07.849Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-webgpu-shared-mesh",
+        "branch": "qa/luma-webgpu-shared-mesh",
+        "commit": "be6121cdd7e137f9d41ccec519245ca540e7b84d",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:62272/?case=luma-webgpu-shared-mesh-texture-transform-test&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.6,
+                -1.1412674857624154,
+                0
+              ],
+              [
+                1.6,
+                1.05,
+                0.01
+              ]
+            ],
+            "center": [
+              0,
+              -0.045633742881207695,
+              0.005
+            ],
+            "size": [
+              3.2,
+              2.1912674857624155,
+              0.01
+            ],
+            "radius": 1.9391849572797033,
+            "recommendedOrbitDistance": 3.1869734859267345
+          },
+          "extensionSupport": {
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "back": 9
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 560,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "(default)": 9
+            },
+            "depthWriteEnabled": {
+              "(default)": 9
+            },
+            "depthCompare": {
+              "(default)": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-shared-mesh-texture-transform-test/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:62275/?case=luma-webgpu-shared-mesh-texture-transform-test&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.6,
+                -1.1412674857624154,
+                0
+              ],
+              [
+                1.6,
+                1.05,
+                0.01
+              ]
+            ],
+            "center": [
+              0,
+              -0.045633742881207695,
+              0.005
+            ],
+            "size": [
+              3.2,
+              2.1912674857624155,
+              0.01
+            ],
+            "radius": 1.9391849572797033,
+            "recommendedOrbitDistance": 3.1869734859267345
+          },
+          "extensionSupport": {
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "back": 9
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 560,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "(default)": 9
+            },
+            "depthWriteEnabled": {
+              "(default)": 9
+            },
+            "depthCompare": {
+              "(default)": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-shared-mesh-texture-transform-test/webgl-after.png"
+      },
+      "rmse": 0
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:62272/?case=luma-webgpu-shared-mesh-texture-transform-test&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.6,
+                -1.1412674857624154,
+                0
+              ],
+              [
+                1.6,
+                1.05,
+                0.01
+              ]
+            ],
+            "center": [
+              0,
+              -0.045633742881207695,
+              0.005
+            ],
+            "size": [
+              3.2,
+              2.1912674857624155,
+              0.01
+            ],
+            "radius": 1.9391849572797033,
+            "recommendedOrbitDistance": 3.1869734859267345
+          },
+          "extensionSupport": {
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "back": 9
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "(default)": 9
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 560,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 9,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 9
+            },
+            "cullMode": {
+              "back": 9
+            },
+            "depthWriteEnabled": {
+              "true": 9
+            },
+            "depthCompare": {
+              "less-equal": 9
+            },
+            "depthBias": {
+              "0": 9
+            },
+            "depthBiasSlopeScale": {
+              "0": 9
+            },
+            "blend": {
+              "(default)": 9
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "png": "results/luma-webgpu-shared-mesh-texture-transform-test/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:62275/?case=luma-webgpu-shared-mesh-texture-transform-test&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.6,
+                -1.1412674857624154,
+                0
+              ],
+              [
+                1.6,
+                1.05,
+                0.01
+              ]
+            ],
+            "center": [
+              0,
+              -0.045633742881207695,
+              0.005
+            ],
+            "size": [
+              3.2,
+              2.1912674857624155,
+              0.01
+            ],
+            "radius": 1.9391849572797033,
+            "recommendedOrbitDistance": 3.1869734859267345
+          },
+          "extensionSupport": {
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 12,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 12
+            },
+            "cullMode": {
+              "back": 12
+            },
+            "depthWriteEnabled": {
+              "true": 12
+            },
+            "depthCompare": {
+              "less-equal": 12
+            },
+            "depthBias": {
+              "(default)": 12
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 12
+            },
+            "blend": {
+              "(default)": 12
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 560,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 12,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 12
+            },
+            "cullMode": {
+              "back": 12
+            },
+            "depthWriteEnabled": {
+              "true": 12
+            },
+            "depthCompare": {
+              "less-equal": 12
+            },
+            "depthBias": {
+              "0": 12
+            },
+            "depthBiasSlopeScale": {
+              "0": 12
+            },
+            "blend": {
+              "(default)": 12
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals"
+        ],
+        "png": "results/luma-webgpu-shared-mesh-texture-transform-test/webgpu-after.png"
+      },
+      "rmse": 0.0317945
+    }
+  }
+}
