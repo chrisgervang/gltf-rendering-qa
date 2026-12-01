@@ -1,0 +1,14 @@
+{
+  "id": "deck-webgpu-shadow-pass-parameters-no-effect",
+  "title": "core: the scene of deck-webgpu-shadow-pass-parameters without ShadowMapEffect (control)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgpu-shadow-pass-parameters",
+  "base": {"luma.gl": "qa/luma-pipeline-depth-format"},
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "crop": [320, 55, 450, 235],
+  "review": "Control for deck-webgpu-shadow-pass-parameters: the same scene with no effect. Without a shadow pass, WebGPU master keeps the glTF cull mode (modelsAfterDraw: cullMode 'back' for the single-sided materials) and the 'scale 1.0' row passes. The fix changes nothing here: before and after are the same image."
+}

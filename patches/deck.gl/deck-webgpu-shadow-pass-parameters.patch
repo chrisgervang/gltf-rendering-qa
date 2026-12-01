@@ -1,0 +1,71 @@
+From d73dc626c3a6b69f5a15c4fb6501a44051f4a502 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:47:11 -0800
+Subject: [PATCH] fix(core): keep one pass's model parameters out of the next
+ on WebGPU
+
+applyModelParameters composed each WebGPU model's parameters from whatever
+the previous draw had left on the model. A pass that overrides pipeline state
+for its own draws therefore changed the model for every pass after it: with
+ShadowMapEffect, the shadow caster pass draws with blend: false and cullMode:
+'none', and the screen pass kept both, so BLEND materials drew unblended and
+single-sided materials drew their back faces. Picking blend state stayed on
+the models the same way.
+
+Layer now remembers, per model, the parameters a draw composed from and the
+parameters it set, and composes the next draw from the former. Parameters an
+owner sets on the model after a draw become the new base. What wins over
+what is unchanged: the model's parameters, then the layer's polygon offset,
+then the pass and layer parameters.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 2e8d3ee..0a8589d 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1978,6 +1978,16 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+     : {pipelineParameters};
+ }
+ 
++/**
++ * The parameters the last draw set on each WebGPU model, and the parameters it composed them from.
++ * A draw composes from the latter, so what one pass sets (a shadow caster's `blend: false` and
++ * `cullMode: 'none'`, picking blend state) does not stay on the model for the next pass.
++ */
++const composedModelParameters = new WeakMap<
++  LumaGPUVectorModel,
++  {base: LumaParameters; composed: LumaParameters}
++>();
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1987,8 +1997,12 @@ function applyModelParameters(
+   for (const model of models) {
+     if (model.device.type === 'webgpu') {
+       // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++      // Compose from what the model had before the last draw, unless its owner has replaced the
++      // parameters since; then those are the base.
++      const last = composedModelParameters.get(model);
++      const base = last && last.composed === model.parameters ? last.base : model.parameters;
+       model.setParameters({
+-        ...model.parameters,
++        ...base,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+         ...(model.topology.startsWith('triangle') && {
+           depthBias: Math.round(polygonOffset[1]),
+@@ -1996,6 +2010,7 @@ function applyModelParameters(
+         }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
++      composedModelParameters.set(model, {base, composed: model.parameters});
+     } else {
+       model.setParameters(parameters);
+     }
+-- 
+2.50.1
+

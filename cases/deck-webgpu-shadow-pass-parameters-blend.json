@@ -1,0 +1,20 @@
+{
+  "id": "deck-webgpu-shadow-pass-parameters-blend",
+  "title": "core: on WebGPU, the shadow caster pass's blend: false stays on the models for the screen pass (a BLEND panel drawn unblended)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgpu-shadow-pass-parameters",
+  "base": {"luma.gl": "qa/luma-pipeline-depth-format"},
+  "model": "Box/glTF-Binary/Box.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "placement": {"scale": [1.3, 2.0, 0.04], "translation": [-1.5, 1.035, -0.3]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "extraLayers": [{"model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb", "placement": {"scale": [1, 1, 1], "translation": [0, 0, 0]}}],
+  "shadowMap": {"direction": [0.4, -1, -0.6], "quality": "balanced", "shadowColor": [0, 0, 0, 0.6]},
+  "compareBackends": true,
+  "crop": [190, 100, 170, 230],
+  "cropScale": 2,
+  "review": "AlphaBlendModeTest with deck.gl's ShadowMapEffect on WebGPU (luma.gl's qa/luma-pipeline-depth-format under both variants so the shadow passes validate), and Khronos Box, flattened into a red slab a little larger than the 'Blend' test panel and drawn first (its own layer), between that panel and the wall. The panel's material is BLEND with an alpha ramp, transparent at the top. Before (deck.gl master): the shadow caster pass's blend false stays on every model for the screen pass (modelsAfterDraw: blend false in both layers), so the panel overwrites the slab instead of blending over it: red shows only around the panel, and the panel's transparent top cuts a hole to the page background. After: the panel blends (extraLayers[0].modelsAfterDraw: blend true for the two MatBlend models) and the slab shows through it, fading out towards the opaque bottom, as on WebGL (backends-after-sheet.png). WebGL draws without the effect (it requires WebGPU) and is unchanged.",
+  "notes": "Nothing in AlphaBlendModeTest itself is drawn before its BLEND panel and behind it (the wall is drawn after the panel and is hidden by the panel's depth writes), so blending on or off writes the same pixels there; the slab gives the panel something to blend over. Box's positions span -0.5 to 0.5, so the slab is 1.3 by 2.0 units. Orbit view, as in deck-webgpu-shadow-pass-parameters."
+}

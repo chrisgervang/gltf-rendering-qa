@@ -1,0 +1,15 @@
+{
+  "id": "deck-webgpu-shadow-pass-parameters",
+  "title": "core: on WebGPU, the shadow caster pass's blend and cull mode stay on the models for the screen pass (back faces drawn)",
+  "repo": "deck.gl",
+  "base": {"luma.gl": "qa/luma-pipeline-depth-format"},
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "shadowMap": {"direction": [0.4, -1, -0.6], "quality": "balanced", "shadowColor": [0, 0, 0, 0.6]},
+  "crop": [320, 55, 450, 235],
+  "review": "NegativeScaleTest with deck.gl's ShadowMapEffect on WebGPU, luma.gl's qa/luma-pipeline-depth-format under both variants so the shadow passes validate. The shadow caster pass draws every layer with blend false and cullMode 'none'. Before (deck.gl master): applyModelParameters composes each model's parameters from what the previous draw left on it, so the screen pass keeps cullMode 'none' (modelsAfterDraw: cullMode 'none' for every model) and draws back faces: a red X in the 'back' column of the 'scale 1.0' row, the README's 'No Back-Face Culling' failure. After: each draw composes from the model's own parameters; modelsAfterDraw shows cullMode 'back' for the three single-sided materials and the 'scale 1.0' row passes, as without the effect (deck-webgpu-shadow-pass-parameters-no-effect). The 'scale -1.0' row is wrong in both for another reason (luma-mirrored-node-front-face), and the left sphere column is missing on WebGPU in both (luma-webgpu-shared-mesh).",
+  "notes": "An orbit view: the caster pass runs and leaks its parameters here too, but casts no visible shadow (luma-pipeline-depth-format-orbit-view), which keeps the shadow out of the comparison with the no-effect case."
+}
