@@ -31,8 +31,8 @@ type Placement = {position?: number[]; orientation?: number[]; scale?: number[];
 type ModelParameterRule = {mesh?: string; material?: string; parameters: Record<string, unknown>};
 /** pbrMaterial props (uniforms) an application sets on one glTF material, or on every material without `material`. */
 type MaterialPropsRule = {material?: string; props: Record<string, unknown>};
-/** Another ScenegraphLayer drawn after the main one: the case's model (or `model`) again. */
-type ExtraLayer = {model?: string; placement?: Placement; layer?: Record<string, unknown>; modelParameters?: ModelParameterRule[]};
+/** Another ScenegraphLayer drawn after the main one: the case's model (or `model`) again, optionally with its own environment. */
+type ExtraLayer = {model?: string; placement?: Placement; layer?: Record<string, unknown>; modelParameters?: ModelParameterRule[]; environment?: EnvironmentSpec};
 type CaseFile = {
   id: string;
   title: string;
@@ -347,8 +347,9 @@ async function run(c: CaseFile) {
     const extraRecords: Record<string, unknown>[] = [];
     for (const [i, extra] of (c.extraLayers ?? []).entries()) {
       const graph = extra.model && extra.model !== c.model ? await load(MODELS_URL + extra.model, GLTFLoader, loadOptions as never) : scenegraph;
-      extraRecords.push({model: extra.model ?? c.model});
-      layers.push(makeLayer(`extra-${i}`, graph, {...c.placement, ...extra.placement}, {...c.layer, ...extra.layer}, extra.modelParameters ?? [], extraRecords[i]));
+      extraRecords.push({model: extra.model ?? c.model, ...(extra.environment ? {environment: extra.environment} : {})});
+      const ownEnvironment = extra.environment ? {_imageBasedLightingEnvironment: createEnvironment(device, extra.environment)} : {};
+      layers.push(makeLayer(`extra-${i}`, graph, {...c.placement, ...extra.placement}, {...c.layer, ...extra.layer, ...ownEnvironment}, extra.modelParameters ?? [], extraRecords[i]));
     }
     if (extraRecords.length) qa.info.extraLayers = extraRecords;
     deck.setProps({layers});
