@@ -1,0 +1,50 @@
+From be6121cdd7e137f9d41ccec519245ca540e7b84d Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 16:54:04 -0800
+Subject: [PATCH] fix(gltf): one model per node for a mesh drawn from several
+ nodes on WebGPU
+
+parseGLTF builds one model per mesh primitive and adds that mesh to every node
+that references it, so a renderer draws one Model once per node in the same
+render pass, changing its transform uniforms in between. On WebGL each draw
+sees the values set just before it. On WebGPU the managed uniform buffers are
+written with queue.writeBuffer, which executes before the command buffer that
+holds the pass, so every draw of the model reads the values of its last draw
+and all its instances land on the last node. In NegativeScaleTest, which draws
+three sphere meshes from two nodes each, one column of spheres is missing; in
+TextureTransformTest only one of the three "correct" markers and one of the two
+"not supported" markers appear.
+
+On WebGPU, every node after the first that references a mesh now gets its own
+copy, as published transforms already did (they are WebGPU only, so the new
+condition covers them). WebGL keeps sharing one model.
+
+The copies duplicate the primitive's vertex and index buffers and the textures
+parsePBRMaterial uploads per primitive; materials stay shared.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/gltf/parsers/parse-gltf.ts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/modules/engine/src/gltf/parsers/parse-gltf.ts b/modules/engine/src/gltf/parsers/parse-gltf.ts
+index b050ded..9ec1359 100644
+--- a/modules/engine/src/gltf/parsers/parse-gltf.ts
++++ b/modules/engine/src/gltf/parsers/parse-gltf.ts
+@@ -212,10 +212,12 @@ export function parseGLTF(
+       const hasMorphTargets = sourceMesh.primitives.some(primitive =>
+         Boolean(primitive.targets?.length)
+       );
++      // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
++      // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
+       const mesh =
+         nodeLightmap ||
+         instancing ||
+-        (combinedOptions.publishedTransforms && assignedMeshes.has(sourceMesh.id)) ||
++        (device.type === 'webgpu' && assignedMeshes.has(sourceMesh.id)) ||
+         (hasMorphTargets && assignedMorphMeshes.has(sourceMesh.id))
+           ? createNodeForGLTFMesh(
+               device,
+-- 
+2.50.1
+

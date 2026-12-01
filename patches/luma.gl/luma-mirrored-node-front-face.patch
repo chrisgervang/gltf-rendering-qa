@@ -1,70 +1,188 @@
-From 6188118e62e619bd58997d078d63511bc44d1e5a Mon Sep 17 00:00:00 2001
+From be6121cdd7e137f9d41ccec519245ca540e7b84d Mon Sep 17 00:00:00 2001
 From: Chris Gervang <chrisgervang@users.noreply.github.com>
-Date: Mon, 30 Nov 2026 16:12:04 -0800
-Subject: [PATCH] fix(gltf): clockwise front faces under mirrored nodes
+Date: Mon, 30 Nov 2026 16:54:04 -0800
+Subject: [PATCH 1/2] fix(gltf): one model per node for a mesh drawn from
+ several nodes on WebGPU
 
-glTF 2.0 section 3.7.4: when the determinant of a node's global transform is
-negative, the winding of its triangles is reversed. createScenegraphsFromGLTF
-kept every primitive at luma's counter-clockwise default, so under a mirrored
-node (a negative scale) culling removed the outside of single-sided meshes and
-double-sided shading flipped the outside normals inward. three.js handles this
-per object with frontFace.
+parseGLTF builds one model per mesh primitive and adds that mesh to every node
+that references it, so a renderer draws one Model once per node in the same
+render pass, changing its transform uniforms in between. On WebGL each draw
+sees the values set just before it. On WebGPU the managed uniform buffers are
+written with queue.writeBuffer, which executes before the command buffer that
+holds the pass, so every draw of the model reads the values of its last draw
+and all its instances land on the last node. In NegativeScaleTest, which draws
+three sphere meshes from two nodes each, one column of spheres is missing; in
+TextureTransformTest only one of the three "correct" markers and one of the two
+"not supported" markers appear.
 
-After the scenegraph is built, each scene is traversed once with world
-matrices and every triangle model under a negative determinant gets
-frontFace 'cw'. A model drawn under both a mirrored and an unmirrored node
-cannot be served by one pipeline state; that case logs a warning.
+On WebGPU, every node after the first that references a mesh now gets its own
+copy, as published transforms already did (they are WebGPU only, so the new
+condition covers them). WebGL keeps sharing one model.
+
+The copies duplicate the primitive's vertex and index buffers and the textures
+parsePBRMaterial uploads per primitive; materials stay shared.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- modules/engine/src/gltf/parsers/parse-gltf.ts | 25 ++++++++++++++++++-
- 1 file changed, 24 insertions(+), 1 deletion(-)
+ modules/engine/src/gltf/parsers/parse-gltf.ts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/modules/engine/src/gltf/parsers/parse-gltf.ts b/modules/engine/src/gltf/parsers/parse-gltf.ts
-index b050dedf..042a4c6a 100644
+index b050ded..9ec1359 100644
 --- a/modules/engine/src/gltf/parsers/parse-gltf.ts
 +++ b/modules/engine/src/gltf/parsers/parse-gltf.ts
-@@ -8,7 +8,7 @@ import {
+@@ -212,10 +212,12 @@ export function parseGLTF(
+       const hasMorphTargets = sourceMesh.primitives.some(primitive =>
+         Boolean(primitive.targets?.length)
+       );
++      // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
++      // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
+       const mesh =
+         nodeLightmap ||
+         instancing ||
+-        (combinedOptions.publishedTransforms && assignedMeshes.has(sourceMesh.id)) ||
++        (device.type === 'webgpu' && assignedMeshes.has(sourceMesh.id)) ||
+         (hasMorphTargets && assignedMorphMeshes.has(sourceMesh.id))
+           ? createNodeForGLTFMesh(
+               device,
+-- 
+2.50.1
+
+
+From ef6a335e5490834ffed6e2cb6d91e58f2524cb68 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 17:02:12 -0800
+Subject: [PATCH 2/2] fix(gltf): clockwise front faces under mirrored nodes
+
+glTF 2.0 section 3.7.4: when the determinant of a node's global transform is
+negative, its triangles wind clockwise. parseGLTF kept every primitive at
+luma's counter-clockwise default, so under a mirrored node (a negative scale)
+culling removed the outside of single-sided meshes and double-sided shading
+turned the outside normals inward. three.js flips the front face of an object
+whose world matrix has a negative determinant.
+
+parseGLTF now finds the mirrored nodes from the node hierarchy (the sign of
+each local determinant, carried down each tree) and creates the models of a
+mesh drawn under a mirrored node with frontFace 'cw'. Front face is pipeline
+state, so one model cannot serve both windings: each shared mesh takes the
+winding of the first node that draws it, and a node of the other winding gets
+its own copy of the mesh. NegativeScaleTest draws each of its three sphere
+meshes under both windings.
+
+Windings are decided once, from the authored node transforms. An animation
+that changes the sign of a scale, negative determinants among
+EXT_mesh_gpu_instancing transforms, and a mirroring transform the renderer
+adds outside the glTF are not followed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/engine/src/gltf/parsers/parse-gltf.ts | 55 +++++++++++++++++--
+ 1 file changed, 51 insertions(+), 4 deletions(-)
+
+diff --git a/modules/engine/src/gltf/parsers/parse-gltf.ts b/modules/engine/src/gltf/parsers/parse-gltf.ts
+index 9ec1359..745c9e0 100644
+--- a/modules/engine/src/gltf/parsers/parse-gltf.ts
++++ b/modules/engine/src/gltf/parsers/parse-gltf.ts
+@@ -8,7 +8,8 @@ import {
    type GLTFNodePostprocessed,
    type GLTFPostprocessed
  } from '../types/gltf-postprocessed-schema';
 -import {assert, Device, type Texture, type Buffer} from '@luma.gl/core';
-+import {assert, Device, log, type Texture, type Buffer} from '@luma.gl/core';
++import {Matrix4} from '@math.gl/core/matrix';
++import {assert, Device, type FrontFace, type Texture, type Buffer} from '@luma.gl/core';
  import {
    decodeMorphTargetAttribute,
    Geometry,
-@@ -284,6 +284,7 @@ export function parseGLTF(
-       children
-     });
+@@ -156,10 +157,20 @@ export function parseGLTF(
+     gltfMaterialIdToMaterialMap.set(gltfMaterial.id, materials[materialIndex]);
    });
-+  scenes.forEach(setMirroredFrontFaces);
  
-   return {
-     scenes,
-@@ -296,6 +297,28 @@ export function parseGLTF(
++  // A model has one front face. Each shared mesh takes the winding of the first node that draws
++  // it; a node of the other winding gets its own copy below.
++  const mirroredNodeIds = getMirroredGLTFNodeIds(gltf);
++  const meshFrontFaces = new Map<string, FrontFace>();
++  for (const gltfNode of gltf.nodes) {
++    if (gltfNode.mesh && !meshFrontFaces.has(gltfNode.mesh.id)) {
++      meshFrontFaces.set(gltfNode.mesh.id, mirroredNodeIds.has(gltfNode.id) ? 'cw' : 'ccw');
++    }
++  }
++
+   const gltfMeshIdToNodeMap = new Map<string, GroupNode>();
+   gltf.meshes.forEach((gltfMesh, idx) => {
+     const newMesh = createNodeForGLTFMesh(device, gltfMesh, gltf, gltfMaterialIdToMaterialMap, {
+-      ...combinedOptions,
++      ...withFrontFace(combinedOptions, meshFrontFaces.get(gltfMesh.id)),
+       validateLightmapAttributes: false
+     });
+     gltfMeshIdToNodeMap.set(gltfMesh.id, newMesh);
+@@ -212,11 +223,14 @@ export function parseGLTF(
+       const hasMorphTargets = sourceMesh.primitives.some(primitive =>
+         Boolean(primitive.targets?.length)
+       );
++      const frontFace = mirroredNodeIds.has(gltfNode.id) ? 'cw' : 'ccw';
++      const meshOptions = withFrontFace(combinedOptions, frontFace);
+       // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
+       // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
+       const mesh =
+         nodeLightmap ||
+         instancing ||
++        frontFace !== meshFrontFaces.get(sourceMesh.id) ||
+         (device.type === 'webgpu' && assignedMeshes.has(sourceMesh.id)) ||
+         (hasMorphTargets && assignedMorphMeshes.has(sourceMesh.id))
+           ? createNodeForGLTFMesh(
+@@ -224,7 +238,7 @@ export function parseGLTF(
+               sourceMesh,
+               gltf,
+               gltfMaterialIdToMaterialMap,
+-              combinedOptions,
++              meshOptions,
+               instancing || undefined,
+               nodeLightmap
+             )
+@@ -246,7 +260,7 @@ export function parseGLTF(
+               sourceMesh,
+               gltf,
+               gltfMaterialIdToMaterialMap,
+-              combinedOptions
++              meshOptions
+             )
+           : mesh;
+       node.add(ownedMesh);
+@@ -298,6 +312,39 @@ export function parseGLTF(
    };
  }
  
 +/**
-+ * glTF 2.0 (3.7.4): a node whose global transform has a negative determinant reverses the
-+ * winding of its triangles, so its front faces are clockwise. Without this, culling removes the
-+ * outside of a mirrored single-sided mesh, and double-sided shading flips its normals inward.
++ * Ids of the nodes whose global transform has a negative determinant. glTF 2.0 (3.7.4): their
++ * triangles wind clockwise; drawn as counter-clockwise, culling removes the outside of a mirrored
++ * single-sided mesh and double-sided shading turns its normals inward. glTF nodes form trees.
 + */
-+function setMirroredFrontFaces(scene: GroupNode): void {
-+  const frontFaces = new Map<ModelNode, 'cw' | 'ccw'>();
-+  scene.traverse((node, {worldMatrix}) => {
-+    if (!(node instanceof ModelNode) || !node.model.topology.startsWith('triangle')) return;
-+    const frontFace = worldMatrix.determinant() < 0 ? 'cw' : 'ccw';
-+    const previous = frontFaces.get(node);
-+    if (previous && previous !== frontFace) {
-+      // One model is drawn under a mirrored and an unmirrored node; one pipeline cannot serve both.
-+      log.warn(`glTF mesh ${node.id} is drawn both mirrored and unmirrored`)();
-+    }
-+    frontFaces.set(node, frontFace);
-+  });
-+  for (const [node, frontFace] of frontFaces) {
-+    if (frontFace === 'cw') node.model.setParameters({...node.model.parameters, frontFace});
-+  }
++function getMirroredGLTFNodeIds(gltf: GLTFPostprocessed): Set<string> {
++  const nodesById = new Map(gltf.nodes.map(node => [node.id, node]));
++  const childIds = new Set(gltf.nodes.flatMap(node => (node.children ?? []).map(({id}) => id)));
++  const mirroredNodeIds = new Set<string>();
++  const visit = (node: GLTFNodePostprocessed, parentMirrored: boolean): void => {
++    const [x = 1, y = 1, z = 1] = node.scale ?? [];
++    const determinant = node.matrix ? new Matrix4(node.matrix).determinant() : x * y * z;
++    const mirrored = parentMirrored !== determinant < 0;
++    if (mirrored) mirroredNodeIds.add(node.id);
++    for (const {id} of node.children ?? []) visit(nodesById.get(id)!, mirrored);
++  };
++  gltf.nodes.filter(node => !childIds.has(node.id)).forEach(node => visit(node, false));
++  return mirroredNodeIds;
++}
++
++/** Options for the models of a mesh drawn with this winding; luma.gl defaults to 'ccw'. */
++function withFrontFace(
++  options: ParseGLTFInternalOptions,
++  frontFace: FrontFace = 'ccw'
++): ParseGLTFInternalOptions {
++  if (frontFace === 'ccw') return options;
++  const {modelOptions} = options;
++  return {
++    ...options,
++    modelOptions: {...modelOptions, parameters: {...modelOptions.parameters, frontFace}}
++  };
 +}
 +
  /** Records every uploaded source texture without taking ownership of borrowed IBL textures. */
