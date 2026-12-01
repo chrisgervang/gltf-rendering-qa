@@ -167,9 +167,9 @@ function timingTable(caseId) {
   if (!rows.length) return '';
   const load = timing.machine?.loadavgAtStart?.[0];
   return (
-    `<p class="tablenote">Main-thread time per frame, master and fix interleaved over ${timing.spec.rounds} rounds` +
-    (load ? ` (1-minute load average ${load} on ${timing.machine.cpus} cores at the start).` : '.') +
-    `</p><div class="scroll"><table><thead><tr><th>Backend</th><th class="num">Draws per frame</th><th class="num">master</th><th class="num">fix</th><th class="num">fix / master</th></tr></thead>` +
+    `<p class="tablenote">Main-thread time per frame, with before and after interleaved over ${timing.spec.rounds} rounds.` +
+    (load ? ` The 1-minute load average was ${load} on ${timing.machine.cpus} cores at the start.` : '') +
+    `</p><div class="scroll"><table><thead><tr><th>Backend</th><th class="num">Draws per frame</th><th class="num">before</th><th class="num">after</th><th class="num">after / before</th></tr></thead>` +
     `<tbody>${rows.join('')}</tbody></table></div>`
   );
 }
@@ -468,7 +468,7 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 const body = `<div class="page">
 <header>
   <h1>glTF rendering QA</h1>
-  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Issues and pull requests opened upstream are linked on each card.</p>
+  <p class="lede">This page shows before and after renders of rendering fixes for deck.gl and luma.gl on Khronos glTF test models. deck.gl, luma.gl and loaders.gl run from source at upstream master. Each card links the issue and the pull request opened upstream.</p>
   <p class="facts">
     <span><b>${issues.length - issues.filter(i => !i.caseCount).length}</b> issue drafts</span>
     <span><b>${listCaseIds().length}</b> cases</span>
@@ -483,7 +483,7 @@ const body = `<div class="page">
 
 <section class="block" id="overview">
   <h2>Overview</h2>
-  <p class="prose">In the tracker's order: ${count('fix')} fixes with evidence, ${count('decision')} drafts${notes ? ` and ${notes === 1 ? 'a design note' : `${notes} design notes`}` : ''} that need a decision before a fix can be reviewed, and ${count('open')} findings with no fix yet. "Largest difference" is the largest image difference between before and after over the issue's cases (0 to 1).</p>
+  <p class="prose">The table follows the tracker's order. It has ${count('fix')} fixes with evidence, ${count('decision')} drafts${notes ? ` and ${notes === 1 ? 'a design note' : `${notes} design notes`}` : ''} that need a decision before a fix can be reviewed, and ${count('open')} findings with no fix yet. "Largest difference" is the largest image difference between before and after over the issue's cases, on a scale from 0 to 1.</p>
   <div class="scroll"><table>
     <thead><tr><th>Tracker</th><th>Repo</th><th>Issue</th><th>Backend</th><th class="num">Largest difference</th><th class="num">Cases</th></tr></thead>
     <tbody>${overviewRows}</tbody>
@@ -520,10 +520,10 @@ const body = `<div class="page">
   <ul class="prose">
     <li>Each case draws one Khronos test model with deck.gl's <code>ScenegraphLayer</code> in headless Chrome, once per backend, with a fixed camera, light and environment from the case file.</li>
     <li><b>Before</b> is upstream master of all three libraries at the commits above, run from source. <b>After</b> is the same, except that the library the fix belongs to runs from the fix's branch. A fix stacked on another fix uses that fix's branch as its before.</li>
-    <li>The difference is the root-mean-square error between the before and after images, from 0 to 1 (ImageMagick <code>compare -metric RMSE</code>). Run to run, WebGL images are identical and WebGPU images differ by about 0.0001, so a difference at or below ${NOISE} counts as unchanged.</li>
+    <li>The difference is the normalized root-mean-square error between the before and after images, on a scale from 0 to 1. ImageMagick computes it with <code>compare -metric RMSE</code>. From run to run, WebGL images are identical and WebGPU images differ by about 0.0001, so a difference at or below ${NOISE} counts as unchanged.</li>
     <li>A case without a fix shows master alone, or master beside the screenshot shipped in the model's folder.</li>
-    <li>Everything was rendered on one machine. The libraries' own unit tests were not run for any patch; the tracker's last sections list what is not verified and what already exists upstream.</li>
-    <li>To rerun a case: <code>npm run qa -- --case &lt;case id&gt;</code>. To rebuild this page: <code>npm run report</code>.</li>
+    <li>One machine rendered everything. The six fixes with pull requests passed their library's tests in CI. The other patches have not been run against the libraries' own unit tests. The tracker's last sections list what is not verified and what already exists upstream.</li>
+    <li>Run <code>npm run qa -- --case &lt;case id&gt;</code> to rerun a case, and <code>npm run report</code> to rebuild this page.</li>
   </ul>
 </section>
 </div>
