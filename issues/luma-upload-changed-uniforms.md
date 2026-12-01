@@ -86,8 +86,12 @@ left sphere column is missing in both variants and in the control: the separate 
   for the material's store. The model's store is created for all of its modules, including the
   material-owned `pbrMaterial` it keeps no buffer for, so the `pbrMaterial` block (about 100
   uniforms, 22 of them 3×3 texture transforms) is flattened and compared twice per draw (read in the
-  source, not profiled on master). With the fix, `Material.updateShaderInputs` takes about 1 % of a
-  frame in the `luma-draw-cost` profile.
+  source).
+- Profiles, same scene and method as `luma-draw-cost`, share of the time inside `Deck.redraw`
+  (WebGL2 / WebGPU): on master `UniformStore.setUniforms` is 66 % / 61 %, of which the material's
+  `Material.updateShaderInputs` is 30 % / 30 %; with the fix they are 38 % / 33 % and about 1 %. The
+  master figures come from one profiled page per backend (300 frames), taken once with a temporary
+  copy of the `luma-draw-cost` case whose `before` is `master`; that profile is not committed.
 
 ## Proposed fix
 
