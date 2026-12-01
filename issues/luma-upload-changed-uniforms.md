@@ -225,6 +225,43 @@ The cases `luma-upload-changed-uniforms-pr-3421-track-changes` and
 `luma-upload-changed-uniforms-pr-3421-track-changes-against-pr-3421` use the deck.gl patch in both
 variants, and so do their `-many-draws` variants. The other cases use deck.gl master.
 
+### The prototype extended to `Material`
+
+One more commit puts `Material` under the same opt-in, so that one flag covers a model and its
+material. It changes 3 files, +32 −6.
+
+- `Material` takes a `trackUniformChanges` prop and passes it to the `ShaderInputs` that it
+  creates. Its `updateShaderInputs()` then calls `getChangedUniformValues()`, as the model does in
+  the prototype. `clone()` keeps the option.
+- The glTF loader passes `modelOptions.trackUniformChanges` to the materials that it creates, in
+  `parse-gltf.ts` and `create-gltf-model.ts`.
+
+[`luma-upload-changed-uniforms-pr-3421-track-changes-material.patch`](../patches/luma.gl/luma-upload-changed-uniforms-pr-3421-track-changes-material.patch)
+holds the squashed #3421 commit, the prototype's commit and this commit. deck.gl uses the same
+patch as above.
+
+| Scene | Draws per frame | Backend | whole opt-in / master | whole opt-in / #3421 |
+| --- | ---: | --- | ---: | ---: |
+| `CarConcept` | 109 | WebGL2 | 0.27 | 0.31 |
+| `CarConcept` | 109 | WebGPU | 0.31 | 0.34 |
+| `CarConcept` ×9 | 981 | WebGL2 | 0.24 | 0.27 |
+| `CarConcept` ×9 | 981 | WebGPU | 0.30 | 0.34 |
+
+- With models and materials under the opt-in, 66 to 73 % of the #3421 frame time goes away. The
+  prototype alone took 36 to 43 % off, and the fix here 53 to 58 %.
+- The whole opt-in beats the fix here because it skips both kinds of work. It skips the material
+  blocks, as the fix does. It also skips the modules that deck.gl sets to the same values every
+  frame, which the fix re-packs.
+- The picture is the same in every pair. RMSE is 0 on WebGL and at most 0.00027 on WebGPU.
+- The scenes are static, so no module changes between frames. A moving camera changes the
+  `project` module of every model each frame, and that case was not timed.
+- The ratios were measured on 2026-12-01 in a later session than the table above, as medians of
+  five interleaved rounds. The round medians within each variant agree within 7 %.
+- No unit test covers the new commit, and the type check of luma.gl was not run on it.
+
+To reproduce, run
+`npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes-material --case luma-upload-changed-uniforms-pr-3421-track-changes-material-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-many-draws --measure`.
+
 ## Proposed fix
 
 The patch is
