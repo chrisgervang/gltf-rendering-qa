@@ -1,0 +1,321 @@
+{
+  "case": "luma-mirrored-node-front-face-with-deck-wgsl-front-facing",
+  "title": "gltf: clockwise front faces under mirrored nodes, on WebGPU with deck.gl flipping back-face normals of double-sided materials",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "review": "The sphere half of luma-mirrored-node-front-face on WebGPU. ScenegraphLayer's WGSL shader on deck.gl master never flips the normal of a back face, so on WebGPU the double-sided spheres do not depend on the front face at all; deck.gl's qa/deck-wgsl-front-facing (under both variants here) makes it flip them, as GLSL does. Before (luma.gl qa/luma-webgpu-shared-mesh), the mirrored spheres are then lit from the inside: the white one in the right column, the dark blue and metal ones in the left column. After, both columns are lit alike, as in screenshot/screenshot-large.jpg in the model folder, and the second row shows checks.",
+  "generatedAt": "2026-12-01T01:16:16.413Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-wgsl-front-facing",
+        "branch": "qa/deck-wgsl-front-facing",
+        "commit": "5d05621da1268d35b581b8caa576154b07ff62d0",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-webgpu-shared-mesh",
+        "branch": "qa/luma-webgpu-shared-mesh",
+        "commit": "be6121cdd7e137f9d41ccec519245ca540e7b84d",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-wgsl-front-facing",
+        "branch": "qa/deck-wgsl-front-facing",
+        "commit": "5d05621da1268d35b581b8caa576154b07ff62d0",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-mirrored-node-front-face",
+        "branch": "qa/luma-mirrored-node-front-face",
+        "commit": "ef6a335e5490834ffed6e2cb6d91e58f2524cb68",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:65118/?case=luma-mirrored-node-front-face-with-deck-wgsl-front-facing&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 11
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "0": 11
+            },
+            "depthBiasSlopeScale": {
+              "0": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-mirrored-node-front-face-with-deck-wgsl-front-facing/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:65123/?case=luma-mirrored-node-front-face-with-deck-wgsl-front-facing&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -5.1616740226745605,
+                -4.453539848327637,
+                -0.4999999701976776
+              ],
+              [
+                5.1616740226745605,
+                4.453539848327637,
+                0.4999999701976776
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10.323348045349121,
+              8.907079696655273,
+              0.9999999403953552
+            ],
+            "radius": 6.835707415271166,
+            "recommendedOrbitDistance": 10.281323908287884
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 7,
+              "cw": 4
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 700,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 11,
+            "mirrored": 4,
+            "frontFace": {
+              "(default)": 7,
+              "cw": 4
+            },
+            "cullMode": {
+              "back": 5,
+              "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "0": 11
+            },
+            "depthBiasSlopeScale": {
+              "0": 11
+            },
+            "blend": {
+              "(default)": 11
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "png": "results/luma-mirrored-node-front-face-with-deck-wgsl-front-facing/webgpu-after.png"
+      },
+      "rmse": 0.038887
+    }
+  }
+}

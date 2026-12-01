@@ -2,10 +2,11 @@
   "id": "luma-mirrored-node-front-face",
   "title": "gltf: clockwise front faces under mirrored nodes",
   "repo": "luma.gl",
+  "before": "qa/luma-webgpu-shared-mesh",
   "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
   "backends": ["webgl", "webgpu"],
   "size": [800, 700],
   "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
   "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
-  "review": "Compare the 'scale -1.0' row with the 'scale 1.0' row, and the right column of spheres (under a node with scale -1) with the left column. In the expected look (screenshot/screenshot-large.jpg in the model folder) both rows show green check marks and both sphere columns are lit the same way. A renderer that ignores the reversed winding under a negative determinant culls the wrong face (a red X in the second row) and lights the mirrored spheres from the inside."
+  "review": "Compare the 'scale -1.0' row with the 'scale 1.0' row, and the left sphere column (under '1.0') with the right one (under '-1.0'). In the expected look (screenshot/screenshot-large.jpg in the model folder) both rows show green check marks and both sphere columns are lit the same way. A renderer that ignores the reversed winding under a negative determinant culls the wrong face (a red X in the second row) and, for the double-sided spheres, turns the normals of the mirrored ones inward. The white sphere is mirrored in the right column; the dark blue and metal spheres are mirrored in the left column (their parent node has scale -1 as well). This branch is stacked on qa/luma-webgpu-shared-mesh, which is the 'before' here, so on WebGPU both sphere columns are drawn in both variants and only the front-face change differs. On WebGL deck.gl master drops the front face before each draw (see luma-mirrored-node-front-face-with-deck-parameters), so WebGL should not change here."
 }

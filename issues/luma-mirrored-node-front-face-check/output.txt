@@ -1,0 +1,6 @@
+$ QA_LUMA_ROOT=$PWD/upstream/luma.gl node issues/luma-mirrored-node-front-face-check/parse-check.mjs
+device null: 4 draws, 2 models; #1 det 1 (default), #1 det -1 (default), #1 det 1 (default), #2 det -1 (default); front face wrong for 2
+$ QA_LUMA_ROOT=$PWD/upstream/qa/luma-webgpu-shared-mesh node issues/luma-mirrored-node-front-face-check/parse-check.mjs
+device null: 4 draws, 2 models; #1 det 1 (default), #1 det -1 (default), #1 det 1 (default), #2 det -1 (default); front face wrong for 2
+$ QA_LUMA_ROOT=$PWD/upstream/qa/luma-mirrored-node-front-face node issues/luma-mirrored-node-front-face-check/parse-check.mjs
+device null: 4 draws, 3 models; #1 det 1 (default), #2 det -1 cw, #1 det 1 (default), #3 det -1 cw; front face wrong for 0

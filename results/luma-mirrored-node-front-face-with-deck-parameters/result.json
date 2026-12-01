@@ -3,8 +3,8 @@
   "title": "gltf: clockwise front faces under mirrored nodes, with deck.gl keeping glTF material parameters on WebGL",
   "repo": "luma.gl",
   "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
-  "review": "The same comparison as luma-mirrored-node-front-face, with deck.gl's qa/deck-material-pipeline-parameters under both variants. On deck.gl master, Layer replaces every model's parameters before each WebGL draw, which drops both the glTF cull mode and the clockwise front face the luma.gl fix sets, so on WebGL the luma.gl change alone draws nothing different. Here only luma.gl differs between before and after.",
-  "generatedAt": "2026-12-01T00:37:26.493Z",
+  "review": "The same comparison as luma-mirrored-node-front-face, with deck.gl's qa/deck-material-pipeline-parameters under both variants. On deck.gl master, Layer replaces every model's parameters before each WebGL draw, which drops both the glTF cull mode and the clockwise front face the luma.gl fix sets, so on WebGL the luma.gl change alone draws nothing different. The luma.gl 'before' is qa/luma-webgpu-shared-mesh, the branch this fix is stacked on, so only the front-face change differs between before and after. Expected after: green checks in both rows and both columns of white spheres lit alike, as in screenshot/screenshot-large.jpg in the model folder.",
+  "generatedAt": "2026-12-01T01:03:27.958Z",
   "browser": {
     "version": "Chrome/158.0.8127.37",
     "mode": "headless",
@@ -24,9 +24,9 @@
         "dirty": false
       },
       "luma.gl": {
-        "path": "upstream/luma.gl",
-        "branch": "master",
-        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "path": "upstream/qa/luma-webgpu-shared-mesh",
+        "branch": "qa/luma-webgpu-shared-mesh",
+        "commit": "be6121cdd7e137f9d41ccec519245ca540e7b84d",
         "dirty": false
       },
       "loaders.gl": {
@@ -46,7 +46,7 @@
       "luma.gl": {
         "path": "upstream/qa/luma-mirrored-node-front-face",
         "branch": "qa/luma-mirrored-node-front-face",
-        "commit": "3e7d62a0ec6bda07b4f7cb076917fec5651d17fe",
+        "commit": "ef6a335e5490834ffed6e2cb6d91e58f2524cb68",
         "dirty": false
       },
       "loaders.gl": {
@@ -60,7 +60,7 @@
   "backends": {
     "webgl": {
       "before": {
-        "url": "http://127.0.0.1:59937/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=before",
+        "url": "http://127.0.0.1:63436/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -106,14 +106,29 @@
           },
           "extensionSupport": {},
           "modelsAtCreation": {
-            "total": 11,
-            "mirrored": 4,
+            "total": 8,
+            "mirrored": 3,
             "frontFace": {
-              "(default)": 11
+              "(default)": 8
             },
             "cullMode": {
               "back": 5,
-              "none": 6
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
             }
           },
           "canvas": {
@@ -122,14 +137,29 @@
             "devicePixelRatio": 1
           },
           "modelsAfterDraw": {
-            "total": 11,
-            "mirrored": 4,
+            "total": 8,
+            "mirrored": 3,
             "frontFace": {
-              "(default)": 11
+              "(default)": 8
             },
             "cullMode": {
               "back": 5,
-              "none": 6
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 8
+            },
+            "depthCompare": {
+              "less": 8
+            },
+            "depthBias": {
+              "(default)": 8
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 8
+            },
+            "blend": {
+              "(default)": 8
             }
           }
         },
@@ -152,7 +182,7 @@
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgl-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59941/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=after",
+        "url": "http://127.0.0.1:63445/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -201,12 +231,27 @@
             "total": 11,
             "mirrored": 4,
             "frontFace": {
-              "(default)": 8,
-              "cw": 3
+              "(default)": 7,
+              "cw": 4
             },
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           },
           "canvas": {
@@ -218,20 +263,31 @@
             "total": 11,
             "mirrored": 4,
             "frontFace": {
-              "(default)": 8,
-              "cw": 3
+              "(default)": 7,
+              "cw": 4
             },
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           }
         },
-        "errors": [
-          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
-        ],
+        "errors": [],
         "environment": {
           "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
           "webgpuAdapter": {
@@ -245,18 +301,15 @@
           "debug: [vite] connecting...",
           "debug: [vite] connected.",
           "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata",
-          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
         ],
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgl-after.png"
       },
-      "rmse": 0.0393672
+      "rmse": 0.038645
     },
     "webgpu": {
       "before": {
-        "url": "http://127.0.0.1:59937/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=before",
+        "url": "http://127.0.0.1:63436/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -315,6 +368,21 @@
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           },
           "canvas": {
@@ -331,6 +399,21 @@
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "0": 11
+            },
+            "depthBiasSlopeScale": {
+              "0": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           }
         },
@@ -351,7 +434,7 @@
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgpu-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59941/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=after",
+        "url": "http://127.0.0.1:63445/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -405,12 +488,27 @@
             "total": 11,
             "mirrored": 4,
             "frontFace": {
-              "(default)": 8,
-              "cw": 3
+              "(default)": 7,
+              "cw": 4
             },
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "(default)": 11
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           },
           "canvas": {
@@ -422,20 +520,31 @@
             "total": 11,
             "mirrored": 4,
             "frontFace": {
-              "(default)": 8,
-              "cw": 3
+              "(default)": 7,
+              "cw": 4
             },
             "cullMode": {
               "back": 5,
               "none": 6
+            },
+            "depthWriteEnabled": {
+              "true": 11
+            },
+            "depthCompare": {
+              "less-equal": 11
+            },
+            "depthBias": {
+              "0": 11
+            },
+            "depthBiasSlopeScale": {
+              "0": 11
+            },
+            "blend": {
+              "(default)": 11
             }
           }
         },
-        "errors": [
-          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
-        ],
+        "errors": [],
         "environment": {
           "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
           "webgpuAdapter": {
@@ -447,14 +556,11 @@
         },
         "console": [
           "debug: [vite] connecting...",
-          "debug: [vite] connected.",
-          "warn: luma.gl: glTF mesh ModelNode-6 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-7 is drawn both mirrored and unmirrored",
-          "warn: luma.gl: glTF mesh ModelNode-8 is drawn both mirrored and unmirrored"
+          "debug: [vite] connected."
         ],
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgpu-after.png"
       },
-      "rmse": 0.0379924
+      "rmse": 0.0379925
     }
   }
 }

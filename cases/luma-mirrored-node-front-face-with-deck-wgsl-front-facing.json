@@ -1,0 +1,14 @@
+{
+  "id": "luma-mirrored-node-front-face-with-deck-wgsl-front-facing",
+  "title": "gltf: clockwise front faces under mirrored nodes, on WebGPU with deck.gl flipping back-face normals of double-sided materials",
+  "repo": "luma.gl",
+  "branch": "qa/luma-mirrored-node-front-face",
+  "before": "qa/luma-webgpu-shared-mesh",
+  "base": {"deck.gl": "qa/deck-wgsl-front-facing"},
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "review": "The sphere half of luma-mirrored-node-front-face on WebGPU. ScenegraphLayer's WGSL shader on deck.gl master never flips the normal of a back face, so on WebGPU the double-sided spheres do not depend on the front face at all; deck.gl's qa/deck-wgsl-front-facing (under both variants here) makes it flip them, as GLSL does. Before (luma.gl qa/luma-webgpu-shared-mesh), the mirrored spheres are then lit from the inside: the white one in the right column, the dark blue and metal ones in the left column. After, both columns are lit alike, as in screenshot/screenshot-large.jpg in the model folder, and the second row shows checks."
+}
