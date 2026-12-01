@@ -1,0 +1,39 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-wicker",
+  "title": "shaders: zero UV derivatives, control: Khronos ClearcoatWicker",
+  "repo": "luma.gl",
+  "branch": "qa/luma-tbn-zero-uv-derivatives",
+  "model": "ClearcoatWicker/glTF-Binary/ClearcoatWicker.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.9,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "Control and a third clearcoat model. ClearcoatWicker: a sphere with base colour, occlusion-roughness-metallic, normal and clearcoat normal maps, all on TEXCOORD_0, no texture transform. Expected: the same image before and after: the wicker weave in relief under a clearcoat with its own wrinkled normal map.",
+  "notes": "Default lights, no environment; the screenshot's reflections come from an environment."
+}

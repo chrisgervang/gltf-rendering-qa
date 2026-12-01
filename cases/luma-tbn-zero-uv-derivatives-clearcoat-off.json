@@ -1,0 +1,46 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-off",
+  "title": "shaders: zero UV derivatives, ClearCoatCarPaint with clearcoatFactor 0",
+  "branch": "qa/luma-tbn-zero-uv-derivatives",
+  "repo": "luma.gl",
+  "model": "ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.9,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "materialProps": [
+    {
+      "props": {
+        "clearcoatFactor": 0
+      }
+    }
+  ],
+  "review": "As the main case, with materialProps setting clearcoatFactor 0 on the model's one material. Before: the same flat disc as with the clearcoat on, so the clearcoat is not what makes it flat. After: a lit sphere without the clearcoat lobe. Both backends.",
+  "notes": "clearcoatFactor 0 also drops the material out of luma.gl's extended PBR path (useExtendedPBR); the disc is flat in both paths."
+}

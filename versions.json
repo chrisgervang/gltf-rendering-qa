@@ -39,7 +39,9 @@
       "EnvironmentTest",
       "NormalTangentMirrorTest",
       "DamagedHelmet",
-      "Box"
+      "Box",
+      "ClearCoatTest",
+      "ClearcoatWicker"
     ]
   }
 }

@@ -1,0 +1,67 @@
+From ca7e23593399119a89d35f4fc455824e5f21dade Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:45:49 -0800
+Subject: [PATCH] fix(shaders): keep the derivative tangent frame finite when
+ UVs do not vary
+
+Without a TANGENT attribute, getTBN derives the tangent from screen-space
+derivatives of the normal map's texture coordinates and divides by their
+determinant. When those coordinates are constant over the pixel (a
+texture coordinate set the vertex stage leaves at zero, a primitive
+without TEXCOORD_0, collapsed UVs) the determinant is zero, the tangent
+is 0 / 0, and the mapped normal and every lighting term built on it are
+NaN: the surface draws as one flat colour.
+
+Fall back to the screen-space x direction when the determinant is zero,
+as the Khronos glTF sample renderer does when the UV derivatives vanish.
+Pixels with a non-zero determinant compute exactly what they did before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../modules/lighting/pbr-material/pbr-material-glsl.ts   | 9 ++++++++-
+ .../modules/lighting/pbr-material/pbr-material-wgsl.ts   | 9 ++++++++-
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
+index f422fe8e0..77c8f6540 100644
+--- a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
++++ b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
+@@ -343,7 +343,14 @@ mat3 getTBN(vec2 uv)
+   vec3 pos_dy = dFdy(pbr_vPosition);
+   vec3 tex_dx = dFdx(vec3(uv, 0.0));
+   vec3 tex_dy = dFdy(vec3(uv, 0.0));
+-  vec3 t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / (tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t);
++  float uvDeterminant = tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t;
++  // Texture coordinates that do not vary across the pixel (constant or collapsed UVs) give no
++  // tangent direction, and the division would be 0 / 0. Use the screen-space x direction instead,
++  // as the Khronos sample renderer does, so the normal stays finite.
++  vec3 t = pos_dx;
++  if (uvDeterminant != 0.0) {
++    t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / uvDeterminant;
++  }
+ 
+ #ifdef HAS_NORMALS
+   vec3 ng = normalize(pbr_vNormal);
+diff --git a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
+index 9c7d5cbd8..9b0673c1c 100644
+--- a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
++++ b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
+@@ -496,7 +496,14 @@ fn getTBN(uv: vec2f) -> mat3x3f
+   let pos_dy: vec3f = dpdy(fragmentInputs.pbr_vPosition);
+   let tex_dx: vec3f = dpdx(vec3f(uv, 0.0));
+   let tex_dy: vec3f = dpdy(vec3f(uv, 0.0));
+-  var t: vec3f = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / (tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y);
++  let uvDeterminant: f32 = tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y;
++  // Texture coordinates that do not vary across the pixel (constant or collapsed UVs) give no
++  // tangent direction, and the division would be 0 / 0. Use the screen-space x direction instead,
++  // as the Khronos sample renderer does, so the normal stays finite.
++  var t: vec3f = pos_dx;
++  if (uvDeterminant != 0.0) {
++    t = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / uvDeterminant;
++  }
+ 
+   var ng: vec3f = cross(pos_dy, pos_dx);
+ #ifdef HAS_NORMALS
+-- 
+2.50.1
+

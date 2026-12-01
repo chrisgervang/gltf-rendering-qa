@@ -1,0 +1,39 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-test",
+  "title": "shaders: zero UV derivatives, control: Khronos ClearCoatTest",
+  "repo": "luma.gl",
+  "branch": "qa/luma-tbn-zero-uv-derivatives",
+  "model": "ClearCoatTest/glTF-Binary/ClearCoatTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    800
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 5.85,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      2.13,
+      -0.3,
+      -0.5
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "Control and a second clearcoat model. ClearCoatTest: six rows (simple coating, partial coating, roughness variations, base normal map, shared normal map, coat normal map) of base layer | coated | coating only, every texture on TEXCOORD_0, no texture transform. Expected: the same image before and after. Nothing is drawn flat: every panel is lit and the coated column carries clearcoat highlights.",
+  "notes": "Default lights, no environment, so reflections are highlights only; the screenshot uses an environment. The model provides TANGENT, which ScenegraphLayer does not use (useTangents: false), so its normal maps also go through the derivative tangent frame."
+}

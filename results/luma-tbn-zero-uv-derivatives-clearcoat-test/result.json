@@ -1,0 +1,612 @@
+{
+  "case": "luma-tbn-zero-uv-derivatives-clearcoat-test",
+  "title": "shaders: zero UV derivatives, control: Khronos ClearCoatTest",
+  "repo": "luma.gl",
+  "model": "ClearCoatTest/glTF-Binary/ClearCoatTest.glb",
+  "review": "Control and a second clearcoat model. ClearCoatTest: six rows (simple coating, partial coating, roughness variations, base normal map, shared normal map, coat normal map) of base layer | coated | coating only, every texture on TEXCOORD_0, no texture transform. Expected: the same image before and after. Nothing is drawn flat: every panel is lit and the coated column carries clearcoat highlights.",
+  "generatedAt": "2026-12-01T04:53:44.320Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-tbn-zero-uv-derivatives",
+        "branch": "qa/luma-tbn-zero-uv-derivatives",
+        "commit": "ca7e23593399119a89d35f4fc455824e5f21dade",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:65354/?case=luma-tbn-zero-uv-derivatives-clearcoat-test&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -7.3578033447265625,
+                -6.25,
+                -0.06000000983476639
+              ],
+              [
+                3.0999999046325684,
+                6.854516863822937,
+                1.0499999523162842
+              ]
+            ],
+            "center": [
+              -2.128901720046997,
+              0.3022584319114685,
+              0.4949999712407589
+            ],
+            "size": [
+              10.45780324935913,
+              13.104516863822937,
+              1.1099999621510506
+            ],
+            "radius": 8.40128131525932,
+            "recommendedOrbitDistance": 13.05117118465108
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "(default)": 27
+            },
+            "depthWriteEnabled": {
+              "(default)": 27
+            },
+            "depthCompare": {
+              "(default)": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 27
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:65358/?case=luma-tbn-zero-uv-derivatives-clearcoat-test&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -7.3578033447265625,
+                -6.25,
+                -0.06000000983476639
+              ],
+              [
+                3.0999999046325684,
+                6.854516863822937,
+                1.0499999523162842
+              ]
+            ],
+            "center": [
+              -2.128901720046997,
+              0.3022584319114685,
+              0.4949999712407589
+            ],
+            "size": [
+              10.45780324935913,
+              13.104516863822937,
+              1.1099999621510506
+            ],
+            "radius": 8.40128131525932,
+            "recommendedOrbitDistance": 13.05117118465108
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "(default)": 27
+            },
+            "depthWriteEnabled": {
+              "(default)": 27
+            },
+            "depthCompare": {
+              "(default)": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 27
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgl-after.png"
+      },
+      "rmse": 0
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:65354/?case=luma-tbn-zero-uv-derivatives-clearcoat-test&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -7.3578033447265625,
+                -6.25,
+                -0.06000000983476639
+              ],
+              [
+                3.0999999046325684,
+                6.854516863822937,
+                1.0499999523162842
+              ]
+            ],
+            "center": [
+              -2.128901720046997,
+              0.3022584319114685,
+              0.4949999712407589
+            ],
+            "size": [
+              10.45780324935913,
+              13.104516863822937,
+              1.1099999621510506
+            ],
+            "radius": 8.40128131525932,
+            "recommendedOrbitDistance": 13.05117118465108
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less-equal": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less-equal": 27
+            },
+            "depthBias": {
+              "0": 27
+            },
+            "depthBiasSlopeScale": {
+              "0": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:65358/?case=luma-tbn-zero-uv-derivatives-clearcoat-test&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -7.3578033447265625,
+                -6.25,
+                -0.06000000983476639
+              ],
+              [
+                3.0999999046325684,
+                6.854516863822937,
+                1.0499999523162842
+              ]
+            ],
+            "center": [
+              -2.128901720046997,
+              0.3022584319114685,
+              0.4949999712407589
+            ],
+            "size": [
+              10.45780324935913,
+              13.104516863822937,
+              1.1099999621510506
+            ],
+            "radius": 8.40128131525932,
+            "recommendedOrbitDistance": 13.05117118465108
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less-equal": 27
+            },
+            "depthBias": {
+              "(default)": 27
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 27,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 27
+            },
+            "cullMode": {
+              "back": 27
+            },
+            "depthWriteEnabled": {
+              "true": 27
+            },
+            "depthCompare": {
+              "less-equal": 27
+            },
+            "depthBias": {
+              "0": 27
+            },
+            "depthBiasSlopeScale": {
+              "0": 27
+            },
+            "blend": {
+              "(default)": 26,
+              "true": 1
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgpu-after.png"
+      },
+      "rmse": 0
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0203497,
+    "after": 0.0203497
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-texture-transform-multi",
+  "title": "shaders: zero UV derivatives, TextureTransformMultiTest's normal and clearcoat normal maps on TEXCOORD_1",
+  "repo": "luma.gl",
+  "branch": "qa/luma-tbn-zero-uv-derivatives",
+  "model": "TextureTransformMultiTest/glTF-Binary/TextureTransformMultiTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    700,
+    820
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.2,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      0.2,
+      0
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "crop": [
+    345,
+    240,
+    215,
+    515
+  ],
+  "compareBackends": true,
+  "review": "TextureTransformMultiTest as in loaders-texture-transform-multi-excluded (KHR_texture_transform left to luma.gl, uniform grey environment). Its 'UV 1' column reads the model's own TEXCOORD_1, which ScenegraphLayer passes as zero. Expected: exactly two cells change, the two whose map feeds the tangent frame: Normal / UV 1 goes from a flat mid grey to the near-white of its row, and Clearcoat Normal / UV 1 from a lighter flat tone to the dark blue of its row. Every other cell is the same before and after. Both backends; the crop is the three columns from the Normal row down.",
+  "notes": "An existing scene with real data rather than a forced uniform: the model authors TEXCOORD_1, so no materialProps are needed. The UV 1 cells stay blank after the fix (no check mark) until deck.gl passes TEXCOORD_1; the fix only stops them being NaN."
+}

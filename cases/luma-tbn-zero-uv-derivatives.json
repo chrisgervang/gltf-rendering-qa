@@ -1,0 +1,38 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives",
+  "title": "shaders: derivative tangent frame is 0 / 0 when the normal map's UVs do not vary (ClearCoatCarPaint drawn flat)",
+  "repo": "luma.gl",
+  "model": "ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.9,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "ClearCoatCarPaint with this page's defaults: loaders.gl bakes KHR_texture_transform into TEXCOORD_1, which ScenegraphLayer passes as zero. Before: a flat dark red disc, one colour on every pixel, on both backends. After: a lit sphere (diffuse falloff, the base layer's broad highlight and the clearcoat's sharp one, upper left). The flake grain is still missing because the normal map still samples a single texel; the Khronos screenshot's look needs real texture coordinates on the normal map (case -excluded, or deck.gl passing TEXCOORD_1).",
+  "notes": "Default lights (white ambient 1, one directional light of intensity 2), no environment. The model's only primitive has POSITION, NORMAL and TEXCOORD_0, no TANGENT; ScenegraphLayer builds with useTangents: false, so the PBR shader derives the tangent frame from screen-space derivatives of the normal map's UVs. Other cases of this draft: -clearcoat-off (same flat disc with clearcoatFactor 0), -compare-normal (a material without clearcoat), -excluded (control with varying UVs), -clearcoat-test and -clearcoat-wicker (two more clearcoat models)."
+}

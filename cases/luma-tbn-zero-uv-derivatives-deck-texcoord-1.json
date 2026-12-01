@@ -1,0 +1,39 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-deck-texcoord-1",
+  "title": "shaders: zero UV derivatives, ClearCoatCarPaint with deck.gl passing TEXCOORD_1 (qa/deck-scenegraph-texcoord-1)",
+  "repo": "deck.gl",
+  "model": "ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.9,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "review": "ClearCoatCarPaint with this page's defaults (KHR_texture_transform baked by loaders.gl into TEXCOORD_1), luma.gl master in both variants; after runs deck.gl's qa/deck-scenegraph-texcoord-1, which passes TEXCOORD_1 to the PBR shader. Before: the flat disc. After: the normal map gets varying coordinates, so the sphere is lit and carries the flake grain, like the -excluded case. Both backends.",
+  "notes": "Shows that the deck.gl TEXCOORD_1 fix alone draws this model right, without the luma.gl fix: with varying coordinates the UV determinant is not zero. The luma.gl fix is for the cases where coordinates really are constant.",
+  "branch": "qa/deck-scenegraph-texcoord-1"
+}

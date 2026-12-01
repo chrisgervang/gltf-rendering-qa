@@ -1,0 +1,626 @@
+{
+  "case": "luma-tbn-zero-uv-derivatives-deck-texcoord-1",
+  "title": "shaders: zero UV derivatives, ClearCoatCarPaint with deck.gl passing TEXCOORD_1 (qa/deck-scenegraph-texcoord-1)",
+  "repo": "deck.gl",
+  "model": "ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb",
+  "review": "ClearCoatCarPaint with this page's defaults (KHR_texture_transform baked by loaders.gl into TEXCOORD_1), luma.gl master in both variants; after runs deck.gl's qa/deck-scenegraph-texcoord-1, which passes TEXCOORD_1 to the PBR shader. Before: the flat disc. After: the normal map gets varying coordinates, so the sphere is lit and carries the flake grain, like the -excluded case. Both backends.",
+  "generatedAt": "2026-12-01T04:54:10.047Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-scenegraph-texcoord-1",
+        "branch": "qa/deck-scenegraph-texcoord-1",
+        "commit": "3f4f16b57267cc24c21ec126b489d63dee13f855",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:65473/?case=luma-tbn-zero-uv-derivatives-deck-texcoord-1&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5000792,
+                0.009845525000000022,
+                -0.5000792
+              ],
+              [
+                0.5000792,
+                0.9901544,
+                0.5000792
+              ]
+            ],
+            "center": [
+              0,
+              0.4999999625,
+              0
+            ],
+            "size": [
+              1.0001584,
+              0.980308875,
+              1.0001584
+            ],
+            "radius": 0.8604706765173473,
+            "recommendedOrbitDistance": 0.9960869695396577
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "(default)": 1
+            },
+            "depthWriteEnabled": {
+              "(default)": 1
+            },
+            "depthCompare": {
+              "(default)": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:65484/?case=luma-tbn-zero-uv-derivatives-deck-texcoord-1&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5000792,
+                0.009845525000000022,
+                -0.5000792
+              ],
+              [
+                0.5000792,
+                0.9901544,
+                0.5000792
+              ]
+            ],
+            "center": [
+              0,
+              0.4999999625,
+              0
+            ],
+            "size": [
+              1.0001584,
+              0.980308875,
+              1.0001584
+            ],
+            "radius": 0.8604706765173473,
+            "recommendedOrbitDistance": 0.9960869695396577
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "(default)": 1
+            },
+            "depthWriteEnabled": {
+              "(default)": 1
+            },
+            "depthCompare": {
+              "(default)": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-after.png"
+      },
+      "rmse": 0.0745601
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:65473/?case=luma-tbn-zero-uv-derivatives-deck-texcoord-1&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5000792,
+                0.009845525000000022,
+                -0.5000792
+              ],
+              [
+                0.5000792,
+                0.9901544,
+                0.5000792
+              ]
+            ],
+            "center": [
+              0,
+              0.4999999625,
+              0
+            ],
+            "size": [
+              1.0001584,
+              0.980308875,
+              1.0001584
+            ],
+            "radius": 0.8604706765173473,
+            "recommendedOrbitDistance": 0.9960869695396577
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:65484/?case=luma-tbn-zero-uv-derivatives-deck-texcoord-1&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5000792,
+                0.009845525000000022,
+                -0.5000792
+              ],
+              [
+                0.5000792,
+                0.9901544,
+                0.5000792
+              ]
+            ],
+            "center": [
+              0,
+              0.4999999625,
+              0
+            ],
+            "size": [
+              1.0001584,
+              0.980308875,
+              1.0001584
+            ],
+            "radius": 0.8604706765173473,
+            "recommendedOrbitDistance": 0.9960869695396577
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgpu-after.png"
+      },
+      "rmse": 0.0746643
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0112943,
+    "after": 0.0138953
+  }
+}

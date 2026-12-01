@@ -1,0 +1,46 @@
+{
+  "id": "luma-tbn-zero-uv-derivatives-excluded",
+  "title": "shaders: zero UV derivatives, control: ClearCoatCarPaint with KHR_texture_transform left to luma.gl",
+  "branch": "qa/luma-tbn-zero-uv-derivatives",
+  "repo": "luma.gl",
+  "model": "ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.9,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "reference": "screenshot/screenshot_large.jpg",
+  "compareBackends": true,
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "review": "Control. loaders.gl leaves KHR_texture_transform to luma.gl, so the normal map reads TEXCOORD_0 through a uniform transform and its UVs vary. Expected: the same image before and after (RMSE 0 on WebGL, WebGPU within its run-to-run noise): a lit red sphere with the flake grain of the normal map, the closest this layer gets to the Khronos screenshot today.",
+  "notes": "The branch only changes pixels where the UV derivative determinant is exactly zero. The highlight is grainy rather than the screenshot's sharp clearcoat reflection over a grainy base: luma.gl gives the clearcoat layer the base layer's mapped normal when there is no clearcoatNormalTexture (see the draft, 'Seen on the way')."
+}

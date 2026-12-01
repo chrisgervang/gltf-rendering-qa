@@ -29,6 +29,7 @@ unchanged except one comment in `luma-upload-changed-uniforms`, which lost a tim
 | `luma-mirrored-node-front-face` | luma.gl | 2 | 1 file, +54 −5 | Not alone: rewritten on 2026-11-30 to give each winding its own models, it edits the mesh-copy condition that `luma-webgpu-shared-mesh` changes in `parse-gltf.ts`. Stacked on `luma-webgpu-shared-mesh` (2 commits; its own commit is +51 −4); both apply cleanly in that order |
 | `luma-webgpu-msaa` | luma.gl | 1 | 4 files, +57 −4 | Cleanly |
 | `luma-pipeline-depth-format` | luma.gl | 1 | 1 file, +2 −1 | Cleanly |
+| `luma-tbn-zero-uv-derivatives` | luma.gl | 1 | 2 files, +16 −2 | Written on master of 2026-11-30 |
 
 For the stacked cases, a case file can set `"before": "qa/<dependency>"` so that before and
 after differ by the case's own commit only (see the README's case format). Both
