@@ -148,6 +148,7 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `loadOptions` | no | loaders.gl options, spread over the defaults: `{"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}` |
 | `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
 | `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
+| `cropScale` | no | Integer: the cropped images are enlarged this many times without smoothing, so single pixels (edges, speckle) are visible. Default 1. `rmseCrop` is unchanged by it |
 | `review` | yes | What a reviewer should look at, and what the expected look is |
 
 Notes for writing a camera:

@@ -52,8 +52,9 @@ function rmse(a, b, diffPath) {
   return Number(match[1]);
 }
 
-function crop(src, dst, [x, y, w, h]) {
-  magick([src, '-crop', `${w}x${h}+${x}+${y}`, '+repage', dst]);
+/** Cuts the rectangle out, then enlarges it `scale` times without smoothing (pixel edges stay visible). */
+function crop(src, dst, [x, y, w, h], scale = 1) {
+  magick([src, '-crop', `${w}x${h}+${x}+${y}`, '+repage', ...(scale > 1 ? ['-filter', 'point', '-resize', `${scale * 100}%`] : []), dst]);
 }
 
 /** before | after side by side, each with a caption bar. */
@@ -148,7 +149,7 @@ async function runCase(browser, c) {
       sheet(files.before, files.after, captions, join(outDir, `${backend}-sheet.png`));
       if (c.crop) {
         const cropped = Object.fromEntries(VARIANTS.map(v => [v, join(outDir, `${backend}-${v}-crop.png`)]));
-        for (const v of VARIANTS) crop(files[v], cropped[v], c.crop);
+        for (const v of VARIANTS) crop(files[v], cropped[v], c.crop, c.cropScale);
         entry.rmseCrop = rmse(cropped.before, cropped.after);
         sheet(cropped.before, cropped.after, captions, join(outDir, `${backend}-sheet-crop.png`));
       }

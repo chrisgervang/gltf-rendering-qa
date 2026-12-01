@@ -44,6 +44,7 @@ export function loadCase(id) {
     problems.push(`model ${c.model} is not under models/glTF-Sample-Assets/Models (run npm run models, or add its folder to versions.json)`);
   }
   if (c.crop && !(Array.isArray(c.crop) && c.crop.length === 4)) problems.push('crop must be [x, y, width, height]');
+  if (c.cropScale !== undefined && !(Number.isInteger(c.cropScale) && c.cropScale >= 1)) problems.push('cropScale must be an integer of 1 or more');
   for (const repo of Object.keys(c.base ?? {})) {
     if (repo === c.repo) problems.push(`base cannot name the case's own repo (${repo}); use "before"`);
     else if (!LIBRARIES.some(l => l.repo === repo)) problems.push(`base names an unknown repo ${repo}`);
