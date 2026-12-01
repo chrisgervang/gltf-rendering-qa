@@ -1,0 +1,206 @@
+{
+  "id": "luma-prefilter-sample-count-large-lights",
+  "title": "lighting: diffuse environment light from the same four lights spread over 20 degree discs with the same power, 64 samples (left) and 1024 (right) (observation)",
+  "repo": "luma.gl",
+  "branch": null,
+  "model": "MetalRoughSpheresNoTextures/glTF-Binary/MetalRoughSpheresNoTextures.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    1000,
+    560
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 5.85,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "color": [
+        255,
+        255,
+        255
+      ],
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "materialProps": [
+    {
+      "props": {
+        "baseColorFactor": [
+          0.8,
+          0.8,
+          0.8,
+          1
+        ],
+        "metallicRoughnessValues": [
+          0,
+          1
+        ],
+        "scaleIBLAmbient": [
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "type": "lights",
+    "background": [
+      0.03,
+      0.03,
+      0.03
+    ],
+    "lights": [
+      {
+        "direction": [
+          0.3,
+          0.8,
+          0.5
+        ],
+        "radius": 20,
+        "color": [
+          1.515,
+          1.515,
+          1.515
+        ]
+      },
+      {
+        "direction": [
+          -0.6,
+          0.5,
+          0.4
+        ],
+        "radius": 20,
+        "color": [
+          1.515,
+          1.515,
+          1.515
+        ]
+      },
+      {
+        "direction": [
+          0.7,
+          0.2,
+          -0.6
+        ],
+        "radius": 20,
+        "color": [
+          1.515,
+          1.515,
+          1.515
+        ]
+      },
+      {
+        "direction": [
+          -0.2,
+          0.9,
+          -0.4
+        ],
+        "radius": 20,
+        "color": [
+          1.515,
+          1.515,
+          1.515
+        ]
+      }
+    ],
+    "sampleCount": 64
+  },
+  "review": "Observation on master, no fix. The same four lights spread over 20 degree discs with the same power (radiance 1.515), diffuse term only. Right (1024 samples): smooth grey, the expected look for luma-prefilter-sample-count. Left (64): a faint mottling remains.",
+  "placement": {
+    "sizeScale": 1000,
+    "translation": [
+      -6.78,
+      -2.74,
+      1.5
+    ]
+  },
+  "extraLayers": [
+    {
+      "placement": {
+        "translation": [
+          1.22,
+          -2.74,
+          1.5
+        ]
+      },
+      "environment": {
+        "type": "lights",
+        "background": [
+          0.03,
+          0.03,
+          0.03
+        ],
+        "lights": [
+          {
+            "direction": [
+              0.3,
+              0.8,
+              0.5
+            ],
+            "radius": 20,
+            "color": [
+              1.515,
+              1.515,
+              1.515
+            ]
+          },
+          {
+            "direction": [
+              -0.6,
+              0.5,
+              0.4
+            ],
+            "radius": 20,
+            "color": [
+              1.515,
+              1.515,
+              1.515
+            ]
+          },
+          {
+            "direction": [
+              0.7,
+              0.2,
+              -0.6
+            ],
+            "radius": 20,
+            "color": [
+              1.515,
+              1.515,
+              1.515
+            ]
+          },
+          {
+            "direction": [
+              -0.2,
+              0.9,
+              -0.4
+            ],
+            "radius": 20,
+            "color": [
+              1.515,
+              1.515,
+              1.515
+            ]
+          }
+        ],
+        "sampleCount": 1024
+      }
+    }
+  ],
+  "notes": "Diffuse irradiance hardly depends on the size of a light of given power, so this is the reference for luma-prefilter-sample-count."
+}

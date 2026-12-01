@@ -1,0 +1,206 @@
+{
+  "id": "luma-prefilter-sample-count",
+  "title": "lighting: diffuse environment light from a few small bright lights, prefiltered with 64 samples (luma.gl's default, left) and 1024 (its maximum, right) (observation)",
+  "repo": "luma.gl",
+  "branch": null,
+  "model": "MetalRoughSpheresNoTextures/glTF-Binary/MetalRoughSpheresNoTextures.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    1000,
+    560
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 5.85,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "color": [
+        255,
+        255,
+        255
+      ],
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "materialProps": [
+    {
+      "props": {
+        "baseColorFactor": [
+          0.8,
+          0.8,
+          0.8,
+          1
+        ],
+        "metallicRoughnessValues": [
+          0,
+          1
+        ],
+        "scaleIBLAmbient": [
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "type": "lights",
+    "background": [
+      0.03,
+      0.03,
+      0.03
+    ],
+    "lights": [
+      {
+        "direction": [
+          0.3,
+          0.8,
+          0.5
+        ],
+        "radius": 2,
+        "color": [
+          150,
+          150,
+          150
+        ]
+      },
+      {
+        "direction": [
+          -0.6,
+          0.5,
+          0.4
+        ],
+        "radius": 2,
+        "color": [
+          150,
+          150,
+          150
+        ]
+      },
+      {
+        "direction": [
+          0.7,
+          0.2,
+          -0.6
+        ],
+        "radius": 2,
+        "color": [
+          150,
+          150,
+          150
+        ]
+      },
+      {
+        "direction": [
+          -0.2,
+          0.9,
+          -0.4
+        ],
+        "radius": 2,
+        "color": [
+          150,
+          150,
+          150
+        ]
+      }
+    ],
+    "sampleCount": 64
+  },
+  "review": "Observation on master, no fix. Diffuse environment term only (scaleIBLAmbient [1, 0]) on rough white spheres, lit only by four 2 degree discs of radiance 150 on a 0.03 background. Left: prefiltered with 64 samples (luma.gl's default): near-black spheres with scattered saturated spots. Right: 1024 samples (the maximum): grey but mottled. Expected: smooth grey, as luma-prefilter-sample-count-large-lights shows at 1024 samples.",
+  "placement": {
+    "sizeScale": 1000,
+    "translation": [
+      -6.78,
+      -2.74,
+      1.5
+    ]
+  },
+  "extraLayers": [
+    {
+      "placement": {
+        "translation": [
+          1.22,
+          -2.74,
+          1.5
+        ]
+      },
+      "environment": {
+        "type": "lights",
+        "background": [
+          0.03,
+          0.03,
+          0.03
+        ],
+        "lights": [
+          {
+            "direction": [
+              0.3,
+              0.8,
+              0.5
+            ],
+            "radius": 2,
+            "color": [
+              150,
+              150,
+              150
+            ]
+          },
+          {
+            "direction": [
+              -0.6,
+              0.5,
+              0.4
+            ],
+            "radius": 2,
+            "color": [
+              150,
+              150,
+              150
+            ]
+          },
+          {
+            "direction": [
+              0.7,
+              0.2,
+              -0.6
+            ],
+            "radius": 2,
+            "color": [
+              150,
+              150,
+              150
+            ]
+          },
+          {
+            "direction": [
+              -0.2,
+              0.9,
+              -0.4
+            ],
+            "radius": 2,
+            "color": [
+              150,
+              150,
+              150
+            ]
+          }
+        ],
+        "sampleCount": 1024
+      }
+    }
+  ],
+  "notes": "The left copy is the case's layer, the right copy an extraLayer with its own environment (sampleCount 1024). Every material is set to baseColorFactor 0.8, metallic 0, roughness 1 (materialProps), so all spheres, gold ones included, are the same rough white dielectric. The model is scaled x1000 (sizeScale)."
+}
