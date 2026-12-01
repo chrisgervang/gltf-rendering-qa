@@ -29,6 +29,8 @@ type Light = {color?: number[]; intensity?: number; direction?: number[]};
 type Placement = {position?: number[]; orientation?: number[]; scale?: number[]; translation?: number[]; sizeScale?: number};
 /** Pipeline parameters an application sets on the models of one glTF mesh or material. */
 type ModelParameterRule = {mesh?: string; material?: string; parameters: Record<string, unknown>};
+/** pbrMaterial props (uniforms) an application sets on one glTF material, or on every material without `material`. */
+type MaterialPropsRule = {material?: string; props: Record<string, unknown>};
 /** Another ScenegraphLayer drawn after the main one: the case's model (or `model`) again. */
 type ExtraLayer = {model?: string; placement?: Placement; layer?: Record<string, unknown>; modelParameters?: ModelParameterRule[]};
 type CaseFile = {
@@ -47,6 +49,7 @@ type CaseFile = {
   environment?: EnvironmentSpec;
   layer?: Record<string, unknown>;
   modelParameters?: ModelParameterRule[];
+  materialProps?: MaterialPropsRule[];
   extraLayers?: ExtraLayer[];
   shadowMap?: {direction: number[]; quality?: string; shadowColor?: number[]};
   deviceProps?: Record<string, Record<string, unknown>>;
@@ -199,6 +202,24 @@ function applyModelParameterRules(scene: Scene, rules: ModelParameterRule[]) {
 }
 
 /**
+ * Sets each rule's props on the pbrMaterial module of the matching luma.gl materials (glTF
+ * materials are shared by their primitives), as an application would, before the layer draws
+ * them. Returns what was set, per material, for the diagnostics.
+ */
+function applyMaterialProps(scene: Scene, rules: MaterialPropsRule[]) {
+  const applied = new Map<unknown, {material: string; props: Record<string, unknown>}>();
+  forEachModel(scene, model => {
+    const material = model.material as {id: string; setProps(props: Record<string, unknown>): void} | null | undefined;
+    if (!material || applied.has(material)) return;
+    const props = Object.assign({}, ...rules.filter(rule => rule.material === undefined || rule.material === material.id).map(rule => rule.props));
+    if (!Object.keys(props).length) return;
+    material.setProps({pbrMaterial: props});
+    applied.set(material, {material: material.id, props});
+  });
+  return [...applied.values()];
+}
+
+/**
  * Diagnostics of the luma.gl scenegraph: how many models sit under a mirrored node, and for each
  * pipeline parameter in DIAGNOSTIC_PARAMETERS how many models have each value. `matched` lists the
  * models the case's modelParameters rules name, with those parameters.
@@ -304,6 +325,7 @@ async function run(c: CaseFile) {
             applyModelParameterRules(scene, rules);
             record.modelsWithCaseParameters = describeScenegraph(scene, rules);
           }
+          if (c.materialProps?.length) record.materialsWithCaseProps = applyMaterialProps(scene, c.materialProps);
           return scene;
         },
         onFirstDraw: () => {
