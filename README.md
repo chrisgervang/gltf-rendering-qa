@@ -129,7 +129,7 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `id` | yes | Case id; normally the patch id, which names the branch `qa/<id>` |
 | `title` | yes | One line |
 | `repo` | yes | `deck.gl`, `luma.gl` or `loaders.gl`: the library whose branch differs between before and after |
-| `branch` | no | The after branch in `repo`. Default `qa/<id>`; set it when several cases share one fix |
+| `branch` | no | The after branch in `repo`. Default `qa/<id>`; set it when several cases share one fix. `null` makes an observation case for a defect with no fix yet: only `before` is drawn, with no diff or before/after sheet (pair it with `reference` or `compareBackends`) |
 | `before` | no | The before branch in `repo`. Default `master`; `qa/<other-id>` for a fix stacked on another |
 | `base` | no | `{"<other repo>": "qa/<id>"}`: branches of other repos used by both variants |
 | `model` | yes | Path under `models/glTF-Sample-Assets/Models/`. The folder must be in `versions.json` |
@@ -150,6 +150,8 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
 | `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
 | `cropScale` | no | Integer: the cropped images are enlarged this many times without smoothing, so single pixels (edges, speckle) are visible. Default 1. `rmseCrop` is unchanged by it |
+| `reference` | no | An image in the model's folder, for example `"screenshot/screenshot_large.jpg"` (a Khronos screenshot): also writes `<backend>-reference-sheet.png`, before \| after \| reference, each scaled to the canvas height. The screenshot's camera and lighting are the Khronos viewer's, not the case's |
+| `compareBackends` | no | `true`: when both backends are drawn, also writes `backends-<variant>-sheet.png` (WebGL \| WebGPU) and `rmseBackends` in `result.json`, the RMSE between the two backends for each variant. For fixes that bring one backend in line with the other |
 | `review` | yes | What a reviewer should look at, and what the expected look is |
 
 Notes for writing a camera:
@@ -176,6 +178,8 @@ If the fix needs a model folder that is not checked out, add it to `versions.jso
 | `<backend>-sheet.png` | Both side by side, each captioned with repo, branch and commit |
 | `<backend>-diff.png` | ImageMagick `compare` highlight of the pixels that differ |
 | `<backend>-{before,after}-crop.png`, `<backend>-sheet-crop.png` | The same, for `crop` |
+| `<backend>-reference-sheet.png` | Before, after and the case's `reference` image side by side |
+| `backends-<variant>-sheet.png` | WebGL and WebGPU side by side, for `compareBackends` |
 | `result.json` | RMSE per backend (`magick compare -metric RMSE`, normalised 0 to 1), commits of every library per variant, browser, GPU, page diagnostics and console messages |
 
 Noise: two runs of the same case give byte-identical WebGL images; WebGPU images differ in about 15

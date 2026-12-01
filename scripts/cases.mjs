@@ -45,6 +45,9 @@ export function loadCase(id) {
   }
   if (c.crop && !(Array.isArray(c.crop) && c.crop.length === 4)) problems.push('crop must be [x, y, width, height]');
   if (c.cropScale !== undefined && !(Number.isInteger(c.cropScale) && c.cropScale >= 1)) problems.push('cropScale must be an integer of 1 or more');
+  if (c.reference !== undefined && !(c.model && existsSync(resolve(ROOT, 'models/glTF-Sample-Assets/Models', c.model.split('/')[0], c.reference)))) {
+    problems.push(`reference ${c.reference} is not in the model's folder`);
+  }
   for (const repo of Object.keys(c.base ?? {})) {
     if (repo === c.repo) problems.push(`base cannot name the case's own repo (${repo}); use "before"`);
     else if (!LIBRARIES.some(l => l.repo === repo)) problems.push(`base names an unknown repo ${repo}`);
@@ -82,6 +85,7 @@ export function describeCheckout(dir) {
 export function rootsForVariant(caseOrId, variant) {
   const c = typeof caseOrId === 'string' ? loadCase(caseOrId) : caseOrId;
   if (!VARIANTS.includes(variant)) throw new Error(`variant must be one of ${VARIANTS.join(', ')}`);
+  if (variant === 'after' && c.branch === null) throw new Error(`case ${c.id} is an observation case ("branch": null): it has no after variant`);
   const roots = masterRoots();
   for (const [repo, branch] of Object.entries(c.base ?? {})) roots[repo] = checkoutFor(repo, branch);
   roots[c.repo] = checkoutFor(c.repo, variant === 'after' ? c.branch : c.before);

@@ -5,7 +5,9 @@
 //   <backend>-diff.png                          ImageMagick's difference highlight
 //   <backend>-sheet.png                         before | after, captioned with branch and commit
 //   <backend>-*-crop.png, <backend>-sheet-crop.png   the same for the case's crop rectangle
-//   result.json                                 RMSE, commits, browser, GPU, page diagnostics
+//   <backend>-reference-sheet.png               before | after | the case's `reference` image
+//   backends-<variant>-sheet.png                webgl | webgpu, with `compareBackends`
+//   result.json                                RMSE, commits, browser, GPU, page diagnostics
 //
 //   npm run qa                                  every case
 //   npm run qa -- --case <id> [--case <id2>]    some cases
@@ -64,6 +66,13 @@ function sheet(beforePng, afterPng, captions, dst) {
   magick([...panel(beforePng, captions[0]), ...panel(afterPng, captions[1]), '-background', '#ffffff', '-splice', '0x0', '+append', '-bordercolor', '#ffffff', '-border', '6', dst]);
 }
 
+/** Any number of images side by side, each resized to `height` pixels high, with a caption bar. */
+function strip(pngs, captions, height, dst) {
+  const font = FONT ? ['-font', FONT] : [];
+  const panel = (png, caption) => ['(', png, '-resize', `x${height}`, '-background', '#ffffff', '-fill', '#1a1a1a', ...font, '-pointsize', '15', '-gravity', 'north', '-splice', '0x30', '-annotate', '+0+7', caption, ')'];
+  magick([...pngs.flatMap((png, i) => panel(png, captions[i])), '-background', '#ffffff', '+append', '-bordercolor', '#ffffff', '-border', '6', dst]);
+}
+
 async function capture(browser, url, size) {
   const page = await browser.newPage();
   const consoleLines = [];
@@ -115,15 +124,19 @@ async function runCase(browser, c) {
     variants: {},
     backends: {}
   };
+  // An observation case (`"branch": null`) has no fix to compare: only master ("before") is drawn.
+  const variants = c.branch === null ? ['before'] : VARIANTS;
+  const caption = (variant, backend) => `${variant}: ${c.repo} ${short(result.variants[variant][c.repo])} (${backend})`;
+  const filesByBackend = {};
   try {
-    for (const variant of VARIANTS) {
+    for (const variant of variants) {
       servers[variant] = await startServer(c, variant);
       result.variants[variant] = servers[variant].checkouts;
     }
     for (const backend of backends) {
       const entry = (result.backends[backend] = {});
-      const files = {};
-      for (const variant of VARIANTS) {
+      const files = (filesByBackend[backend] = {});
+      for (const variant of variants) {
         const url = `${servers[variant].url}?case=${encodeURIComponent(c.id)}&backend=${backend}&variant=${variant}`;
         const shot = await capture(browser, url, c.size);
         const {png, ...record} = shot;
@@ -143,6 +156,16 @@ async function runCase(browser, c) {
         entry[variant].png = files[variant].replace(ROOT + '/', '');
         if (record.errors?.length) console.warn(`  ${backend} ${variant}: ${record.errors.length} console/WebGPU message(s), see result.json`);
       }
+      if (c.reference && files.before) {
+        // The model's own reference image (a Khronos screenshot), scaled to the canvas height.
+        const shown = variants.filter(v => files[v]);
+        const referencePng = resolve(ROOT, 'models/glTF-Sample-Assets/Models', c.model.split('/')[0], c.reference);
+        strip([...shown.map(v => files[v]), referencePng], [...shown.map(v => caption(v, backend)), `reference: ${c.model.split('/')[0]}/${c.reference}`], c.size[1], join(outDir, `${backend}-reference-sheet.png`));
+      }
+      if (c.branch === null) {
+        if (files.before) console.log(`  ${backend}: observation (master only)`);
+        continue;
+      }
       if (!files.before || !files.after) continue;
       entry.rmse = rmse(files.before, files.after, join(outDir, `${backend}-diff.png`));
       const captions = [`before: ${c.repo} ${short(result.variants.before[c.repo])} (${backend})`, `after: ${c.repo} ${short(result.variants.after[c.repo])} (${backend})`];
@@ -154,6 +177,17 @@ async function runCase(browser, c) {
         sheet(cropped.before, cropped.after, captions, join(outDir, `${backend}-sheet-crop.png`));
       }
       console.log(`  ${backend}: RMSE ${entry.rmse.toFixed(5)}${entry.rmseCrop !== undefined ? `, crop ${entry.rmseCrop.toFixed(5)}` : ''}`);
+    }
+    if (c.compareBackends && filesByBackend.webgl && filesByBackend.webgpu) {
+      // How far the two backends are apart, before and after: for fixes that bring one in line with the other.
+      result.rmseBackends = {};
+      for (const variant of variants) {
+        const [webgl, webgpu] = [filesByBackend.webgl[variant], filesByBackend.webgpu[variant]];
+        if (!webgl || !webgpu) continue;
+        result.rmseBackends[variant] = rmse(webgl, webgpu);
+        sheet(webgl, webgpu, [caption(variant, 'webgl'), caption(variant, 'webgpu')], join(outDir, `backends-${variant}-sheet.png`));
+      }
+      console.log(`  webgl vs webgpu: ${Object.entries(result.rmseBackends).map(([v, value]) => `${v} RMSE ${value.toFixed(5)}`).join(', ')}`);
     }
   } finally {
     await Promise.all(Object.values(servers).map(s => s.stop()));
@@ -171,7 +205,7 @@ try {
     console.log(`${c.id} (${c.repo}, ${c.model})`);
     const result = await runCase(browser, c);
     for (const [backend, entry] of Object.entries(result.backends)) {
-      if (entry.rmse === undefined) {
+      if (c.branch === null ? !entry.before?.png : entry.rmse === undefined) {
         failed++;
         console.error(`  ${backend}: no comparison (see results/${c.id}/result.json)`);
       }
