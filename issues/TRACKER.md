@@ -48,6 +48,8 @@ I opened these pull requests on 2026-11-30, and [pulls.json](pulls.json) lists t
 - 5: [visgl/luma.gl#4145](https://github.com/visgl/luma.gl/pull/4145). It also gates the same lookup in `@luma.gl/anari`, which review found.
 - 6: [visgl/luma.gl#4146](https://github.com/visgl/luma.gl/pull/4146)
 
+The review of the four luma.gl pull requests on 2026-12-01 asked for five changes, and all five are pushed. Two larger points from that review are filed as follow-ups. [visgl/luma.gl#4153](https://github.com/visgl/luma.gl/issues/4153) covers sharing geometry and textures between the per-node models of fix 1. [visgl/luma.gl#4154](https://github.com/visgl/luma.gl/issues/4154) covers a node scale that changes sign at run time, which fix 2 does not follow.
+
 Notes a reviewer should have before opening these:
 
 - **1** gives every extra node its own copy of the mesh on WebGPU. Each copy uploads its vertex
