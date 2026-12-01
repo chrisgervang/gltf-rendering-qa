@@ -4,5 +4,7 @@
  "deck-wgsl-front-facing": "https://github.com/visgl/deck.gl/pull/11418",
  "deck-pbr-view-vector": "https://github.com/visgl/deck.gl/pull/11419",
  "luma-pbr-map-enabled-flags": "https://github.com/visgl/luma.gl/pull/4145",
- "luma-pipeline-depth-format": "https://github.com/visgl/luma.gl/pull/4146"
+ "luma-pipeline-depth-format": "https://github.com/visgl/luma.gl/pull/4146",
+ "luma-texture-transform-rotation": "https://github.com/visgl/luma.gl/pull/4156",
+ "luma-tbn-zero-uv-derivatives": "https://github.com/visgl/luma.gl/pull/4157"
 }

@@ -68,7 +68,7 @@ Notes a reviewer should have before opening these:
 - **4** affects any view whose target is away from the origin, not only map views.
 - **5** changes behavior. The flags default to off, so code that binds a texture without setting
   the flag loses the map. The glTF parser and luma.gl's `pbr-material.ts` both set the flag.
-- **7** to **10** came from the second pass on 2026-11-30. I filed them as follows: 7: [visgl/luma.gl#4141](https://github.com/visgl/luma.gl/issues/4141), 8: [visgl/deck.gl#11415](https://github.com/visgl/deck.gl/issues/11415), 9: [visgl/luma.gl#4142](https://github.com/visgl/luma.gl/issues/4142), 10: [visgl/deck.gl#11416](https://github.com/visgl/deck.gl/issues/11416). The loaders.gl half of 7 is not filed.
+- **7** to **10** came from the second pass on 2026-11-30. I filed them as follows: 7: [visgl/luma.gl#4141](https://github.com/visgl/luma.gl/issues/4141), 8: [visgl/deck.gl#11415](https://github.com/visgl/deck.gl/issues/11415), 9: [visgl/luma.gl#4142](https://github.com/visgl/luma.gl/issues/4142), 10: [visgl/deck.gl#11416](https://github.com/visgl/deck.gl/issues/11416). The loaders.gl half of 7 is [visgl/loaders.gl#4693](https://github.com/visgl/loaders.gl/issues/4693). On 2026-12-01 I opened pull requests for three of these: [visgl/luma.gl#4156](https://github.com/visgl/luma.gl/pull/4156) for 7, [visgl/loaders.gl#4694](https://github.com/visgl/loaders.gl/pull/4694) for its loaders.gl half, and [visgl/luma.gl#4157](https://github.com/visgl/luma.gl/pull/4157) for 9.
 - For **7**, luma.gl and loaders.gl both copy the GLSL sample in the extension's README. That
   sample has its sines swapped, as
   [KhronosGroup/glTF#1563](https://github.com/KhronosGroup/glTF/issues/1563) reports, and that
