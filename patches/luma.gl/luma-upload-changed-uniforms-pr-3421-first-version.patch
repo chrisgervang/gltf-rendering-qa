@@ -1,0 +1,462 @@
+From b51c74c40c2e14b07fd0e30fb9b40d6c6575804a Mon Sep 17 00:00:00 2001
+From: Adam Thomann <athomct@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 23:17:36 -0800
+Subject: [PATCH] perf(engine): write only changed shader module uniforms at
+ each draw
+
+The first version of visgl/luma.gl#3421 by @athomct (3cafbab9f, 2026-10-11),
+which review later cut back, applied onto
+aa7dd814892f9bd2f1128e128e12defa290cb064 for measurement. Not this project's
+work. Two files conflicted. The upgrade guide keeps master's text. The Model
+class has since moved its uniform store into GPUVectorModel, so the three
+lines the commit added to model.ts are in gpu-vector-model.ts here.
+---
+ docs/api-reference/engine/shader-inputs.md   |  19 ++-
+ modules/engine/src/model/gpu-vector-model.ts |   8 +-
+ modules/engine/src/shader-inputs.ts          | 115 ++++++++++++++++++-
+ modules/engine/test/lib/model.spec.ts        |  65 +++++++++++
+ modules/engine/test/shader-inputs.spec.ts    | 105 +++++++++++++++++
+ 5 files changed, 304 insertions(+), 8 deletions(-)
+
+diff --git a/docs/api-reference/engine/shader-inputs.md b/docs/api-reference/engine/shader-inputs.md
+index 541632c15..5b66c6fb8 100644
+--- a/docs/api-reference/engine/shader-inputs.md
++++ b/docs/api-reference/engine/shader-inputs.md
+@@ -54,7 +54,12 @@ Resolved shader modules, including module dependencies.
+ 
+ ### `moduleUniforms`
+ 
+-Per-module uniform values.
++Per-module uniform values. A module's uniforms object is replaced, not modified,
++when `setProps()` changes one of its values, and is kept when nothing changes.
++
++### `moduleUniformRevisions`
++
++Per-module revision numbers, incremented whenever the module's uniform values change.
+ 
+ ### `moduleBindings`
+ 
+@@ -97,6 +102,14 @@ known when the `ShaderInputs` instance is created; subsequent `setProps()`,
+ 
+ Returns the current uniform values grouped by module.
+ 
++### `getChangedUniformValues(consumedRevisions): Partial<Record<string, Record<string, UniformValue>>>`
++
++Returns the uniform values of the modules whose revision differs from the one in
++`consumedRevisions`, and records their current revisions in `consumedRevisions`.
++Each consumer keeps its own record (`Model` keeps one per uniform store), so that
++consumers sharing a `ShaderInputs` instance each see every change. An empty record
++returns all modules.
++
+ ### `getBindingValues(): Record<string, Binding | TextureBindingSource>`
+ 
+ Merges all module bindings into a single binding map suitable for a `Model` or `Computation`, including engine texture binding sources such as `DynamicTexture` and `VideoTexture`.
+@@ -108,6 +121,10 @@ Returns a table-like object that is useful with `console.table()` or luma loggin
+ ## Remarks
+ 
+ - `ShaderInputs` does not upload GPU buffers by itself. Engine classes use it together with an internal `UniformStore`.
++- `setProps()` compares new values with the stored ones, so that unchanged modules
++  are not written again by `Model`. Update uniform values through `setProps()`:
++  values changed in place in the objects returned by `getUniformValues()` or
++  passed to a module's `getUniforms()` are not detected.
+ - Unknown module names are ignored and warn by default unless `disableWarnings` is enabled.
+ - Composite uniform values stay nested in `ShaderInputs`, while `UniformStore`
+   and `ShaderBlockWriter` flatten them internally for packing.
+diff --git a/modules/engine/src/model/gpu-vector-model.ts b/modules/engine/src/model/gpu-vector-model.ts
+index 840b5fb64..6ff62c3a0 100644
+--- a/modules/engine/src/model/gpu-vector-model.ts
++++ b/modules/engine/src/model/gpu-vector-model.ts
+@@ -362,6 +362,8 @@ export class GPUVectorModel {
+   _attributeInfos: Record<string, AttributeInfo> = {};
+   protected props: Required<GPUVectorModelProps>;
+   private batchUniformBuffer?: BatchUniformBuffer;
++  /** Revisions of the shader input modules last written to `_uniformStore` */
++  private _uniformRevisions: Record<string, number> = {};
+   private geometryVectorBindings!: GPUVectorBindings;
+   private attributeVectorBindings!: GPUVectorBindings;
+   private explicitBufferLayout: BufferLayout[] = [];
+@@ -1357,6 +1359,7 @@ export class GPUVectorModel {
+   setShaderInputs(shaderInputs: ShaderInputs): void {
+     this.shaderInputs = shaderInputs;
+     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
++    this._uniformRevisions = {};
+     // Create uniform buffer bindings for all modules that actually have uniforms
+     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
+       if (shaderModuleHasUniforms(module) && this._usesManagedUniformBuffer(moduleName)) {
+@@ -1376,7 +1379,10 @@ export class GPUVectorModel {
+    * subsequent draw commands.
+    */
+   updateShaderInputs(commandEncoder?: CommandEncoder): void {
+-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
++    this._uniformStore.setUniforms(
++      this.shaderInputs.getChangedUniformValues(this._uniformRevisions),
++      commandEncoder
++    );
+     this.setBindings(this._getShaderInputBindings());
+     // TODO - this is already tracked through buffer/texture update times?
+     this.setNeedsRedraw('shaderInputs');
+diff --git a/modules/engine/src/shader-inputs.ts b/modules/engine/src/shader-inputs.ts
+index 30a78a5f6..a1afb06aa 100644
+--- a/modules/engine/src/shader-inputs.ts
++++ b/modules/engine/src/shader-inputs.ts
+@@ -54,6 +54,8 @@ export class ShaderInputs<
+ 
+   /** Stores the uniform values for each module */
+   moduleUniforms: Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>;
++  /** Incremented whenever a module's uniform values change */
++  moduleUniformRevisions: Record<keyof ShaderPropsT, number>;
+   /** Stores resource bindings for each module. */
+   moduleBindings: Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
+   /** Stores shader resource bindings that are not owned by a shader module. */
+@@ -92,6 +94,7 @@ export class ShaderInputs<
+       Record<string, ShaderModuleUniformValue>
+     >;
+     this.moduleBindings = {} as Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
++    this.moduleUniformRevisions = {} as Record<keyof ShaderPropsT, number>;
+ 
+     // Initialize the modules
+     for (const [name, module] of Object.entries(modules)) {
+@@ -131,18 +134,25 @@ export class ShaderInputs<
+       } else {
+         const oldUniforms = this.moduleUniforms[moduleName];
+         const oldBindings = this.moduleBindings[moduleName];
++        // `getUniforms` gets a copy of the previous uniforms, so that changes it makes to them
++        // are seen as changes when they are merged
+         const uniformsAndBindings =
+-          module.getUniforms?.(moduleProps, oldUniforms) || (moduleProps as any);
++          module.getUniforms?.(moduleProps, {...oldUniforms}) || (moduleProps as any);
+ 
+         const {uniforms, bindings} = splitUniformsAndBindings(
+           uniformsAndBindings,
+           module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+         );
+-        this.moduleUniforms[moduleName] = mergeModuleUniforms(
++        const mergedUniforms = mergeModuleUniforms(
+           oldUniforms as Record<string, ShaderModuleUniformValue>,
+           uniforms,
+           module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+         );
++        if (mergedUniforms !== oldUniforms) {
++          this.moduleUniforms[moduleName] = mergedUniforms;
++          this.moduleUniformRevisions[moduleName] =
++            (this.moduleUniformRevisions[moduleName] || 0) + 1;
++        }
+         this.moduleBindings[moduleName] = {...oldBindings, ...bindings};
+         // this.moduleUniformsChanged ||= moduleName;
+       }
+@@ -181,6 +191,27 @@ export class ShaderInputs<
+     return this.moduleUniforms;
+   }
+ 
++  /**
++   * Get the uniform values of the modules whose uniforms changed since the last call
++   * with the same revision record.
++   * @param consumedRevisions Module revisions already consumed by the caller, updated in place.
++   */
++  getChangedUniformValues(
++    consumedRevisions: Record<string, number>
++  ): Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> {
++    const changedUniforms: Partial<
++      Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
++    > = {};
++    for (const moduleName of Object.keys(this.moduleUniforms) as (keyof ShaderPropsT)[]) {
++      const revision = this.moduleUniformRevisions[moduleName];
++      if (consumedRevisions[moduleName as string] !== revision) {
++        consumedRevisions[moduleName as string] = revision;
++        changedUniforms[moduleName] = this.moduleUniforms[moduleName];
++      }
++    }
++    return changedUniforms;
++  }
++
+   /** Merges concrete and deferred bindings for the shader from the registered modules. */
+   getBindingValues(): Record<string, ShaderInputBinding> {
+     const bindings = {} as Record<string, ShaderInputBinding>;
+@@ -228,22 +259,94 @@ export class ShaderInputs<
+       (module.defaultUniforms || {}) as Record<string, ShaderModuleUniformValue>,
+       module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+     );
++    this.moduleUniformRevisions[moduleName] = (this.moduleUniformRevisions[moduleName] || 0) + 1;
+     this.moduleBindings[moduleName] = {};
+   }
+ }
+ 
++/**
++ * Merges new uniform values into a module's current values.
++ * @returns `currentUniforms` itself if no value changes, otherwise a new object
++ */
+ function mergeModuleUniforms(
+   currentUniforms: Record<string, ShaderModuleUniformValue> = {},
+   nextUniforms: Record<string, ShaderModuleUniformValue> = {},
+   uniformTypes: Readonly<Record<string, CompositeShaderType>> = {}
+ ): Record<string, ShaderModuleUniformValue> {
+-  const mergedUniforms = {...currentUniforms};
+-  for (const [key, value] of Object.entries(nextUniforms)) {
+-    if (value !== undefined) {
++  let mergedUniforms: Record<string, ShaderModuleUniformValue> | null = null;
++  for (const key in nextUniforms) {
++    const value = nextUniforms[key];
++    if (value !== undefined && !isModuleUniformValueEqual(currentUniforms[key], value)) {
++      mergedUniforms ||= {...currentUniforms};
+       mergedUniforms[key] = mergeModuleUniformValue(currentUniforms[key], value, uniformTypes[key]);
+     }
+   }
+-  return mergedUniforms;
++  return mergedUniforms || currentUniforms;
++}
++
++/**
++ * Tests if merging `nextValue` into `currentValue` would leave it unchanged.
++ * `undefined` entries of `nextValue` keep the current value, as in `mergeModuleUniformValue`.
++ * An object or array that is the stored value itself counts as changed, since it may have been
++ * modified in place.
++ */
++function isModuleUniformValueEqual(
++  currentValue: ShaderModuleUniformValue | undefined,
++  nextValue: ShaderModuleUniformValue
++): boolean {
++  if (currentValue === nextValue) {
++    return typeof nextValue !== 'object' || nextValue === null;
++  }
++  if (typeof nextValue !== 'object' || nextValue === null) {
++    return false;
++  }
++  if (typeof currentValue !== 'object' || currentValue === null) {
++    return false;
++  }
++
++  if (isPackedUniformArrayValue(nextValue)) {
++    if (!isPackedUniformArrayValue(currentValue)) {
++      return false;
++    }
++    const nextArray = nextValue as ArrayLike<number>;
++    const currentArray = currentValue as ArrayLike<number>;
++    if (nextArray.length !== currentArray.length) {
++      return false;
++    }
++    for (let index = 0; index < nextArray.length; index++) {
++      if (nextArray[index] !== currentArray[index]) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  if (Array.isArray(nextValue)) {
++    if (!Array.isArray(currentValue) || isPackedUniformArrayValue(currentValue)) {
++      return false;
++    }
++    for (let index = 0; index < nextValue.length; index++) {
++      const elementValue = nextValue[index];
++      if (
++        elementValue !== undefined &&
++        !isModuleUniformValueEqual(currentValue[index], elementValue)
++      ) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  if (!isPlainUniformObject(nextValue) || !isPlainUniformObject(currentValue)) {
++    return false;
++  }
++  for (const key in nextValue) {
++    const fieldValue = nextValue[key];
++    if (fieldValue !== undefined && !isModuleUniformValueEqual(currentValue[key], fieldValue)) {
++      return false;
++    }
++  }
++  return true;
+ }
+ 
+ function mergeModuleUniformValue(
+diff --git a/modules/engine/test/lib/model.spec.ts b/modules/engine/test/lib/model.spec.ts
+index 8118224dc..f7f63ae64 100644
+--- a/modules/engine/test/lib/model.spec.ts
++++ b/modules/engine/test/lib/model.spec.ts
+@@ -1357,3 +1357,68 @@ test('PipelineFactory#defaultModules', (t) => {
+ });
+ 
+ */
++
++it('Model#updateShaderInputs writes only changed modules', async () => {
++  const webglDevice = await getWebGLTestDevice();
++  const shaderInputs = new ShaderInputs<{appFrame: {scale: number}}>({
++    appFrame: appFrameModule as any
++  });
++  const model = new Model(webglDevice, {
++    id: 'changed-uniforms-test',
++    vs: DUMMY_VS,
++    fs: DUMMY_FS,
++    shaderInputs
++  });
++  const writes: string[][] = [];
++  const setUniforms = model._uniformStore.setUniforms.bind(model._uniformStore);
++  model._uniformStore.setUniforms = (uniforms, commandEncoder) => {
++    writes.push(Object.keys(uniforms));
++    setUniforms(uniforms, commandEncoder);
++  };
++
++  model.updateShaderInputs();
++  shaderInputs.setProps({appFrame: {scale: 2}});
++  model.updateShaderInputs();
++  shaderInputs.setProps({appFrame: {scale: 2}});
++  model.updateShaderInputs();
++  expect(writes, 'unchanged module is not written again').toEqual([['appFrame'], ['appFrame'], []]);
++  expect(
++    model._uniformStore.uniformBlocks.get('appFrame')?.getAllUniforms(),
++    'changed value reaches the uniform block'
++  ).toEqual({scale: 2});
++
++  const nextShaderInputs = new ShaderInputs<{appFrame: {scale: number}}>({
++    appFrame: appFrameModule as any
++  });
++  nextShaderInputs.setProps({appFrame: {scale: 3}});
++  model.setShaderInputs(nextShaderInputs);
++  model.updateShaderInputs();
++  expect(
++    model._uniformStore.uniformBlocks.get('appFrame')?.getAllUniforms(),
++    'new shader inputs are written in full'
++  ).toEqual({scale: 3});
++
++  model.destroy();
++});
++
++it('Model#updateShaderInputs writes changes to each model sharing shader inputs', async () => {
++  const webglDevice = await getWebGLTestDevice();
++  const shaderInputs = new ShaderInputs<{appFrame: {scale: number}}>({
++    appFrame: appFrameModule as any
++  });
++  const models = ['shared-uniforms-test-a', 'shared-uniforms-test-b'].map(
++    id => new Model(webglDevice, {id, vs: DUMMY_VS, fs: DUMMY_FS, shaderInputs})
++  );
++
++  for (const model of models) model.updateShaderInputs();
++  shaderInputs.setProps({appFrame: {scale: 4}});
++  for (const model of models) model.updateShaderInputs();
++  for (const model of models) {
++    expect(
++      model._uniformStore.uniformBlocks.get('appFrame')?.getAllUniforms(),
++      `${model.id} receives the change`
++    ).toEqual({scale: 4});
++  }
++
++  for (const model of models) model.destroy();
++});
+diff --git a/modules/engine/test/shader-inputs.spec.ts b/modules/engine/test/shader-inputs.spec.ts
+index c446973c6..d06eab0aa 100644
+--- a/modules/engine/test/shader-inputs.spec.ts
++++ b/modules/engine/test/shader-inputs.spec.ts
+@@ -428,3 +428,108 @@ it('ShaderInputs#lighting array-of-struct uniforms', () => {
+ 
+   void 0;
+ });
++
++const plainModule = {
++  name: 'plain',
++  uniformTypes: {color: 'vec4<f32>', scale: 'f32'},
++  defaultUniforms: {color: [0, 0, 0, 0], scale: 1}
++} as any;
++
++it('ShaderInputs#setProps keeps unchanged module uniforms', () => {
++  const shaderInputs = new ShaderInputs<{plain: {color: number[]; scale: number}}>({
++    plain: plainModule
++  });
++  const revision = shaderInputs.moduleUniformRevisions.plain;
++  shaderInputs.setProps({plain: {color: [1, 0, 1, 1]}});
++  const uniforms = shaderInputs.moduleUniforms.plain;
++  expect(shaderInputs.moduleUniformRevisions.plain, 'change bumps revision').toBe(revision + 1);
++
++  shaderInputs.setProps({plain: {color: new Float32Array([1, 0, 1, 1]) as any}});
++  shaderInputs.setProps({plain: {color: [1, 0, 1, 1], scale: undefined}});
++  shaderInputs.setProps({plain: {scale: 1}});
++  expect(shaderInputs.moduleUniforms.plain, 'equal values keep the uniforms').toBe(uniforms);
++  expect(shaderInputs.moduleUniformRevisions.plain, 'equal values keep revision').toBe(
++    revision + 1
++  );
++
++  shaderInputs.setProps({plain: {color: [1, 0, 1, 0.5]}});
++  expect(shaderInputs.moduleUniforms.plain, 'change replaces the uniforms').not.toBe(uniforms);
++  expect(shaderInputs.moduleUniforms.plain).toEqual({color: [1, 0, 1, 0.5], scale: 1});
++  expect(uniforms, 'previous uniforms are not modified').toEqual({color: [1, 0, 1, 1], scale: 1});
++  expect(shaderInputs.moduleUniformRevisions.plain).toBe(revision + 2);
++});
++
++it('ShaderInputs#setProps treats a stored value passed back as changed', () => {
++  const shaderInputs = new ShaderInputs<{plain: {color: number[]; scale: number}}>({
++    plain: plainModule
++  });
++  shaderInputs.setProps({plain: {color: [1, 0, 1, 1]}});
++  const revision = shaderInputs.moduleUniformRevisions.plain;
++  const stored = shaderInputs.moduleUniforms.plain['color'] as number[];
++  stored[3] = 0.25;
++  shaderInputs.setProps({plain: {color: stored}});
++  expect(shaderInputs.moduleUniformRevisions.plain).toBe(revision + 1);
++  expect(shaderInputs.moduleUniforms.plain['color']).toEqual([1, 0, 1, 0.25]);
++});
++
++it('ShaderInputs#setProps compares composite uniforms field by field', () => {
++  const shaderInputs = new ShaderInputs<{lighting: LightingProps}>({lighting});
++  shaderInputs.setProps({
++    lighting: {lights: [{type: 'point', color: [255, 0, 0], position: [1, 2, 3]}]}
++  });
++  const uniforms = shaderInputs.moduleUniforms.lighting;
++  shaderInputs.setProps({
++    lighting: {lights: [{type: 'point', color: [255, 0, 0], position: [1, 2, 3]}]}
++  });
++  expect(shaderInputs.moduleUniforms.lighting, 'equal lights keep the uniforms').toBe(uniforms);
++
++  shaderInputs.setProps({
++    lighting: {lights: [{type: 'point', color: [255, 0, 0], position: [1, 2, 4]}]}
++  });
++  expect(shaderInputs.moduleUniforms.lighting, 'moved light replaces the uniforms').not.toBe(
++    uniforms
++  );
++});
++
++it('ShaderInputs#getChangedUniformValues returns modules changed since the last call', () => {
++  const shaderInputs = new ShaderInputs<{
++    picking: typeof picking.props;
++    plain: {color: number[]; scale: number};
++  }>({picking, plain: plainModule});
++  const consumerA: Record<string, number> = {};
++  const consumerB: Record<string, number> = {};
++
++  expect(Object.keys(shaderInputs.getChangedUniformValues(consumerA)).sort()).toEqual([
++    'picking',
++    'plain'
++  ]);
++  expect(shaderInputs.getChangedUniformValues(consumerA), 'nothing changed').toEqual({});
++
++  shaderInputs.setProps({plain: {color: [1, 0, 1, 1]}, picking: {}});
++  expect(shaderInputs.getChangedUniformValues(consumerA)).toEqual({
++    plain: shaderInputs.moduleUniforms.plain
++  });
++  expect(shaderInputs.getChangedUniformValues(consumerA)).toEqual({});
++  expect(
++    Object.keys(shaderInputs.getChangedUniformValues(consumerB)).sort(),
++    'each consumer keeps its own revisions'
++  ).toEqual(['picking', 'plain']);
++});
++
++it('ShaderInputs#setProps sees changes getUniforms makes to the previous uniforms', () => {
++  const mutatingModule = {
++    name: 'mutating',
++    uniformTypes: {scale: 'f32'},
++    defaultUniforms: {scale: 1},
++    getUniforms: (props: {scale?: number}, previous: Record<string, number>) => {
++      previous['scale'] = props.scale ?? previous['scale'];
++      return previous;
++    }
++  } as any;
++  const shaderInputs = new ShaderInputs<{mutating: {scale: number}}>({mutating: mutatingModule});
++  const consumer: Record<string, number> = {};
++  shaderInputs.getChangedUniformValues(consumer);
++
++  shaderInputs.setProps({mutating: {scale: 2}});
++  expect(shaderInputs.getChangedUniformValues(consumer)).toEqual({mutating: {scale: 2}});
++});
+-- 
+2.50.1
+

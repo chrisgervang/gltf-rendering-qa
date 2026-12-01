@@ -213,6 +213,12 @@ on #3421 yet. If the fix goes ahead, it needs a unit test that checks that a mod
 `setProps` uploads on the next draw. The branch's commit message says "on WebGPU", but the change
 applies to both backends.
 
+The first commit of #3421, `3cafbab9f` from 2026-10-11, had revision tracking. Applied onto the
+pinned commit, it takes 40 to 46 % off the frame time against master on the same scenes, where the
+current #3421 takes 7 to 9 %. Its ratios against master are 0.57 and 0.60 on CarConcept and 0.54
+and 0.59 on nine layers, for WebGL and WebGPU. The cases are
+`luma-upload-changed-uniforms-pr-3421-first-version` and its `-many-draws` variant.
+
 ### G. Depth writes and draw order for `BLEND` materials (luma.gl and deck.gl)
 
 The issue draft is [luma-blend-depth-write.md](luma-blend-depth-write.md), filed as

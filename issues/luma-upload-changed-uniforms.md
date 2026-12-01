@@ -132,6 +132,27 @@ The #3421 column is from the pair that compares it with master. In the pair that
 - The machine was loaded during the rounds, with a 1-minute load average of 16 on 10 cores. Read
   the ratios and not the absolute times.
 
+The first commit of #3421, `3cafbab9f` from 2026-10-11, had revision tracking. Applied onto the
+same luma.gl commit, it takes 40 to 46 % off the frame time against master:
+
+| Scene | Draws per frame | Backend | master | first version of #3421 | first version / master |
+| --- | ---: | --- | ---: | ---: | ---: |
+| `CarConcept` | 109 | WebGL2 | 11.0 ms | 6.3 ms | 0.57 |
+| `CarConcept` | 109 | WebGPU | 11.8 ms | 7.1 ms | 0.60 |
+| `CarConcept` ×9 | 981 | WebGL2 | 100.3 ms | 54.4 ms | 0.54 |
+| `CarConcept` ×9 | 981 | WebGPU | 108.0 ms | 63.3 ms | 0.59 |
+
+- The picture is the same before and after. RMSE is 0 on WebGL and at most 0.0003 on WebGPU.
+- Two files conflicted. The upgrade guide keeps master's text. `Model` has since moved its uniform
+  store into `GPUVectorModel`, so the three lines the commit added to `model.ts` are in
+  `gpu-vector-model.ts` in
+  [`luma-upload-changed-uniforms-pr-3421-first-version.patch`](../patches/luma.gl/luma-upload-changed-uniforms-pr-3421-first-version.patch).
+- That version compares values in `setProps`, so a module that deck.gl sets to the same values
+  every frame keeps its revision. It does not skip the blocks that a `Material` owns. The patch
+  here does the reverse on both points.
+- Its unit tests were not run here.
+- The cases are `luma-upload-changed-uniforms-pr-3421-first-version` and its `-many-draws` variant.
+
 The review of #3421 on 2026-10-12 removed revision tracking from it, because a value changed in
 place in the object that `getUniformValues()` returns would no longer reach the GPU. The patch here
 has that same limit, on top of #3421 as on master.

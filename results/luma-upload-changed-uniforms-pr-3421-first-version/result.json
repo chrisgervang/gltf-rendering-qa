@@ -1,0 +1,783 @@
+{
+  "case": "luma-upload-changed-uniforms-pr-3421-first-version",
+  "title": "engine: the first version of luma.gl#3421, with revision tracking, on CarConcept, 109 draws per frame",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "review": "The picture is the same before and after. timing.json holds the main-thread milliseconds per forced redraw for master and for the first version of #3421, interleaved.",
+  "generatedAt": "2026-12-01T07:17:58.591Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-upload-changed-uniforms-pr-3421-first-version",
+        "branch": "qa/luma-upload-changed-uniforms-pr-3421-first-version",
+        "commit": "51d5f4930a9a4e260bb2cb72438a4f43d261d281",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:54247/?case=luma-upload-changed-uniforms-pr-3421-first-version&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.36329630006263,
+                -0.1592990412232851,
+                -1.940231204032898
+              ],
+              [
+                1.3528623973425553,
+                1.1486550569534302,
+                2.4171547889709473
+              ]
+            ],
+            "center": [
+              -0.005216951360037303,
+              0.49467800786507254,
+              0.23846179246902466
+            ],
+            "size": [
+              2.7161586974051852,
+              1.3079540981767153,
+              4.357385993003845
+            ],
+            "radius": 2.649295882137988,
+            "recommendedOrbitDistance": 4.339648008641184
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_emissive_strength": {
+              "extensionName": "KHR_materials_emissive_strength",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Applied by the stock PBR shader."
+            },
+            "KHR_materials_iridescence": {
+              "extensionName": "KHR_materials_iridescence",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now tints specular response with a view-dependent thin-film iridescence approximation."
+            },
+            "KHR_materials_transmission": {
+              "extensionName": "KHR_materials_transmission",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now applies transmission to the base layer and exposes transparency through alpha, without a scene-color refraction buffer."
+            },
+            "KHR_materials_variants": {
+              "extensionName": "KHR_materials_variants",
+              "required": false,
+              "supported": true,
+              "supportLevel": "parsed-and-wired",
+              "standardStatus": "ratified",
+              "comment": "Primitive material variants can be selected and restored on the generated scenegraph."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "false": 5,
+              "true": 104
+            },
+            "depthCompare": {
+              "less": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "(default)": 109
+            },
+            "depthWriteEnabled": {
+              "(default)": 109
+            },
+            "depthCompare": {
+              "(default)": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "(default)": 109
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-upload-changed-uniforms-pr-3421-first-version/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:54251/?case=luma-upload-changed-uniforms-pr-3421-first-version&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.36329630006263,
+                -0.1592990412232851,
+                -1.940231204032898
+              ],
+              [
+                1.3528623973425553,
+                1.1486550569534302,
+                2.4171547889709473
+              ]
+            ],
+            "center": [
+              -0.005216951360037303,
+              0.49467800786507254,
+              0.23846179246902466
+            ],
+            "size": [
+              2.7161586974051852,
+              1.3079540981767153,
+              4.357385993003845
+            ],
+            "radius": 2.649295882137988,
+            "recommendedOrbitDistance": 4.339648008641184
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_emissive_strength": {
+              "extensionName": "KHR_materials_emissive_strength",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Applied by the stock PBR shader."
+            },
+            "KHR_materials_iridescence": {
+              "extensionName": "KHR_materials_iridescence",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now tints specular response with a view-dependent thin-film iridescence approximation."
+            },
+            "KHR_materials_transmission": {
+              "extensionName": "KHR_materials_transmission",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now applies transmission to the base layer and exposes transparency through alpha, without a scene-color refraction buffer."
+            },
+            "KHR_materials_variants": {
+              "extensionName": "KHR_materials_variants",
+              "required": false,
+              "supported": true,
+              "supportLevel": "parsed-and-wired",
+              "standardStatus": "ratified",
+              "comment": "Primitive material variants can be selected and restored on the generated scenegraph."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "false": 5,
+              "true": 104
+            },
+            "depthCompare": {
+              "less": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "(default)": 109
+            },
+            "depthWriteEnabled": {
+              "(default)": 109
+            },
+            "depthCompare": {
+              "(default)": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "(default)": 109
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-upload-changed-uniforms-pr-3421-first-version/webgl-after.png"
+      },
+      "rmse": 0
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:54247/?case=luma-upload-changed-uniforms-pr-3421-first-version&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.36329630006263,
+                -0.1592990412232851,
+                -1.940231204032898
+              ],
+              [
+                1.3528623973425553,
+                1.1486550569534302,
+                2.4171547889709473
+              ]
+            ],
+            "center": [
+              -0.005216951360037303,
+              0.49467800786507254,
+              0.23846179246902466
+            ],
+            "size": [
+              2.7161586974051852,
+              1.3079540981767153,
+              4.357385993003845
+            ],
+            "radius": 2.649295882137988,
+            "recommendedOrbitDistance": 4.339648008641184
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_emissive_strength": {
+              "extensionName": "KHR_materials_emissive_strength",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Applied by the stock PBR shader."
+            },
+            "KHR_materials_iridescence": {
+              "extensionName": "KHR_materials_iridescence",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now tints specular response with a view-dependent thin-film iridescence approximation."
+            },
+            "KHR_materials_transmission": {
+              "extensionName": "KHR_materials_transmission",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now applies transmission to the base layer and exposes transparency through alpha, without a scene-color refraction buffer."
+            },
+            "KHR_materials_variants": {
+              "extensionName": "KHR_materials_variants",
+              "required": false,
+              "supported": true,
+              "supportLevel": "parsed-and-wired",
+              "standardStatus": "ratified",
+              "comment": "Primitive material variants can be selected and restored on the generated scenegraph."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "true": 109
+            },
+            "depthCompare": {
+              "less-equal": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "true": 109
+            },
+            "depthCompare": {
+              "less-equal": 109
+            },
+            "depthBias": {
+              "0": 109
+            },
+            "depthBiasSlopeScale": {
+              "0": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "png": "results/luma-upload-changed-uniforms-pr-3421-first-version/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:54251/?case=luma-upload-changed-uniforms-pr-3421-first-version&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -1.36329630006263,
+                -0.1592990412232851,
+                -1.940231204032898
+              ],
+              [
+                1.3528623973425553,
+                1.1486550569534302,
+                2.4171547889709473
+              ]
+            ],
+            "center": [
+              -0.005216951360037303,
+              0.49467800786507254,
+              0.23846179246902466
+            ],
+            "size": [
+              2.7161586974051852,
+              1.3079540981767153,
+              4.357385993003845
+            ],
+            "radius": 2.649295882137988,
+            "recommendedOrbitDistance": 4.339648008641184
+          },
+          "extensionSupport": {
+            "KHR_materials_clearcoat": {
+              "extensionName": "KHR_materials_clearcoat",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now adds a secondary clearcoat specular lobe."
+            },
+            "KHR_materials_emissive_strength": {
+              "extensionName": "KHR_materials_emissive_strength",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Applied by the stock PBR shader."
+            },
+            "KHR_materials_iridescence": {
+              "extensionName": "KHR_materials_iridescence",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now tints specular response with a view-dependent thin-film iridescence approximation."
+            },
+            "KHR_materials_transmission": {
+              "extensionName": "KHR_materials_transmission",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "The stock shader now applies transmission to the base layer and exposes transparency through alpha, without a scene-color refraction buffer."
+            },
+            "KHR_materials_variants": {
+              "extensionName": "KHR_materials_variants",
+              "required": false,
+              "supported": true,
+              "supportLevel": "parsed-and-wired",
+              "standardStatus": "ratified",
+              "comment": "Primitive material variants can be selected and restored on the generated scenegraph."
+            },
+            "KHR_texture_transform": {
+              "extensionName": "KHR_texture_transform",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Per-slot UV transforms and animated pointers are applied at runtime; avoid duplicate legacy loader-side baking."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "true": 109
+            },
+            "depthCompare": {
+              "less-equal": 109
+            },
+            "depthBias": {
+              "(default)": 109
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 109,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 109
+            },
+            "cullMode": {
+              "none": 55,
+              "back": 54
+            },
+            "depthWriteEnabled": {
+              "true": 109
+            },
+            "depthCompare": {
+              "less-equal": 109
+            },
+            "depthBias": {
+              "0": 109
+            },
+            "depthBiasSlopeScale": {
+              "0": 109
+            },
+            "blend": {
+              "true": 5,
+              "(default)": 104
+            }
+          }
+        },
+        "errors": [
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting"
+        ],
+        "png": "results/luma-upload-changed-uniforms-pr-3421-first-version/webgpu-after.png"
+      },
+      "rmse": 0.000291835
+    }
+  },
+  "timingTaken": true
+}
