@@ -1,0 +1,78 @@
+{
+  "id": "luma-upload-changed-uniforms-shared-mesh",
+  "title": "engine: upload only changed uniforms; a mesh drawn from several nodes, and a material and the lights changed after the first frames (NegativeScaleTest)",
+  "repo": "luma.gl",
+  "branch": "qa/luma-upload-changed-uniforms",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "changeAfterSettle": {
+    "materialProps": [
+      {
+        "material": "BackgroundMaterial",
+        "props": {
+          "baseColorFactor": [
+            0.6,
+            0.08,
+            0.05,
+            1
+          ]
+        }
+      }
+    ],
+    "lighting": {
+      "ambient": {
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "intensity": 0.6
+      },
+      "directional": [
+        {
+          "color": [
+            255,
+            230,
+            200
+          ],
+          "intensity": 3,
+          "direction": [
+            -1,
+            -0.5,
+            -1
+          ]
+        }
+      ]
+    }
+  },
+  "review": "Same picture before and after on both backends: red background (changed after settle), both sphere columns on WebGL, highlights from the changed light. Expected to match luma-upload-changed-uniforms-shared-mesh-control.",
+  "notes": "NegativeScaleTest draws each of its three sphere meshes from two nodes. On WebGL luma.gl master shares one model per mesh, so the same model is drawn twice per frame with a different scenegraph.sceneModelMatrix: the per-draw upload the fix must keep. On WebGPU master only the last node's copy shows (the known shared-mesh defect, qa/luma-webgpu-shared-mesh); it shows the same in both variants. changeAfterSettle changes the background material's baseColorFactor and the lights after the first frames: a module upload the fix wrongly skips would leave the old colour or lighting. Read with luma-upload-changed-uniforms-shared-mesh-control, which sets the same values from the start."
+}

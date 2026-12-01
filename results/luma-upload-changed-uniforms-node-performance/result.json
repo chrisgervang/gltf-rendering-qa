@@ -1,0 +1,324 @@
+{
+  "case": "luma-upload-changed-uniforms-node-performance",
+  "title": "engine: upload only the shader modules whose uniforms changed (NodePerformanceTest, 10,000 draws per frame, WebGL)",
+  "repo": "luma.gl",
+  "model": "NodePerformanceTest/glTF-Binary/NodePerformanceTest.glb",
+  "review": "Same picture before and after (RMSE 0). timing.json: main-thread milliseconds per forced redraw, before and after, interleaved.",
+  "generatedAt": "2026-12-01T02:26:41.972Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-upload-changed-uniforms",
+        "branch": "qa/luma-upload-changed-uniforms",
+        "commit": "387123f0afeb7f69ae88e7938021f37e8b7a0ae4",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:53829/?case=luma-upload-changed-uniforms-node-performance&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -146.9078816003247,
+                -17.37695625682049,
+                -146.1362344263198
+              ],
+              [
+                145.61308917899316,
+                16.388933535798657,
+                146.60660985945944
+              ]
+            ],
+            "center": [
+              -0.6473962106657893,
+              -0.494011360510914,
+              0.23518771656983972
+            ],
+            "size": [
+              292.52097077931785,
+              33.76588979261915,
+              292.74284428577926
+            ],
+            "radius": 207.60962558350337,
+            "recommendedOrbitDistance": 291.55115091673656
+          },
+          "extensionSupport": {
+            "KHR_lights_punctual": {
+              "extensionName": "KHR_lights_punctual",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Parsed into luma.gl Light objects."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 10000,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 10000
+            },
+            "cullMode": {
+              "none": 10000
+            },
+            "depthWriteEnabled": {
+              "true": 10000
+            },
+            "depthCompare": {
+              "less": 10000
+            },
+            "depthBias": {
+              "(default)": 10000
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 10000
+            },
+            "blend": {
+              "(default)": 10000
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 10000,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 10000
+            },
+            "cullMode": {
+              "(default)": 10000
+            },
+            "depthWriteEnabled": {
+              "(default)": 10000
+            },
+            "depthCompare": {
+              "(default)": 10000
+            },
+            "depthBias": {
+              "(default)": 10000
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 10000
+            },
+            "blend": {
+              "(default)": 10000
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-upload-changed-uniforms-node-performance/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:53833/?case=luma-upload-changed-uniforms-node-performance&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -146.9078816003247,
+                -17.37695625682049,
+                -146.1362344263198
+              ],
+              [
+                145.61308917899316,
+                16.388933535798657,
+                146.60660985945944
+              ]
+            ],
+            "center": [
+              -0.6473962106657893,
+              -0.494011360510914,
+              0.23518771656983972
+            ],
+            "size": [
+              292.52097077931785,
+              33.76588979261915,
+              292.74284428577926
+            ],
+            "radius": 207.60962558350337,
+            "recommendedOrbitDistance": 291.55115091673656
+          },
+          "extensionSupport": {
+            "KHR_lights_punctual": {
+              "extensionName": "KHR_lights_punctual",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Parsed into luma.gl Light objects."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 10000,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 10000
+            },
+            "cullMode": {
+              "none": 10000
+            },
+            "depthWriteEnabled": {
+              "true": 10000
+            },
+            "depthCompare": {
+              "less": 10000
+            },
+            "depthBias": {
+              "(default)": 10000
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 10000
+            },
+            "blend": {
+              "(default)": 10000
+            }
+          },
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 10000,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 10000
+            },
+            "cullMode": {
+              "(default)": 10000
+            },
+            "depthWriteEnabled": {
+              "(default)": 10000
+            },
+            "depthCompare": {
+              "(default)": 10000
+            },
+            "depthBias": {
+              "(default)": 10000
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 10000
+            },
+            "blend": {
+              "(default)": 10000
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-upload-changed-uniforms-node-performance/webgl-after.png"
+      },
+      "rmse": 0
+    }
+  },
+  "timingTaken": true
+}

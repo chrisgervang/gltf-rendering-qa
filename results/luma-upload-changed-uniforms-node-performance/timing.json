@@ -1,0 +1,561 @@
+{
+  "case": "luma-upload-changed-uniforms-node-performance",
+  "title": "engine: upload only the shader modules whose uniforms changed (NodePerformanceTest, 10,000 draws per frame, WebGL)",
+  "model": "NodePerformanceTest/glTF-Binary/NodePerformanceTest.glb",
+  "generatedAt": "2026-12-01T02:27:52.048Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "machine": {
+    "cpus": 10,
+    "cpu": "Apple M1 Max",
+    "loadavgAtStart": [
+      6.6,
+      8.54,
+      10.46
+    ],
+    "loadavgAtEnd": [
+      9.94,
+      9.11,
+      9.22
+    ]
+  },
+  "spec": {
+    "rounds": 5,
+    "frames": 20,
+    "warmup": 3
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-upload-changed-uniforms",
+        "branch": "qa/luma-upload-changed-uniforms",
+        "commit": "387123f0afeb7f69ae88e7938021f37e8b7a0ae4",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "rounds": [
+        {
+          "loadavgBefore": [
+            6.6,
+            8.54,
+            10.46
+          ],
+          "otherQaActivity": [],
+          "before": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 1091.9,
+              "p25": 1086.6,
+              "p75": 1095.8,
+              "min": 1079.8,
+              "max": 1115.7,
+              "mean": 1092.76
+            },
+            "otherRedraws": 0,
+            "samples": [
+              1086.2,
+              1084,
+              1091.9,
+              1082.9,
+              1084,
+              1093,
+              1102.1,
+              1098.7,
+              1105.4,
+              1115.7,
+              1091.9,
+              1091.1,
+              1091.5,
+              1095.2,
+              1086.6,
+              1090.3,
+              1088.7,
+              1079.8,
+              1100.4,
+              1095.8
+            ]
+          },
+          "after": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 499.5,
+              "p25": 497,
+              "p75": 503.3,
+              "min": 487.9,
+              "max": 516.4,
+              "mean": 500.565
+            },
+            "otherRedraws": 0,
+            "samples": [
+              494.5,
+              503.3,
+              487.9,
+              497.3,
+              490.1,
+              512.3,
+              505.4,
+              508.5,
+              502.3,
+              509.9,
+              495.6,
+              499.9,
+              498.5,
+              497.7,
+              497,
+              499.5,
+              495.9,
+              500.2,
+              499.1,
+              516.4
+            ]
+          },
+          "loadavgAfter": [
+            7.3,
+            7.94,
+            9.86
+          ]
+        },
+        {
+          "loadavgBefore": [
+            7.3,
+            7.94,
+            9.86
+          ],
+          "otherQaActivity": [],
+          "before": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 1069.3,
+              "p25": 1061.6,
+              "p75": 1070.5,
+              "min": 1054.7,
+              "max": 1093.7,
+              "mean": 1068.29
+            },
+            "otherRedraws": 0,
+            "samples": [
+              1061.6,
+              1068.1,
+              1062.8,
+              1059,
+              1070.2,
+              1070.5,
+              1072.9,
+              1093.7,
+              1084.2,
+              1061,
+              1054.7,
+              1070.3,
+              1066.7,
+              1060.1,
+              1071.7,
+              1061.6,
+              1071.7,
+              1069.3,
+              1066.3,
+              1069.4
+            ]
+          },
+          "after": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 500.5,
+              "p25": 495.1,
+              "p75": 503.5,
+              "min": 490.2,
+              "max": 518,
+              "mean": 500.95
+            },
+            "otherRedraws": 0,
+            "samples": [
+              494.8,
+              490.2,
+              496.2,
+              494.3,
+              500.7,
+              502.8,
+              518,
+              502.5,
+              509.7,
+              498.1,
+              498.5,
+              500.5,
+              504.3,
+              494.6,
+              515.3,
+              495.1,
+              506.6,
+              498.3,
+              503.5,
+              495
+            ]
+          },
+          "loadavgAfter": [
+            5.66,
+            6.95,
+            9.13
+          ]
+        },
+        {
+          "loadavgBefore": [
+            5.66,
+            6.95,
+            9.13
+          ],
+          "otherQaActivity": [],
+          "before": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 1087.1,
+              "p25": 1084.6,
+              "p75": 1092.5,
+              "min": 1076.6,
+              "max": 1105.3,
+              "mean": 1088.44
+            },
+            "otherRedraws": 0,
+            "samples": [
+              1076.6,
+              1085.7,
+              1086.6,
+              1105.3,
+              1088.3,
+              1103.1,
+              1092.5,
+              1093.9,
+              1092.5,
+              1081.9,
+              1087.1,
+              1085.7,
+              1084.4,
+              1085.2,
+              1090.9,
+              1084.6,
+              1079.1,
+              1090.1,
+              1094.2,
+              1081.1
+            ]
+          },
+          "after": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 498.6,
+              "p25": 496.6,
+              "p75": 506.4,
+              "min": 487.7,
+              "max": 522,
+              "mean": 502.175
+            },
+            "otherRedraws": 0,
+            "samples": [
+              522,
+              517.1,
+              520.5,
+              514.3,
+              487.7,
+              494.3,
+              501.7,
+              511.3,
+              506.4,
+              503.6,
+              495.6,
+              496.7,
+              491.7,
+              497.5,
+              491.7,
+              498,
+              498.6,
+              497.8,
+              496.6,
+              500.4
+            ]
+          },
+          "loadavgAfter": [
+            6.16,
+            6.49,
+            8.56
+          ]
+        },
+        {
+          "loadavgBefore": [
+            6.16,
+            6.49,
+            8.56
+          ],
+          "otherQaActivity": [],
+          "before": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 1095.1,
+              "p25": 1089.5,
+              "p75": 1099.2,
+              "min": 1080.8,
+              "max": 1134.2,
+              "mean": 1096.365
+            },
+            "otherRedraws": 0,
+            "samples": [
+              1089.5,
+              1097.6,
+              1102.4,
+              1080.8,
+              1087,
+              1101.2,
+              1095.4,
+              1096.7,
+              1100.9,
+              1082.8,
+              1093.3,
+              1134.2,
+              1099.2,
+              1126.4,
+              1092.4,
+              1083.5,
+              1091.2,
+              1091.4,
+              1086.3,
+              1095.1
+            ]
+          },
+          "after": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 500.6,
+              "p25": 497.4,
+              "p75": 501.9,
+              "min": 490.8,
+              "max": 530.2,
+              "mean": 502.525
+            },
+            "otherRedraws": 0,
+            "samples": [
+              490.8,
+              501,
+              495.6,
+              500.6,
+              511.9,
+              495.7,
+              515.3,
+              514.5,
+              530.2,
+              508.3,
+              497.4,
+              499.7,
+              495.3,
+              499.6,
+              497.7,
+              501.9,
+              498.2,
+              500.8,
+              495.1,
+              500.9
+            ]
+          },
+          "loadavgAfter": [
+            9.22,
+            8.34,
+            9.02
+          ]
+        },
+        {
+          "loadavgBefore": [
+            9.22,
+            8.34,
+            9.02
+          ],
+          "otherQaActivity": [],
+          "before": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 1091.1,
+              "p25": 1086.6,
+              "p75": 1092.9,
+              "min": 1071.7,
+              "max": 1117.3,
+              "mean": 1090.5
+            },
+            "otherRedraws": 0,
+            "samples": [
+              1090.7,
+              1093.8,
+              1082,
+              1091.1,
+              1089.3,
+              1092.3,
+              1117.3,
+              1093.3,
+              1088.8,
+              1091.8,
+              1083.3,
+              1099.2,
+              1092.9,
+              1087.3,
+              1071.7,
+              1086.6,
+              1086.1,
+              1078.8,
+              1100.9,
+              1092.8
+            ]
+          },
+          "after": {
+            "device": "webgl",
+            "frames": 20,
+            "warmup": 3,
+            "drawsPerFrame": 10000,
+            "ms": {
+              "median": 504.4,
+              "p25": 499.8,
+              "p75": 520.3,
+              "min": 493.3,
+              "max": 539.8,
+              "mean": 510.55
+            },
+            "otherRedraws": 0,
+            "samples": [
+              512.8,
+              520.7,
+              520.3,
+              539.8,
+              527.6,
+              539.1,
+              529,
+              503.1,
+              514.3,
+              499.8,
+              496.2,
+              495.1,
+              493.3,
+              498.4,
+              496.5,
+              502.4,
+              504.4,
+              500.2,
+              500.4,
+              517.6
+            ]
+          },
+          "loadavgAfter": [
+            9.94,
+            9.11,
+            9.22
+          ]
+        }
+      ],
+      "summary": {
+        "before": {
+          "rounds": 5,
+          "framesPerRound": 20,
+          "drawsPerFrame": 10000,
+          "medianOfRoundMedians": 1091.1,
+          "roundMedians": [
+            1091.9,
+            1069.3,
+            1087.1,
+            1095.1,
+            1091.1
+          ],
+          "pooled": {
+            "median": 1088.75,
+            "p25": 1081.9,
+            "p75": 1093.7,
+            "min": 1054.7,
+            "max": 1134.2
+          }
+        },
+        "after": {
+          "rounds": 5,
+          "framesPerRound": 20,
+          "drawsPerFrame": 10000,
+          "medianOfRoundMedians": 500.5,
+          "roundMedians": [
+            499.5,
+            500.5,
+            498.6,
+            500.6,
+            504.4
+          ],
+          "pooled": {
+            "median": 500.2,
+            "p25": 496.5,
+            "p75": 508.3,
+            "min": 487.7,
+            "max": 539.8
+          }
+        },
+        "afterOverBefore": 0.459
+      }
+    }
+  }
+}

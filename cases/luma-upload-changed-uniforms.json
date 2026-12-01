@@ -1,0 +1,52 @@
+{
+  "id": "luma-upload-changed-uniforms",
+  "title": "engine: upload only the shader modules whose uniforms changed (CarConcept, 109 draws per frame)",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 15,
+    "zoom": 7.4,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "measure": {
+    "frames": 100,
+    "warmup": 20,
+    "rounds": 5
+  },
+  "notes": "Static content: no animation, nothing changes between frames. KHR_texture_transform is left to luma.gl (loadOptions) so every texture of the model is bound; with loaders.gl's default the normal maps on transformed coordinates are skipped (loaders-texture-transform). Timing: npm run qa -- --case luma-upload-changed-uniforms --measure (timing.json).",
+  "review": "Same picture before and after on both backends (RMSE 0 on WebGL; WebGPU within its run-to-run noise). timing.json: main-thread milliseconds per forced redraw, before and after, interleaved."
+}

@@ -1,0 +1,131 @@
+{
+  "id": "luma-upload-changed-uniforms-many-draws",
+  "title": "engine: upload only the shader modules whose uniforms changed (nine CarConcept layers, 981 draws per frame)",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 30,
+    "zoom": 5.6,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "measure": {
+    "frames": 60,
+    "warmup": 10,
+    "rounds": 5
+  },
+  "notes": "The CarConcept model nine times, as eight extraLayers around the case's layer: each layer builds its own luma.gl models, so a frame draws 9 x 109 models. Stands in for NodePerformanceTest on WebGPU, which did not get ready within the runner's 120 s (luma-upload-changed-uniforms-node-performance). KHR_texture_transform is left to luma.gl as in luma-upload-changed-uniforms.",
+  "review": "Same picture before and after on both backends. timing.json: main-thread milliseconds per forced redraw, before and after, interleaved.",
+  "branch": "qa/luma-upload-changed-uniforms",
+  "size": [
+    900,
+    600
+  ],
+  "extraLayers": [
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          -0.238
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          0.005,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          0.005,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          -0.238
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    }
+  ]
+}

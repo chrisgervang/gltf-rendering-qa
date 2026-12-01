@@ -1,0 +1,76 @@
+{
+  "id": "luma-upload-changed-uniforms-shared-mesh-control",
+  "title": "engine: control for luma-upload-changed-uniforms-shared-mesh: the same material and lights set from the start (observation, NegativeScaleTest)",
+  "repo": "luma.gl",
+  "branch": null,
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "review": "Reference for luma-upload-changed-uniforms-shared-mesh.",
+  "notes": "Master only. Its images should equal the after images of luma-upload-changed-uniforms-shared-mesh, where the same values are changed after the first frames: magick compare -metric RMSE results/luma-upload-changed-uniforms-shared-mesh-control/<backend>-before.png results/luma-upload-changed-uniforms-shared-mesh/<backend>-after.png null:",
+  "materialProps": [
+    {
+      "material": "BackgroundMaterial",
+      "props": {
+        "baseColorFactor": [
+          0.6,
+          0.08,
+          0.05,
+          1
+        ]
+      }
+    }
+  ],
+  "lighting": {
+    "ambient": {
+      "color": [
+        255,
+        255,
+        255
+      ],
+      "intensity": 0.6
+    },
+    "directional": [
+      {
+        "color": [
+          255,
+          230,
+          200
+        ],
+        "intensity": 3,
+        "direction": [
+          -1,
+          -0.5,
+          -1
+        ]
+      }
+    ]
+  }
+}
