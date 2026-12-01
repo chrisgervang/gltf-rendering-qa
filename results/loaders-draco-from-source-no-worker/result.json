@@ -1,0 +1,161 @@
+{
+  "case": "loaders-draco-from-source-no-worker",
+  "title": "scene: a Draco-compressed glTF from the loaders.gl source with workers off and loaders.gl's default decoder locations (observation, Box)",
+  "repo": "loaders.gl",
+  "model": "Box/glTF-Draco/Box.gltf",
+  "review": "Observation on master, no fix: workers off, default decoder locations. The loader asks for the decoder at https://www.gstatic.com/draco/versioned/decoders/1.5.7/ (blocked here) and fails with 'Draco decoder could not load either the WebAssembly or JavaScript backend'; no image.",
+  "generatedAt": "2026-12-01T02:47:48.063Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:55186/?case=loaders-draco-from-source-no-worker&backend=webgl&variant=before",
+        "state": "error",
+        "error": "Draco decoder could not load either the WebAssembly or JavaScript backend\nAggregateError: Draco decoder could not load either the WebAssembly or JavaScript backend\n    at loadDracoDecoderWithFallback (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:73:13)\n    at async loadDracoDecoderModuleFromLibrary (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:27:10)\n    at async loadDracoDecoderModule (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:14:10)\n    at async http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:11:17\n    at async parseDraco (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/parse-draco.ts:7:21)\n    at async Object.parse (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:8:51)\n    at async parseWithLoaderImplementation (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:85:12)\n    at async parseWithLoader (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:73:14)\n    at async decompressPrimitive (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/gltf/lib/extensions/KHR_draco_mesh_compression.ts:60:23)\n    at async Promise.all (index 0)",
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          }
+        },
+        "errors": [],
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "pageerror: Draco decoder could not load either the WebAssembly or JavaScript backend\nloadDracoDecoderWithFallback (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:73:13)\nasync loadDracoDecoderModuleFromLibrary (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:27:10)\nasync loadDracoDecoderModule (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:14:10)\nasync http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:11:17\nasync parseDraco (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/parse-draco.ts:7:21)\nasync Object.parse (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:8:51)\nasync parseWithLoaderImplementation (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:85:12)\nasync parseWithLoader (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:73:14)\nasync decompressPrimitive (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/gltf/lib/extensions/KHR_draco_mesh_compression.ts:60:23)"
+        ],
+        "requests": [
+          {
+            "url": "/node_modules/vite/dist/client/env.mjs",
+            "type": "script",
+            "status": 200
+          },
+          {
+            "url": "/favicon.ico",
+            "type": "other",
+            "status": 404
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_wasm_wrapper_gltf.js",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder_gltf.wasm",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.js",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          }
+        ]
+      }
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:55186/?case=loaders-draco-from-source-no-worker&backend=webgpu&variant=before",
+        "state": "error",
+        "error": "Draco decoder could not load either the WebAssembly or JavaScript backend\nAggregateError: Draco decoder could not load either the WebAssembly or JavaScript backend\n    at loadDracoDecoderWithFallback (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:73:13)\n    at async loadDracoDecoderModuleFromLibrary (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:27:10)\n    at async loadDracoDecoderModule (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:14:10)\n    at async http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:11:17\n    at async parseDraco (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/parse-draco.ts:7:21)\n    at async Object.parse (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:8:51)\n    at async parseWithLoaderImplementation (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:85:12)\n    at async parseWithLoader (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:73:14)\n    at async decompressPrimitive (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/gltf/lib/extensions/KHR_draco_mesh_compression.ts:60:23)\n    at async Promise.all (index 0)",
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          }
+        },
+        "errors": [],
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "pageerror: Draco decoder could not load either the WebAssembly or JavaScript backend\nloadDracoDecoderWithFallback (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:73:13)\nasync loadDracoDecoderModuleFromLibrary (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:27:10)\nasync loadDracoDecoderModule (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/draco-module-loader.ts:14:10)\nasync http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:11:17\nasync parseDraco (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/lib/parse-draco.ts:7:21)\nasync Object.parse (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/draco/draco-wasm-loader-with-parser.ts:8:51)\nasync parseWithLoaderImplementation (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:85:12)\nasync parseWithLoader (http://127.0.0.1:55186/upstream/loaders.gl/modules/core/src/lib/api/parse.ts:73:14)\nasync decompressPrimitive (http://127.0.0.1:55186/upstream/loaders.gl/modules/scene/src/gltf/lib/extensions/KHR_draco_mesh_compression.ts:60:23)"
+        ],
+        "requests": [
+          {
+            "url": "/node_modules/vite/dist/client/env.mjs",
+            "type": "script",
+            "status": 304
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_wasm_wrapper_gltf.js",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder_gltf.wasm",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          },
+          {
+            "url": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/draco_decoder.js",
+            "type": "fetch",
+            "outcome": "blocked: not this server"
+          }
+        ]
+      }
+    }
+  }
+}

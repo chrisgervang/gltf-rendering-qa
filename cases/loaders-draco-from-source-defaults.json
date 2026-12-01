@@ -1,0 +1,45 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "model": "Box/glTF-Draco/Box.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    450
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 30,
+    "rotationX": 25,
+    "zoom": 8,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot.png",
+  "recordRequests": "/libs/[^?]*$|/dist/",
+  "id": "loaders-draco-from-source-defaults",
+  "title": "scene: a Draco-compressed glTF from the loaders.gl source with loaders.gl's default Draco options (observation, Box)",
+  "loadOptions": {
+    "core": {},
+    "modules": {}
+  },
+  "review": "Observation on master, no fix: loaders.gl's default options (workers on, default decoder locations). The loader asks for https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js (blocked here) after warning that VERSION is 'latest'. The page then either reports 'Failed to load worker scene:draco' or never settles (the runner's 120 s timeout); no image either way.",
+  "notes": "'core' and 'modules' are emptied to drop the page's defaults. Outcomes seen on 2026-11-30 over five runs: WebGPU reported the worker error every time; WebGL reported it three times and twice timed out after 120 s without an error. expectError: the error or the timeout is the finding, so the runner does not count it as a failure.",
+  "expectError": true
+}

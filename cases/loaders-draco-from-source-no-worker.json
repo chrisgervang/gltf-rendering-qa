@@ -1,0 +1,47 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "model": "Box/glTF-Draco/Box.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    450
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 30,
+    "rotationX": 25,
+    "zoom": 8,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot.png",
+  "recordRequests": "/libs/[^?]*$|/dist/",
+  "id": "loaders-draco-from-source-no-worker",
+  "title": "scene: a Draco-compressed glTF from the loaders.gl source with workers off and loaders.gl's default decoder locations (observation, Box)",
+  "review": "Observation on master, no fix: workers off, default decoder locations. The loader asks for the decoder at https://www.gstatic.com/draco/versioned/decoders/1.5.7/ (blocked here) and fails with 'Draco decoder could not load either the WebAssembly or JavaScript backend'; no image.",
+  "loadOptions": {
+    "core": {
+      "worker": false
+    },
+    "modules": {}
+  },
+  "notes": "expectError: the page's error is the finding, so the runner does not count it as a failure.",
+  "expectError": true
+}

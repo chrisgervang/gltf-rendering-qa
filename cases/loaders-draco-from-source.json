@@ -1,0 +1,40 @@
+{
+  "repo": "loaders.gl",
+  "branch": null,
+  "model": "Box/glTF-Draco/Box.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    450
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 30,
+    "rotationX": 25,
+    "zoom": 8,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot.png",
+  "recordRequests": "/libs/[^?]*$|/dist/",
+  "id": "loaders-draco-from-source",
+  "title": "scene: a Draco-compressed glTF from the loaders.gl source with this page's options (decoder files from src/draco/libs, no workers) (observation, Box)",
+  "review": "Observation on master, no fix: Box's Draco variant with this page's loader options (decoder files from src/draco/libs by URL, core.worker false). Loads; the requests in result.json show only files from the checkout and nothing off the machine.",
+  "notes": "recordRequests blocks and records requests to other hosts. Read with loaders-draco-from-source-defaults and loaders-draco-from-source-no-worker."
+}

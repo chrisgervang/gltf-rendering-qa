@@ -1,0 +1,141 @@
+{
+  "case": "loaders-draco-from-source-defaults",
+  "title": "scene: a Draco-compressed glTF from the loaders.gl source with loaders.gl's default Draco options (observation, Box)",
+  "repo": "loaders.gl",
+  "model": "Box/glTF-Draco/Box.gltf",
+  "review": "Observation on master, no fix: loaders.gl's default options (workers on, default decoder locations). The loader asks for https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js (blocked here) after warning that VERSION is 'latest'. The page then either reports 'Failed to load worker scene:draco' or never settles (the runner's 120 s timeout); no image either way.",
+  "generatedAt": "2026-12-01T02:51:36.971Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:55424/?case=loaders-draco-from-source-defaults&backend=webgl&variant=before",
+        "state": "error",
+        "error": "Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. \nError: Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. \n    at WorkerThread._getErrorFromErrorEvent (http://127.0.0.1:55424/node_modules/.vite/e215cc9ce0/deps/@math__gl_tasks.js?v=9730c725:382:12)\n    at worker.onerror (http://127.0.0.1:55424/node_modules/.vite/e215cc9ce0/deps/@math__gl_tasks.js?v=9730c725:436:27)",
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          }
+        },
+        "errors": [
+          "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js from CDN."
+        ],
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js from CDN.",
+          "pageerror: Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. "
+        ],
+        "requests": [
+          {
+            "url": "/node_modules/vite/dist/client/env.mjs",
+            "type": "script",
+            "status": 200
+          },
+          {
+            "url": "/favicon.ico",
+            "type": "other",
+            "status": 404
+          },
+          {
+            "url": "https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js",
+            "type": "script",
+            "outcome": "blocked: not this server"
+          }
+        ]
+      }
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:55424/?case=loaders-draco-from-source-defaults&backend=webgpu&variant=before",
+        "state": "error",
+        "error": "Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. \nError: Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. \n    at WorkerThread._getErrorFromErrorEvent (http://127.0.0.1:55424/node_modules/.vite/e215cc9ce0/deps/@math__gl_tasks.js?v=9730c725:382:12)\n    at worker.onerror (http://127.0.0.1:55424/node_modules/.vite/e215cc9ce0/deps/@math__gl_tasks.js?v=9730c725:436:27)",
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          }
+        },
+        "errors": [
+          "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js from CDN."
+        ],
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js from CDN.",
+          "pageerror: Failed to load worker scene:draco (#1 of 1) from https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js. "
+        ],
+        "requests": [
+          {
+            "url": "/node_modules/vite/dist/client/env.mjs",
+            "type": "script",
+            "status": 304
+          },
+          {
+            "url": "https://unpkg.com/@loaders.gl/scene@beta/dist/draco-worker.js",
+            "type": "script",
+            "outcome": "blocked: not this server"
+          }
+        ]
+      }
+    }
+  }
+}
