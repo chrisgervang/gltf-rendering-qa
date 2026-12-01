@@ -1,0 +1,43 @@
+{
+  "id": "luma-pbr-map-enabled-flags",
+  "title": "shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled",
+  "repo": "luma.gl",
+  "model": "DamagedHelmet/glTF-Binary/DamagedHelmet.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 25,
+    "rotationX": 10,
+    "zoom": 7.6,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "materialProps": [
+    {
+      "props": {
+        "baseColorMapEnabled": false,
+        "normalMapEnabled": false,
+        "metallicRoughnessMapEnabled": false
+      }
+    }
+  ],
+  "compareBackends": true,
+  "notes": "luma-pbr-map-enabled-flags-normal-map isolates the normal-map flag on CompareNormal.",
+  "review": "DamagedHelmet with materialProps setting baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled to false on its one material. Expected (after): a plain white helmet (base colour factor 1, metallic and roughness factors 1, interpolated normals) that keeps its occlusion and emissive maps, whose flags stay true. Before: the helmet is drawn with every map, as if the flags were true. Both backends."
+}

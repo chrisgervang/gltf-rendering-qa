@@ -1,0 +1,46 @@
+{
+  "id": "deck-wgsl-front-facing",
+  "title": "ScenegraphLayer: back faces of double-sided materials lit as if facing away, on WebGPU",
+  "repo": "deck.gl",
+  "model": "TwoSidedPlane/glTF/TwoSidedPlane.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 30,
+    "rotationX": -35,
+    "zoom": 7.5,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0.2
+    },
+    "directional": [
+      {
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "intensity": 3,
+        "direction": [
+          0,
+          1,
+          -0.5
+        ]
+      }
+    ]
+  },
+  "compareBackends": true,
+  "notes": "Seen from above (the front face, light from above) WebGPU before and after are identical (RMSE 0), checked by changing the camera; not kept as a case. Under mirrored nodes the change depends on luma.gl setting clockwise front faces: see deck-wgsl-front-facing-negative-scale and deck-wgsl-front-facing-negative-scale-with-luma-front-face.",
+  "review": "WebGPU, TwoSidedPlane (double-sided, normal-mapped wood) seen from below at 35 degrees, one directional light from below. Expected (WebGL, and WebGPU after): the underside is lit and the wood grain reads as on the top side. Before: the underside is nearly black, lit as if its normal pointed away from the light. WebGL does not change (the GLSL module reads gl_FrontFacing itself)."
+}

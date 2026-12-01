@@ -1,0 +1,45 @@
+{
+  "id": "deck-scenegraph-tone-mapping-neutral-light",
+  "title": "ScenegraphLayer: PBR output under a uniform white environment of radiance 1 and no other light (observation, no fix)",
+  "repo": "deck.gl",
+  "branch": null,
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      1,
+      1,
+      1
+    ]
+  },
+  "reference": "screenshot/screenshot-large.jpg",
+  "compareBackends": true,
+  "review": "Observation on master, no fix. No punctual lights and a uniform white environment of radiance 1, under which a diffuse surface reflects its base colour. The background renders about (90, 120, 207); its baseColorFactor (0.089, 0.179, 0.64, linear) encoded with pow(c, 1/2.2) is (85, 117, 208). So the light blue is the material's own colour: the Khronos screenshot is darker because of its environment and tone mapping, not because master adds light."
+}

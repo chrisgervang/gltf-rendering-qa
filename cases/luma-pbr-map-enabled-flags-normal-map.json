@@ -1,0 +1,38 @@
+{
+  "id": "luma-pbr-map-enabled-flags-normal-map",
+  "title": "shaders: PBR ignores normalMapEnabled (CompareNormal)",
+  "repo": "luma.gl",
+  "branch": "qa/luma-pbr-map-enabled-flags",
+  "model": "CompareNormal/glTF-Binary/CompareNormal.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    400
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 8.2,
+    "fovy": 30
+  },
+  "materialProps": [
+    {
+      "material": "Wicker with Normal",
+      "props": {
+        "normalMapEnabled": false
+      }
+    }
+  ],
+  "compareBackends": true,
+  "review": "CompareNormal: two spheres of nearly the same material, the right one ('Wicker with Normal') with a normal map. materialProps sets normalMapEnabled false on the right one. Expected (after): the right sphere is smooth and matches the left one. Before: the wicker and logo relief of the normal map is still drawn. Both backends."
+}

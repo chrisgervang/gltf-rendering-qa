@@ -1,0 +1,65 @@
+{
+  "id": "deck-scenegraph-tone-mapping",
+  "title": "ScenegraphLayer: PBR output has no exposure or tone mapping (observation, no fix)",
+  "repo": "deck.gl",
+  "branch": null,
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "color": [
+        255,
+        255,
+        255
+      ],
+      "intensity": 1
+    },
+    "directional": [
+      {
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "intensity": 2,
+        "direction": [
+          1,
+          -1,
+          -1
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "reference": "screenshot/screenshot-large.jpg",
+  "compareBackends": true,
+  "notes": "Read with deck-scenegraph-tone-mapping-neutral-light (the light blue is the material's own base colour) and deck-scenegraph-tone-mapping-bright-light (clipping). The Khronos screenshot comes from a viewer with an HDR environment, exposure and a tone mapper; its lighting cannot be reproduced here, so this pair does not isolate tone mapping.",
+  "review": "Observation on master, no fix. NegativeScaleTest with this project's default lights (white ambient 1, one directional light of intensity 2) and a uniform grey environment (0.6), beside the model's Khronos screenshot; compare colours only. Master: light-blue background (sRGB about 100, 132, 229) and white labels (255). Reference: navy background (about 9, 46, 124) and grey-blue labels. The red X in the 'back' column on WebGL and the missing left sphere column on WebGPU are separate issues (deck-material-pipeline-parameters, luma-webgpu-shared-mesh)."
+}

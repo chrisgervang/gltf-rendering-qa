@@ -1,0 +1,62 @@
+{
+  "id": "deck-ibl-up-axis",
+  "title": "ScenegraphLayer: image-based lighting sampled with Z-up vectors in a map view (GLSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "map",
+    "longitude": -122.375,
+    "latitude": 37.75,
+    "zoom": 11.5,
+    "pitch": 60,
+    "bearing": 0
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "sky-ground",
+    "sky": [
+      1,
+      0,
+      0
+    ],
+    "ground": [
+      0,
+      1,
+      0
+    ]
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "notes": "Zoom 11.5 keeps deck.gl out of its offset projection mode. At zoom 12 and above, WebGL master's PBR view vector is also wrong (deck-pbr-view-vector), so the reflections are wrong in before and after alike for that reason and the comparison is not readable. The fix converts from Z up unconditionally: in a Y-up orbit view master is already right and the fix turns the environment the wrong way (deck-ibl-up-axis-orbit-view). The conversion belongs where the frame is known (a geospatial view, or an up-axis input), not in every ScenegraphLayer draw.",
+  "review": "WebGL, MapView at zoom 11.5 and pitch 60, EnvironmentTest standing upright and facing south (toward the camera), lit only by a synthetic environment that is red above the horizon and green below. Expected (after): every sphere is red on top and green underneath; the mirror spheres (top row) reflect a red sky over green ground with the horizon a little below their middle, as the same model does on master in a Y-up orbit view (deck-ibl-up-axis-orbit-view, before). Before: the camera-facing side of every sphere is green and the red is pushed out to the rims, because the environment's +Y (up) is looked up with deck.gl's +Y, which points north. WebGPU does not change (its WGSL is deck-ibl-up-axis-wgsl)."
+}

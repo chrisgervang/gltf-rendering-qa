@@ -1,0 +1,59 @@
+{
+  "id": "deck-scenegraph-tone-mapping-bright-light",
+  "title": "ScenegraphLayer: PBR output under a bright directional light clips without exposure or tone mapping (observation, no fix)",
+  "repo": "deck.gl",
+  "branch": null,
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": [
+      {
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "intensity": 8,
+        "direction": [
+          0.3,
+          -0.3,
+          -1
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.3,
+      0.3,
+      0.3
+    ]
+  },
+  "reference": "screenshot/screenshot-large.jpg",
+  "compareBackends": true,
+  "review": "Observation on master, no fix. One directional light of intensity 8 from the front and a dim uniform environment (0.3). The output is pow(c, 1/2.2) of the linear colour, clamped per channel: the background's blue channel saturates at 255 while red and green keep rising, so the navy material turns pale cyan (about 138, 183, 255), and the white sphere and labels flatten at the clamp. There is no exposure setting to bring the scene back into range."
+}

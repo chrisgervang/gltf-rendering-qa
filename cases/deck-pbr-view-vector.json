@@ -1,0 +1,42 @@
+{
+  "id": "deck-pbr-view-vector",
+  "title": "ScenegraphLayer: PBR view vector in the offset projection mode on WebGL",
+  "repo": "deck.gl",
+  "model": "MetalRoughSpheres/glTF-Binary/MetalRoughSpheres.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "map",
+    "longitude": -122.375,
+    "latitude": 37.75,
+    "zoom": 20,
+    "pitch": 0,
+    "bearing": 0
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      0
+    ],
+    "sizeScale": 3
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "compareBackends": true,
+  "notes": "The coordinates (-122.375, 37.75) are exactly representable in float32. At -122.4194, 37.7749 the WebGPU render sits about 5 px right and 3 px up of the WebGL one at this zoom, which makes the WebGL/WebGPU comparison noisy; with float32-exact coordinates the two line up (rmseBackends after about 0.005). That shift looks like a separate WebGPU issue with the low part of 64-bit instance positions; not investigated.",
+  "review": "WebGL, MapView at zoom 20 (deck.gl's offset projection mode), MetalRoughSpheres lying flat and seen from straight above, one directional light from the upper left (west, north and up) and a uniform grey environment. Expected (WebGPU on master, and after): each sphere has one small highlight toward its upper left, the smoother the sharper. Before: the highlights are smeared into streaks across the spheres, because the GLSL view vector runs from deck.gl's world origin instead of from the surface to the camera. WebGPU does not change."
+}

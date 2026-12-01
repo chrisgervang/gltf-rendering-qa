@@ -1,0 +1,598 @@
+{
+  "case": "luma-pbr-map-enabled-flags",
+  "title": "shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled",
+  "repo": "luma.gl",
+  "model": "DamagedHelmet/glTF-Binary/DamagedHelmet.glb",
+  "review": "DamagedHelmet with materialProps setting baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled to false on its one material. Expected (after): a plain white helmet (base colour factor 1, metallic and roughness factors 1, interpolated normals) that keeps its occlusion and emissive maps, whose flags stay true. Before: the helmet is drawn with every map, as if the flags were true. Both backends.",
+  "generatedAt": "2026-12-01T01:30:02.071Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.37",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-pbr-map-enabled-flags",
+        "branch": "qa/luma-pbr-map-enabled-flags",
+        "commit": "0b80ada4df03e1584eaffdcfb59e8a88e025d7fa",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:49864/?case=luma-pbr-map-enabled-flags&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9474585652351379,
+                -0.9009741463205366,
+                -1.1871552888746546
+              ],
+              [
+                0.9424954056739807,
+                0.9009952370548191,
+                0.8128453411628411
+              ]
+            ],
+            "center": [
+              -0.0024815797805786133,
+              0.000010545367141179263,
+              -0.18715497385590663
+            ],
+            "size": [
+              1.8899539709091187,
+              1.8019693833753556,
+              2.000000630037496
+            ],
+            "radius": 1.6446141029834087,
+            "recommendedOrbitDistance": 1.9918590561769574
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "materialsWithCaseProps": [
+            {
+              "material": "Material_MR",
+              "props": {
+                "baseColorMapEnabled": false,
+                "normalMapEnabled": false,
+                "metallicRoughnessMapEnabled": false
+              }
+            }
+          ],
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "(default)": 1
+            },
+            "depthWriteEnabled": {
+              "(default)": 1
+            },
+            "depthCompare": {
+              "(default)": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-pbr-map-enabled-flags/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:49867/?case=luma-pbr-map-enabled-flags&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9474585652351379,
+                -0.9009741463205366,
+                -1.1871552888746546
+              ],
+              [
+                0.9424954056739807,
+                0.9009952370548191,
+                0.8128453411628411
+              ]
+            ],
+            "center": [
+              -0.0024815797805786133,
+              0.000010545367141179263,
+              -0.18715497385590663
+            ],
+            "size": [
+              1.8899539709091187,
+              1.8019693833753556,
+              2.000000630037496
+            ],
+            "radius": 1.6446141029834087,
+            "recommendedOrbitDistance": 1.9918590561769574
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "materialsWithCaseProps": [
+            {
+              "material": "Material_MR",
+              "props": {
+                "baseColorMapEnabled": false,
+                "normalMapEnabled": false,
+                "metallicRoughnessMapEnabled": false
+              }
+            }
+          ],
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "(default)": 1
+            },
+            "depthWriteEnabled": {
+              "(default)": 1
+            },
+            "depthCompare": {
+              "(default)": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-pbr-map-enabled-flags/webgl-after.png"
+      },
+      "rmse": 0.117958
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:49864/?case=luma-pbr-map-enabled-flags&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9474585652351379,
+                -0.9009741463205366,
+                -1.1871552888746546
+              ],
+              [
+                0.9424954056739807,
+                0.9009952370548191,
+                0.8128453411628411
+              ]
+            ],
+            "center": [
+              -0.0024815797805786133,
+              0.000010545367141179263,
+              -0.18715497385590663
+            ],
+            "size": [
+              1.8899539709091187,
+              1.8019693833753556,
+              2.000000630037496
+            ],
+            "radius": 1.6446141029834087,
+            "recommendedOrbitDistance": 1.9918590561769574
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "materialsWithCaseProps": [
+            {
+              "material": "Material_MR",
+              "props": {
+                "baseColorMapEnabled": false,
+                "normalMapEnabled": false,
+                "metallicRoughnessMapEnabled": false
+              }
+            }
+          ],
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-pbr-map-enabled-flags/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:49867/?case=luma-pbr-map-enabled-flags&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.9474585652351379,
+                -0.9009741463205366,
+                -1.1871552888746546
+              ],
+              [
+                0.9424954056739807,
+                0.9009952370548191,
+                0.8128453411628411
+              ]
+            ],
+            "center": [
+              -0.0024815797805786133,
+              0.000010545367141179263,
+              -0.18715497385590663
+            ],
+            "size": [
+              1.8899539709091187,
+              1.8019693833753556,
+              2.000000630037496
+            ],
+            "radius": 1.6446141029834087,
+            "recommendedOrbitDistance": 1.9918590561769574
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "materialsWithCaseProps": [
+            {
+              "material": "Material_MR",
+              "props": {
+                "baseColorMapEnabled": false,
+                "normalMapEnabled": false,
+                "metallicRoughnessMapEnabled": false
+              }
+            }
+          ],
+          "canvas": {
+            "width": 800,
+            "height": 600,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/luma-pbr-map-enabled-flags/webgpu-after.png"
+      },
+      "rmse": 0.118764
+    }
+  },
+  "rmseBackends": {
+    "before": 0.013151,
+    "after": 0.00560534
+  }
+}

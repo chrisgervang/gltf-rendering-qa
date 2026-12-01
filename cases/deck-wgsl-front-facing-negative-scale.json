@@ -1,0 +1,38 @@
+{
+  "id": "deck-wgsl-front-facing-negative-scale",
+  "title": "ScenegraphLayer: WGSL front-facing fix on double-sided materials under mirrored nodes, luma.gl master",
+  "repo": "deck.gl",
+  "branch": "qa/deck-wgsl-front-facing",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "notes": "Not a defect of the deck.gl change itself: it makes WebGPU behave like WebGL, and both need luma.gl's mirrored-node front-face fix.",
+  "review": "Side effect on luma.gl master, WebGPU: NegativeScaleTest's spheres are double-sided and the white one is drawn under a node with scale -1. Before (pbr_frontFacing always true) the mirrored white sphere is lit correctly, by accident. After, front_facing is false on its outward faces (the winding is reversed and luma.gl master keeps counter-clockwise front faces), so its normal is flipped and it turns flat grey, as it already is on WebGL master. The left sphere column is missing on WebGPU on luma.gl master (separate issue, luma-webgpu-shared-mesh)."
+}

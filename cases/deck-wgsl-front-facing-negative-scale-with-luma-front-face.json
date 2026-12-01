@@ -1,0 +1,41 @@
+{
+  "id": "deck-wgsl-front-facing-negative-scale-with-luma-front-face",
+  "title": "ScenegraphLayer: WGSL front-facing fix on double-sided materials under mirrored nodes, with luma.gl clockwise front faces",
+  "repo": "deck.gl",
+  "branch": "qa/deck-wgsl-front-facing",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "base": {
+    "luma.gl": "qa/luma-mirrored-node-front-face"
+  },
+  "notes": "See also luma-mirrored-node-front-face-with-deck-wgsl-front-facing, the same pair from the luma.gl side.",
+  "review": "The same with luma.gl's qa/luma-mirrored-node-front-face (clockwise front faces under mirrored nodes, stacked on qa/luma-webgpu-shared-mesh) in both variants: both sphere columns are lit the same way before and after, and the deck.gl change makes no visible difference on WebGPU (RMSE at noise level). The two fixes compose."
+}
