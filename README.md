@@ -52,6 +52,8 @@ npm run qa                                   # every case in cases/
 npm run qa -- --case <id> [--case <id2>]     # some cases
 npm run qa -- --case <id> --backend webgpu   # one backend
 npm run qa -- --headed                       # a visible Chrome window (not needed on this Mac)
+npm run qa -- --case <id> --measure          # also time the case's `measure` (see Timing)
+npm run qa -- --case <id> --measure --rounds 1   # with fewer timing rounds than the case asks for
 npm run serve -- --case <id> --variant after # serve the page by hand; prints a URL per backend
 ```
 
@@ -148,6 +150,8 @@ One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal ca
 | `deviceProps` | no | Per backend, spread into Deck's `deviceProps`: `{"webgpu": {"createCanvasContext": {"samples": 4}}}` |
 | `loadOptions` | no | loaders.gl options, spread over the defaults: `{"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}` |
 | `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
+| `changeAfterSettle` | no | Values an application changes on a scene that has already drawn: `{"materialProps": [...], "lighting": {...}}`, same shapes as `materialProps` and `lighting`. Applied after the settle frames, followed by `settleFrames` more frames before capture; `info.changedAfterSettle` in `result.json` records what was set. For fixes that cache uniform uploads: a change the fix fails to upload shows as a difference |
+| `measure` | no | CPU time per frame, taken only with `--measure` (see Timing): `{"frames": 100, "warmup": 20, "rounds": 5, "profile": false}`. `frames` and `warmup` are the page's, `rounds` and `profile` the runner's |
 | `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
 | `cropScale` | no | Integer: the cropped images are enlarged this many times without smoothing, so single pixels (edges, speckle) are visible. Default 1. `rmseCrop` is unchanged by it |
 | `reference` | no | An image in the model's folder, for example `"screenshot/screenshot_large.jpg"` (a Khronos screenshot): also writes `<backend>-reference-sheet.png`, before \| after \| reference, each scaled to the canvas height. The screenshot's camera and lighting are the Khronos viewer's, not the case's |
@@ -182,6 +186,38 @@ If the fix needs a model folder that is not checked out, add it to `versions.jso
 | `<backend>-reference-sheet.png` | Before, after and the case's `reference` image side by side |
 | `backends-<variant>-sheet.png` | WebGL and WebGPU side by side, for `compareBackends` |
 | `result.json` | RMSE per backend (`magick compare -metric RMSE`, normalised 0 to 1), commits of every library per variant, browser, GPU, page diagnostics and console messages |
+| `timing.json` | With `--measure`: milliseconds per frame for every round and variant, the summary per backend, load averages, commits; with `profile`, the CPU profile summary. Written only by a `--measure` run, so image runs leave it alone |
+| `<backend>-<variant>.cpuprofile` | With `measure.profile`: the last round's V8 CPU profile, loadable in Chrome DevTools (Performance panel) |
+
+## Timing
+
+`window.qa.measure({frames, warmup})` times forced redraws once the page is ready: for each frame
+it waits until the GPU has finished the previous one (a `fenceSync` on WebGL,
+`queue.onSubmittedWorkDone()` on WebGPU), starts a new task, and times `deck.redraw()` alone with
+`performance.now()`. The figure is the main-thread cost of one frame (deck.gl and luma.gl work,
+WebGL calls or WebGPU encoding and submission), independent of `requestAnimationFrame` and of GPU
+back-pressure. The first `warmup` frames are not kept. It returns the median, quartiles, minimum,
+maximum and mean, the samples, `drawsPerFrame` (ModelNode visits in one traversal of every
+layer's scene, the draws ScenegraphLayer issues) and `otherRedraws`, the redraws deck.gl did on
+its own while measuring (0 when nothing else invalidated the scene).
+
+With `--measure`, the runner first draws the case as usual, then for each backend runs `rounds`
+rounds of before then after (A, B, A, B, ...), each in a fresh page, and writes `timing.json`:
+per round the page result and the load averages around it; per backend the median of the round
+medians, the round medians, the pooled quartiles and `afterOverBefore`. It refuses to time while
+another `scripts/qa.mjs` or a headless Chrome with this project's profile prefix is running, and
+records any that start during the run (`otherQaActivity`). It cannot see other load on the machine;
+the load averages in `timing.json` are the only record of it. `performance.now()` is coarsened to
+0.1 ms in a page that is not cross-origin isolated, which matters only for frames well under 1 ms.
+
+With `"profile": true`, the V8 sampling profiler (DevTools Profiler domain, 100 µs interval) runs
+around each round's measurement. `timing.json` then lists, per backend and variant, self and
+inclusive time per function, counting only samples inside deck.gl's `Deck.redraw` and summed over
+the rounds, as milliseconds and as a share of that redraw time; the top functions overall and the
+top deck.gl and luma.gl functions. Functions are named by the script Vite served: file paths are
+the library sources, line numbers are those of the transformed script and can differ from the
+TypeScript source by a few lines. Profiling slows the frames; read the milliseconds of a profiled
+run as relative.
 
 Noise: two runs of the same case give byte-identical WebGL images; WebGPU images differ in about 15
 pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no change.

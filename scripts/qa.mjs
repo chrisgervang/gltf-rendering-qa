@@ -13,6 +13,8 @@
 //   npm run qa -- --case <id> [--case <id2>]    some cases
 //   npm run qa -- --case <id> --backend webgpu  one backend
 //   npm run qa -- --headed                      a visible Chrome window instead of headless
+//   npm run qa -- --case <id> --measure         also time the case's `measure` (timing.json)
+//   npm run qa -- --case <id> --measure --rounds 1   override the case's number of timing rounds
 //
 // Chrome is the installed /Applications/Google Chrome.app, driven by puppeteer-core with a
 // throwaway profile. Each variant gets its own Vite server (scripts/server.mjs); nothing in
@@ -20,7 +22,7 @@
 
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
-import {tmpdir} from 'node:os';
+import {cpus, loadavg, tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import puppeteer from 'puppeteer-core';
 import {ROOT} from './aliases.mjs';
@@ -37,6 +39,8 @@ const values = name => argv.flatMap((a, i) => (a === `--${name}` && argv[i + 1] 
 const caseIds = values('case').length ? values('case') : listCaseIds();
 const onlyBackends = values('backend');
 const headed = argv.includes('--headed');
+const measure = argv.includes('--measure');
+const roundsOverride = Number(values('rounds')[0]) || undefined;
 
 function magick(args) {
   const {status, stdout, stderr, error} = spawnSync('magick', args, {encoding: 'utf8'});
@@ -104,6 +108,209 @@ async function capture(browser, url, size) {
   } finally {
     await page.close();
   }
+}
+
+/**
+ * Loads the page and runs window.qa.measure() (forced redraws, main-thread ms per frame). With
+ * `profile`, the V8 sampling profiler (Chrome DevTools Profiler domain) runs around the measurement.
+ */
+async function measurePage(browser, url, size, profile) {
+  const page = await browser.newPage();
+  try {
+    await page.setViewport({width: size[0] + 40, height: size[1] + 120, deviceScaleFactor: 1});
+    await page.goto(url, {waitUntil: 'load'});
+    await page.waitForFunction(() => window.qa && window.qa.state !== 'loading', {timeout: Number(process.env.QA_TIMEOUT_MS) || 120_000, polling: 100});
+    const state = await page.evaluate(() => ({state: window.qa.state, error: window.qa.error, device: window.qa.info.device?.type}));
+    if (state.state !== 'ready') return {error: `${state.state}: ${state.error}`};
+    let session;
+    if (profile) {
+      session = await page.createCDPSession();
+      await session.send('Profiler.enable');
+      await session.send('Profiler.setSamplingInterval', {interval: PROFILE_INTERVAL_US});
+      await session.send('Profiler.start');
+    }
+    const times = await page.evaluate(() => window.qa.measure());
+    const result = {device: state.device, ...times};
+    if (session) result.cpuProfile = (await session.send('Profiler.stop')).profile;
+    return result;
+  } finally {
+    await page.close();
+  }
+}
+
+const PROFILE_INTERVAL_US = 100;
+
+/**
+ * Self and inclusive time per function from V8 CPU profiles, counting only samples taken inside
+ * deck.gl's Deck.redraw (the forced redraws). `fileOf(url)` turns a script URL into
+ * {repo, file}; functions are keyed by name, file and line of the served (transformed) script.
+ */
+function summarizeProfiles(profiles, fileOf, top = 25) {
+  const functions = new Map();
+  let redrawMs = 0;
+  let sampledMs = 0;
+  for (const profile of profiles) {
+    const byId = new Map(profile.nodes.map(node => [node.id, node]));
+    const parent = new Map();
+    for (const node of profile.nodes) for (const child of node.children ?? []) parent.set(child, node.id);
+    const keyOf = new Map();
+    for (const node of profile.nodes) {
+      const {functionName, url, lineNumber} = node.callFrame;
+      const {repo, file} = fileOf(url);
+      const name = functionName || '(anonymous)';
+      const key = `${name} ${file}:${lineNumber + 1}`;
+      if (!functions.has(key)) functions.set(key, {function: name, repo, file, line: url ? lineNumber + 1 : undefined, selfMs: 0, totalMs: 0});
+      keyOf.set(node.id, key);
+    }
+    const isRedraw = node => node.callFrame.functionName === 'redraw' && /deck\.gl\/modules\/core\/src\/lib\/deck\.ts$/.test(fileOf(node.callFrame.url).file);
+    for (let i = 0; i < profile.samples.length; i++) {
+      const ms = (profile.timeDeltas[i + 1] ?? 0) / 1000;
+      sampledMs += ms;
+      const stack = [];
+      let underRedraw = false;
+      for (let id = profile.samples[i]; id !== undefined; id = parent.get(id)) {
+        stack.push(id);
+        if (isRedraw(byId.get(id))) underRedraw = true;
+      }
+      if (!underRedraw) continue;
+      redrawMs += ms;
+      functions.get(keyOf.get(stack[0])).selfMs += ms;
+      for (const key of new Set(stack.map(id => keyOf.get(id)))) functions.get(key).totalMs += ms;
+    }
+  }
+  const round = x => Math.round(x * 100) / 100;
+  const rows = [...functions.values()].map(f => ({...f, selfMs: round(f.selfMs), selfPct: round((100 * f.selfMs) / redrawMs), totalMs: round(f.totalMs), totalPct: round((100 * f.totalMs) / redrawMs)}));
+  const byRepoSelf = {};
+  for (const f of functions.values()) byRepoSelf[f.repo] = round((byRepoSelf[f.repo] ?? 0) + f.selfMs);
+  const library = rows.filter(f => ['deck.gl', 'luma.gl'].includes(f.repo));
+  return {
+    profiles: profiles.length,
+    samplingIntervalUs: PROFILE_INTERVAL_US,
+    sampledMs: round(sampledMs),
+    redrawMs: round(redrawMs),
+    selfMsByRepo: byRepoSelf,
+    topSelf: rows.filter(f => f.selfMs > 0).sort((a, b) => b.selfMs - a.selfMs).slice(0, top),
+    topSelfDeckLuma: library.filter(f => f.selfMs > 0).sort((a, b) => b.selfMs - a.selfMs).slice(0, top),
+    topInclusiveDeckLuma: library.sort((a, b) => b.totalMs - a.totalMs).slice(0, top)
+  };
+}
+
+/** Other runs of this project that would disturb a timing: runners, and headless Chromes with this project's profile prefix. */
+function otherQaActivity(ownProfile) {
+  const {stdout} = spawnSync('ps', ['-Ao', 'pid=,args='], {encoding: 'utf8'});
+  return stdout
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => {
+      const [pid, exe, script] = line.split(/\s+/);
+      if (Number(pid) === process.pid) return false;
+      if (/(^|\/)node$/.test(exe) && /(^|\/)scripts\/qa\.mjs$/.test(script ?? '')) return true;
+      return /--user-data-dir=\S*gltf-rendering-qa-chrome-/.test(line) && !line.includes(ownProfile) && !/--type=/.test(line);
+    })
+    .map(line => line.slice(0, 160));
+}
+
+/** Median, spread and per-round medians of each variant's frame times, and the after/before ratio of the medians. */
+function summarizeRounds(rounds, variants) {
+  const median = xs => {
+    const s = [...xs].sort((a, b) => a - b);
+    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+  };
+  const round = x => Math.round(x * 1000) / 1000;
+  const summary = {};
+  for (const variant of variants) {
+    const ok = rounds.map(r => r[variant]).filter(m => m && !m.error);
+    if (!ok.length) continue;
+    const roundMedians = ok.map(m => m.ms.median);
+    const pooled = ok.flatMap(m => m.samples).sort((a, b) => a - b);
+    const at = q => pooled[Math.round(q * (pooled.length - 1))];
+    summary[variant] = {
+      rounds: ok.length,
+      framesPerRound: ok[0].frames,
+      drawsPerFrame: ok[0].drawsPerFrame,
+      medianOfRoundMedians: round(median(roundMedians)),
+      roundMedians,
+      pooled: {median: round(median(pooled)), p25: round(at(0.25)), p75: round(at(0.75)), min: round(pooled[0]), max: round(pooled[pooled.length - 1])}
+    };
+  }
+  if (summary.before && summary.after) summary.afterOverBefore = round(summary.after.medianOfRoundMedians / summary.before.medianOfRoundMedians);
+  return summary;
+}
+
+/**
+ * --measure: for each backend, `rounds` rounds of before then after (interleaved), each in a
+ * fresh page, written to results/<id>/timing.json; with `profile`, also a CPU profile summary
+ * and the last round's raw profile per variant (<backend>-<variant>.cpuprofile). Refuses to start
+ * while another run of this project is going.
+ */
+async function runTiming(browser, c, servers, variants, backends, result, outDir) {
+  const spec = c.measure;
+  const rounds = roundsOverride ?? spec.rounds ?? 5;
+  const other = otherQaActivity(profileDir);
+  if (other.length) {
+    console.error(`  timing not taken: another run of this project is going:\n    ${other.join('\n    ')}`);
+    return false;
+  }
+  const round2 = x => Math.round(x * 100) / 100;
+  const checkoutPaths = Object.values(result.variants).flatMap(checkouts => Object.entries(checkouts).map(([repo, {path}]) => [path, repo]));
+  const fileOf = url => {
+    if (!url) return {repo: 'native', file: ''};
+    let path;
+    try {
+      const {pathname} = new URL(url);
+      path = decodeURIComponent(pathname.startsWith('/@fs/') ? pathname.slice(4) : resolve(ROOT, '.' + pathname));
+    } catch {
+      return {repo: 'other', file: url};
+    }
+    const rel = path.startsWith(ROOT + '/') ? path.slice(ROOT.length + 1) : path;
+    const match = checkoutPaths.find(([prefix]) => rel.startsWith(prefix + '/'));
+    if (match) return {repo: match[1], file: match[1] + rel.slice(match[0].length)};
+    if (rel.includes('node_modules/.vite/')) return {repo: 'npm', file: rel.replace(/^.*node_modules\/\.vite\/[^/]+\/deps\//, 'deps/')};
+    return {repo: 'other', file: rel};
+  };
+  const timing = {
+    case: c.id,
+    title: c.title,
+    model: c.model,
+    generatedAt: new Date().toISOString(),
+    browser: result.browser,
+    machine: {cpus: cpus().length, cpu: cpus()[0]?.model, loadavgAtStart: loadavg().map(round2)},
+    spec: {rounds, ...spec},
+    variants: result.variants,
+    backends: {}
+  };
+  for (const backend of backends) {
+    const entry = (timing.backends[backend] = {rounds: []});
+    const profiles = Object.fromEntries(variants.map(v => [v, []]));
+    for (let r = 0; r < rounds; r++) {
+      const row = {loadavgBefore: loadavg().map(round2), otherQaActivity: otherQaActivity(profileDir)};
+      for (const variant of variants) {
+        const url = `${servers[variant].url}?case=${encodeURIComponent(c.id)}&backend=${backend}&variant=${variant}`;
+        const m = await measurePage(browser, url, c.size, spec.profile).catch(error => ({error: error.message}));
+        if (m.cpuProfile) profiles[variant].push(m.cpuProfile);
+        delete m.cpuProfile;
+        if (m.device && m.device !== backend) m.error = `asked for ${backend}, got a ${m.device} device`;
+        row[variant] = m;
+        console.log(`  ${backend} timing ${r + 1}/${rounds} ${variant}: ${m.error ?? `median ${m.ms.median} ms (p25 ${m.ms.p25}, p75 ${m.ms.p75}), ${m.drawsPerFrame} draws/frame, ${m.otherRedraws} other redraws`}`);
+      }
+      row.loadavgAfter = loadavg().map(round2);
+      entry.rounds.push(row);
+    }
+    entry.summary = summarizeRounds(entry.rounds, variants);
+    const s = entry.summary;
+    console.log(`  ${backend} timing: ${variants.map(v => s[v] && `${v} ${s[v].medianOfRoundMedians} ms (rounds ${Math.min(...s[v].roundMedians)}-${Math.max(...s[v].roundMedians)})`).join(', ')}${s.afterOverBefore ? `, after/before ${s.afterOverBefore}` : ''}`);
+    if (spec.profile) {
+      entry.profile = {};
+      for (const v of variants) {
+        if (!profiles[v].length) continue;
+        entry.profile[v] = summarizeProfiles(profiles[v], fileOf);
+        writeFileSync(join(outDir, `${backend}-${v}.cpuprofile`), JSON.stringify(profiles[v].at(-1)));
+      }
+    }
+  }
+  timing.machine.loadavgAtEnd = loadavg().map(round2);
+  writeFileSync(join(outDir, 'timing.json'), JSON.stringify(timing, null, 2) + '\n');
+  return true;
 }
 
 const short = checkout => `${checkout.branch} ${checkout.commit.slice(0, 9)}${checkout.dirty ? ' (dirty)' : ''}`;
@@ -189,6 +396,8 @@ async function runCase(browser, c) {
       }
       console.log(`  webgl vs webgpu: ${Object.entries(result.rmseBackends).map(([v, value]) => `${v} RMSE ${value.toFixed(5)}`).join(', ')}`);
     }
+    if (c.measure && !measure) console.log('  timing: skipped (pass --measure)');
+    if (c.measure && measure) result.timingTaken = await runTiming(browser, c, servers, variants, backends, result, outDir);
   } finally {
     await Promise.all(Object.values(servers).map(s => s.stop()));
     writeFileSync(join(outDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
@@ -197,8 +406,8 @@ async function runCase(browser, c) {
 }
 
 const cases = caseIds.map(loadCase);
-const profile = mkdtempSync(join(tmpdir(), 'gltf-rendering-qa-chrome-'));
-const browser = await puppeteer.launch({executablePath: CHROME, headless: !headed, userDataDir: profile, args: CHROME_ARGS, defaultViewport: null});
+const profileDir = mkdtempSync(join(tmpdir(), 'gltf-rendering-qa-chrome-'));
+const browser = await puppeteer.launch({executablePath: CHROME, headless: !headed, userDataDir: profileDir, args: CHROME_ARGS, defaultViewport: null});
 let failed = 0;
 try {
   for (const c of cases) {
@@ -210,9 +419,10 @@ try {
         console.error(`  ${backend}: no comparison (see results/${c.id}/result.json)`);
       }
     }
+    if (result.timingTaken === false) failed++;
   }
 } finally {
   await browser.close();
-  rmSync(profile, {recursive: true, force: true});
+  rmSync(profileDir, {recursive: true, force: true});
 }
 process.exit(failed ? 1 : 0);

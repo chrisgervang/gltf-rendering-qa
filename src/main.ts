@@ -55,6 +55,10 @@ type CaseFile = {
   deviceProps?: Record<string, Record<string, unknown>>;
   loadOptions?: Record<string, unknown>;
   settleFrames?: number;
+  /** Applied once the scene has settled, followed by settleFrames more frames before capture. */
+  changeAfterSettle?: {materialProps?: MaterialPropsRule[]; lighting?: {ambient?: Light; directional?: Light[]}};
+  /** For window.qa.measure(): frames timed after `warmup` untimed ones. `rounds` and `profile` are the runner's. */
+  measure?: {frames?: number; warmup?: number; rounds?: number; profile?: boolean};
 };
 
 const SETTLE_FRAMES = 8;
@@ -87,6 +91,9 @@ const qa = {
   build: __QA_BUILD__,
   info: {} as Record<string, unknown>,
   capture: (): string => {
+    throw new Error('not ready');
+  },
+  measure: (_options?: {frames?: number; warmup?: number}): Promise<FrameTimes> => {
     throw new Error('not ready');
   }
 };
@@ -265,6 +272,8 @@ async function run(c: CaseFile) {
   /** Layers (main, then extraLayers) whose first draw has not happened yet. */
   const awaitingFirstDraw = new Set<string>();
   const scenegraphRoots = new Map<string, Scene>();
+  /** The lighting effect first; changeAfterSettle replaces it. */
+  const effects: unknown[] = [lightingEffect(c), ...shadowMapEffects(c)];
 
   const deck: Deck = new Deck({
     parent: sceneEl,
@@ -280,7 +289,7 @@ async function run(c: CaseFile) {
     initialViewState: viewState,
     controller: interactive,
     layers: [],
-    effects: [lightingEffect(c), ...shadowMapEffects(c)],
+    effects,
     onDeviceInitialized: device => {
       qa.info.device = {type: device.type, info: device.info};
       const handle = (device as unknown as {handle?: EventTarget}).handle;
@@ -345,21 +354,39 @@ async function run(c: CaseFile) {
     deck.setProps({layers});
 
     // Wait for the first draw, then draw a few more frames so every pipeline and texture is in use.
-    await new Promise<void>((resolve, reject) => {
-      let settled = 0;
-      const started = performance.now();
-      const tick = () => {
-        if (qa.state === 'error') return reject(new Error(qa.error ?? 'error'));
-        if (performance.now() - started > 60_000) return reject(new Error('no first draw within 60 s'));
-        if (!awaitingFirstDraw.size) {
-          deck.redraw('qa-settle');
-          settled++;
-        }
-        if (settled >= (c.settleFrames ?? SETTLE_FRAMES)) return resolve();
+    const settle = () =>
+      new Promise<void>((resolve, reject) => {
+        let settled = 0;
+        const started = performance.now();
+        const tick = () => {
+          if (qa.state === 'error') return reject(new Error(qa.error ?? 'error'));
+          if (performance.now() - started > 60_000) return reject(new Error('no first draw within 60 s'));
+          if (!awaitingFirstDraw.size) {
+            deck.redraw('qa-settle');
+            settled++;
+          }
+          if (settled >= (c.settleFrames ?? SETTLE_FRAMES)) return resolve();
+          requestAnimationFrame(tick);
+        };
         requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
+      });
+    await settle();
+
+    // changeAfterSettle: values an application changes on a scene that has already drawn.
+    const change = c.changeAfterSettle;
+    if (change) {
+      const record: Record<string, unknown> = {};
+      if (change.materialProps?.length) {
+        record.materialProps = [...scenegraphRoots.values()].map(root => applyMaterialProps(root, change.materialProps!));
+      }
+      if (change.lighting) {
+        effects[0] = lightingEffect({...c, lighting: change.lighting});
+        deck.setProps({effects: [...effects]});
+        record.lighting = change.lighting;
+      }
+      qa.info.changedAfterSettle = record;
+      await settle();
+    }
 
     const canvas = sceneEl.querySelector('canvas')!;
     qa.info.canvas = {width: canvas.width, height: canvas.height, devicePixelRatio: window.devicePixelRatio};
@@ -380,11 +407,91 @@ async function run(c: CaseFile) {
       ctx.drawImage(canvas, 0, 0);
       return out.toDataURL('image/png');
     };
+    qa.measure = options => measureFrames(deck, device, scenegraphRoots, {...c.measure, ...options});
     if (qa.state !== 'error') {
       qa.state = 'ready';
       setStatus(interactive ? 'interactive: drag to move the camera; the view state shows here' : '');
     }
   }
+}
+
+/** Main-thread milliseconds per forced redraw, from window.qa.measure(). */
+type FrameTimes = {
+  frames: number;
+  warmup: number;
+  /** ModelNode visits in one traversal of every layer's scene: the draws ScenegraphLayer issues per frame. */
+  drawsPerFrame: number;
+  ms: {median: number; p25: number; p75: number; min: number; max: number; mean: number};
+  /** Redraws deck.gl did on its own during the measurement (expected 0). */
+  otherRedraws: number;
+  samples: number[];
+};
+
+/**
+ * Times `frames` forced redraws after `warmup` untimed ones. Each frame waits until the GPU has
+ * finished the previous one (a fence on WebGL, onSubmittedWorkDone on WebGPU), starts in a new
+ * task, and times deck.redraw() alone, so the figure is the main-thread cost of one frame and does
+ * not depend on requestAnimationFrame or on GPU back-pressure.
+ */
+async function measureFrames(
+  deck: Deck,
+  device: {type: string},
+  roots: Map<string, Scene>,
+  {frames = 60, warmup = 10}: {frames?: number; warmup?: number}
+): Promise<FrameTimes> {
+  let drawsPerFrame = 0;
+  for (const root of roots.values()) root.traverse(node => void (node instanceof ModelNode && drawsPerFrame++));
+  // Counts every draw deck.gl does while measuring, to report any it did on its own.
+  const internals = deck as unknown as {_drawLayers: (...args: unknown[]) => unknown};
+  const drawLayers = internals._drawLayers;
+  let drawn = 0;
+  internals._drawLayers = function (this: unknown, ...args: unknown[]) {
+    drawn++;
+    return drawLayers.apply(this, args);
+  };
+  const nextTask = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+  const gpuIdle = async () => {
+    if (device.type === 'webgpu') {
+      await (device as unknown as {handle: GPUDevice}).handle.queue.onSubmittedWorkDone();
+      return;
+    }
+    const gl = (device as unknown as {gl: WebGL2RenderingContext}).gl;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+    gl.flush();
+    // A fence's status only changes between tasks.
+    while (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise(resolve => setTimeout(resolve, 1));
+    gl.deleteSync(sync);
+  };
+  const samples: number[] = [];
+  for (let i = 0; i < warmup + frames; i++) {
+    await gpuIdle();
+    await nextTask();
+    const t0 = performance.now();
+    deck.redraw('qa-measure');
+    const t1 = performance.now();
+    if (i >= warmup) samples.push(t1 - t0);
+  }
+  await gpuIdle();
+  internals._drawLayers = drawLayers;
+  const otherRedraws = drawn - (warmup + frames);
+  const sorted = [...samples].sort((a, b) => a - b);
+  const at = (q: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
+  const round = (x: number) => Math.round(x * 1000) / 1000;
+  return {
+    frames,
+    warmup,
+    drawsPerFrame,
+    ms: {
+      median: round(at(0.5)),
+      p25: round(at(0.25)),
+      p75: round(at(0.75)),
+      min: round(sorted[0]),
+      max: round(sorted[sorted.length - 1]),
+      mean: round(samples.reduce((a, b) => a + b, 0) / samples.length)
+    },
+    otherRedraws,
+    samples: samples.map(round)
+  };
 }
 
 function roundAll(value: unknown): unknown {
