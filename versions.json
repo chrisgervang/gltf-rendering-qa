@@ -38,7 +38,8 @@
       "ClearCoatCarPaint",
       "EnvironmentTest",
       "NormalTangentMirrorTest",
-      "DamagedHelmet"
+      "DamagedHelmet",
+      "Box"
     ]
   }
 }
