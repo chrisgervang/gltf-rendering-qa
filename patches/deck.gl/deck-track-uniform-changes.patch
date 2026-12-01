@@ -1,0 +1,36 @@
+From 0b56cc6a2e70f34aa1d0b1500f6556c516931a00 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:42:57 -0800
+Subject: [PATCH] perf(mesh-layers): opt ScenegraphLayer's glTF models into
+ luma.gl uniform change tracking
+
+Passes trackUniformChanges: true in the model options that ScenegraphLayer
+gives createScenegraphsFromGLTF, which spreads them into each glTF model's
+props. The option comes from the luma.gl branch
+perf/skip-unchanged-uniform-uploads, built on visgl/luma.gl#3421. With it,
+a model uploads only the shader modules whose values changed through
+setProps() since its last draw. luma.gl without the option ignores the
+prop. For measurement only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..23138cc 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -500,6 +500,9 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+         bufferLayout:
+           this.state.columns?.getBufferLayouts() ?? this.getAttributeManager()!.getBufferLayouts(),
+         parameters,
++        // The layer sets its shader module props through setProps() only, so luma.gl may skip
++        // the modules whose values did not change since the last draw
++        trackUniformChanges: true,
+         ...this.getShaders()
+       },
+       // tangents are not supported
+-- 
+2.50.1
+

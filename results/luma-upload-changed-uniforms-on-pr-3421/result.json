@@ -3,8 +3,8 @@
   "title": "engine: upload only the shader modules whose uniforms changed, on top of luma.gl#3421, on CarConcept, 109 draws per frame",
   "repo": "luma.gl",
   "model": "CarConcept/glTF-Binary/CarConcept.glb",
-  "review": "Same picture before and after. timing.json: main-thread milliseconds per forced redraw, #3421 and #3421 with the fix, interleaved.",
-  "generatedAt": "2026-12-01T06:30:36.996Z",
+  "review": "The picture is the same before and after. timing.json holds the main-thread milliseconds per forced redraw for #3421 and for #3421 with the fix, interleaved.",
+  "generatedAt": "2026-12-01T17:53:24.137Z",
   "browser": {
     "version": "Chrome/158.0.8127.37",
     "mode": "headless",
@@ -60,7 +60,7 @@
   "backends": {
     "webgl": {
       "before": {
-        "url": "http://127.0.0.1:49885/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgl&variant=before",
+        "url": "http://127.0.0.1:55081/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgl&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -235,7 +235,7 @@
         "png": "results/luma-upload-changed-uniforms-on-pr-3421/webgl-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:49888/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgl&variant=after",
+        "url": "http://127.0.0.1:55106/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgl&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -403,8 +403,6 @@
         "console": [
           "debug: [vite] connecting...",
           "debug: [vite] connected.",
-          "debug: [vite] connecting...",
-          "debug: [vite] connected.",
           "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
           "debug: [vite] connecting...",
           "debug: [vite] connected.",
@@ -417,7 +415,7 @@
     },
     "webgpu": {
       "before": {
-        "url": "http://127.0.0.1:49885/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgpu&variant=before",
+        "url": "http://127.0.0.1:55081/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgpu&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -596,7 +594,7 @@
         "png": "results/luma-upload-changed-uniforms-on-pr-3421/webgpu-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:49888/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgpu&variant=after",
+        "url": "http://127.0.0.1:55106/?case=luma-upload-changed-uniforms-on-pr-3421&backend=webgpu&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -774,7 +772,7 @@
         ],
         "png": "results/luma-upload-changed-uniforms-on-pr-3421/webgpu-after.png"
       },
-      "rmse": 0.000301421
+      "rmse": 0.000211486
     }
   },
   "timingTaken": true

@@ -3,8 +3,8 @@
   "title": "engine: upload only the shader modules whose uniforms changed, on top of luma.gl#3421, on nine CarConcept layers, 981 draws per frame",
   "repo": "luma.gl",
   "model": "CarConcept/glTF-Binary/CarConcept.glb",
-  "review": "Same picture before and after. timing.json: main-thread milliseconds per forced redraw, #3421 and #3421 with the fix, interleaved.",
-  "generatedAt": "2026-12-01T06:44:18.027Z",
+  "review": "The picture is the same before and after. timing.json holds the main-thread milliseconds per forced redraw for #3421 and for #3421 with the fix, interleaved.",
+  "generatedAt": "2026-12-01T18:30:16.399Z",
   "browser": {
     "version": "Chrome/158.0.8127.37",
     "mode": "headless",
@@ -60,7 +60,7 @@
   "backends": {
     "webgl": {
       "before": {
-        "url": "http://127.0.0.1:51086/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgl&variant=before",
+        "url": "http://127.0.0.1:61981/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgl&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -1293,7 +1293,7 @@
         "png": "results/luma-upload-changed-uniforms-on-pr-3421-many-draws/webgl-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:51090/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgl&variant=after",
+        "url": "http://127.0.0.1:61985/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgl&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -2529,7 +2529,7 @@
     },
     "webgpu": {
       "before": {
-        "url": "http://127.0.0.1:51086/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgpu&variant=before",
+        "url": "http://127.0.0.1:61981/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgpu&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -3774,7 +3774,7 @@
         "png": "results/luma-upload-changed-uniforms-on-pr-3421-many-draws/webgpu-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:51090/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgpu&variant=after",
+        "url": "http://127.0.0.1:61985/?case=luma-upload-changed-uniforms-on-pr-3421-many-draws&backend=webgpu&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -5018,7 +5018,7 @@
         ],
         "png": "results/luma-upload-changed-uniforms-on-pr-3421-many-draws/webgpu-after.png"
       },
-      "rmse": 0.000211705
+      "rmse": 0.000156044
     }
   },
   "timingTaken": true

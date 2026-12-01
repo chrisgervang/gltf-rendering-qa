@@ -1,0 +1,57 @@
+{
+  "id": "luma-upload-changed-uniforms-pr-3421-track-changes-against-pr-3421",
+  "title": "engine: the luma.gl#3421 prototype with trackUniformChanges, opted in by deck.gl, against luma.gl#3421, on CarConcept, 109 draws per frame",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 15,
+    "zoom": 7.4,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "measure": {
+    "frames": 100,
+    "warmup": 20,
+    "rounds": 5
+  },
+  "notes": "The before variant is luma.gl#3421 at head 601faafa3, squashed onto the pinned commit. The after variant is the prototype b43cec628 on the luma.gl branch perf/skip-unchanged-uniform-uploads, which is built on luma.gl#3421 and adds the opt-in trackUniformChanges, applied with #3421 squashed onto the pinned commit. Both variants use the deck.gl patch deck-track-uniform-changes, which passes trackUniformChanges: true to the glTF models of ScenegraphLayer. luma.gl without the option ignores that prop. The case measures what the opt-in gains once #3421 is in. It uses the same scene and timing as luma-upload-changed-uniforms.",
+  "review": "The picture is the same before and after. timing.json holds the main-thread milliseconds per forced redraw for #3421 and for the prototype with the opt-in, interleaved.",
+  "branch": "qa/luma-upload-changed-uniforms-pr-3421-track-changes",
+  "before": "qa/luma-upload-changed-uniforms-pr-3421",
+  "base": {
+    "deck.gl": "qa/deck-track-uniform-changes"
+  }
+}

@@ -164,6 +164,67 @@ is #3421 squashed into one commit, credited to its author.
 [`luma-upload-changed-uniforms-on-pr-3421.patch`](../patches/luma.gl/luma-upload-changed-uniforms-on-pr-3421.patch)
 holds that commit and the fix. Raw numbers are in the `timing.json` of each case under `results/`.
 
+### The prototype with `trackUniformChanges`
+
+The author of #3421 asked for a test of a prototype built on top of it. It is the luma.gl branch
+`perf/skip-unchanged-uniform-uploads` at `b43cec628`, from 2026-12-01. It adds an opt-in
+`trackUniformChanges` prop on `Model` and option on `ShaderInputs`. With the opt-in, `setProps()`
+compares the new values with the stored ones and bumps a module's revision only when a value
+changed. The model then passes only the changed modules to its uniform store. `Material` is not
+changed, so the `pbrMaterial` block that a material owns is still flattened and compared at every
+draw. The prototype's author wrote that deck.gl has to pass `trackUniformChanges: true` when it
+creates models.
+
+- [`luma-upload-changed-uniforms-pr-3421-track-changes.patch`](../patches/luma.gl/luma-upload-changed-uniforms-pr-3421-track-changes.patch)
+  holds the squashed #3421 commit and the prototype's commit, both credited to their author. Only
+  `docs/whats-new.md` conflicted. It keeps master's text, with the prototype's entry added at the
+  top of the Version 10.0 list. The code applies without conflicts.
+- [`deck-track-uniform-changes.patch`](../patches/deck.gl/deck-track-uniform-changes.patch) opts
+  deck.gl in. It adds `trackUniformChanges: true` to the model options that `ScenegraphLayer`
+  passes to `createScenegraphsFromGLTF`, and luma.gl spreads those options into the props of every
+  glTF model. luma.gl without the prototype ignores the prop, so the master variant draws as
+  master does.
+- A temporary check in the page confirmed the opt-in. With the deck.gl patch, all 109 models of
+  `CarConcept` had the option set on their `ShaderInputs`. On a redraw that changed nothing, none
+  of them passed a module to its uniform store. Without the deck.gl patch, no model had the
+  option.
+
+The table gives the ratio of main-thread milliseconds per frame, as medians of five round medians.
+Each ratio comes from its own pair of variants, interleaved over five rounds. All pairs ran in one
+session on 2026-12-01.
+
+| Scene | Draws per frame | Backend | with the opt-in / master | with the opt-in / #3421 | without the opt-in / #3421 | #3421 with the fix / #3421 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `CarConcept` | 109 | WebGL2 | 0.57 | 0.62 | 1.00 | 0.43 |
+| `CarConcept` | 109 | WebGPU | 0.61 | 0.64 | 1.01 | 0.47 |
+| `CarConcept` ×9 | 981 | WebGL2 | 0.52 | 0.57 | 1.01 | 0.42 |
+| `CarConcept` ×9 | 981 | WebGPU | 0.58 | 0.63 | 1.00 | 0.47 |
+
+- With the opt-in, the prototype takes 39 to 48 % off the frame time against master, and 36 to
+  43 % against #3421. Against master, that is close to the first version of #3421 above.
+- Without the opt-in, the prototype times within 1.4 % of #3421, and within 1 % on three of the
+  four rows.
+- The fix here, timed again on top of #3421 in the same session, takes 53 to 58 % off. The
+  prototype stays 15 to 19 % of the #3421 frame behind it. The prototype skips the modules that
+  deck.gl sets to the same values every frame, which the fix still re-packs. It does not skip the
+  blocks that a `Material` owns, which the fix skips. The profiles in Cause put
+  `Material.updateShaderInputs` at 30 % of the time inside `Deck.redraw` on master. No profile was
+  taken in this session, so how the gap splits between these two differences was not measured.
+- The picture is the same in every pair. RMSE is 0 on WebGL and at most 0.00031 on WebGPU.
+- Other test suites loaded the machine, with a 1-minute load average of 54 to 182 on 10 cores.
+  The round ratios within each pair agree within 10 %. The pair for nine layers against master was
+  rerun because its WebGPU rounds disagreed by 10 % at first. The rerun gave the same ratio within
+  0.01. Read the ratios and not the absolute times.
+- The two `-on-pr-3421` cases were rerun for this table, so their `timing.json` files now hold this
+  session's run. The table above comes from the earlier run.
+- The prototype's unit tests were not run here.
+
+To reproduce, run
+`npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes --case luma-upload-changed-uniforms-pr-3421-track-changes-against-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-no-opt-in --case luma-upload-changed-uniforms-on-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-against-pr-3421-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-no-opt-in-many-draws --case luma-upload-changed-uniforms-on-pr-3421-many-draws --measure`.
+The cases `luma-upload-changed-uniforms-pr-3421-track-changes` and
+`luma-upload-changed-uniforms-pr-3421-track-changes-against-pr-3421` use the deck.gl patch in both
+variants, and so do their `-many-draws` variants. The other cases use deck.gl master.
+
 ## Proposed fix
 
 The patch is
