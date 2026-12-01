@@ -1,0 +1,15 @@
+{
+  "id": "deck-webgpu-depth-bias-shadow-pass",
+  "title": "core: on WebGPU, shadow-pass parameters stay on the models for the screen pass",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgpu-depth-bias",
+  "base": {"luma.gl": "qa/luma-pipeline-depth-format"},
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 500],
+  "camera": {"view": "map", "longitude": 0, "latitude": 0.00001, "zoom": 22.4, "pitch": 60, "bearing": 0, "fovy": 30},
+  "placement": {"position": [0, 0, 0], "orientation": [0, 0, 90]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "shadowMap": {"direction": [0.4, 0.6, -1], "quality": "balanced", "shadowColor": [0, 0, 0, 0.6]},
+  "review": "deck.gl's ShadowMapEffect on WebGPU, with luma.gl's qa/luma-pipeline-depth-format under both variants so the shadow passes validate. The shadow caster pass draws every layer with blend false and cullMode 'none'. On deck.gl master, applyModelParameters composes each model's parameters from what the previous draw left on it, so these stay on the models for the screen pass: modelsAfterDraw reads blend false and cullMode 'none' for all nine models. With qa/deck-webgpu-depth-bias each draw composes from the model's own parameters and modelsAfterDraw matches modelsAtCreation (blend true for the two BLEND models, cullMode 'back' for the bed). The images differ only a little (the decal next to 'Opaque'); the diagnostics are the evidence."
+}

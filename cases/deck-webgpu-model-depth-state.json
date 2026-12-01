@@ -1,0 +1,15 @@
+{
+  "id": "deck-webgpu-model-depth-state",
+  "title": "core: models' own depth state is overridden on WebGPU (depth writes of a blended material)",
+  "repo": "deck.gl",
+  "before": "qa/deck-webgpu-depth-bias",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "modelParameters": [{"material": "MatBlend", "parameters": {"depthWriteEnabled": false}}],
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "The scene of deck-material-pipeline-parameters, on WebGPU. The branch is stacked on qa/deck-webgpu-depth-bias, which is 'before' here, so only its own commit differs. The application turns depth writes off for the BLEND material (MatBlend). Before (WebGPU): ScenegraphLayer creates every model with depthWriteEnabled true and LayersPass merges depthWriteEnabled true over each model before the draw (modelsAfterDraw: depthWriteEnabled true for MatBlend), so the alpha-0 red X hides the green check drawn after it (grey square next to 'Blend') and the panel hides the wall drawn after it. After: the pass's depth defaults go under the model's own (modelsAfterDraw: false), the check shows as in the Khronos screenshot; the bed, drawn after the panel, now covers the panel (draw order, not this fix). WebGL is unchanged by this branch."
+}

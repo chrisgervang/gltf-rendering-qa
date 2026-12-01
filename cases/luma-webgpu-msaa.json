@@ -1,0 +1,16 @@
+{
+  "id": "luma-webgpu-msaa",
+  "title": "webgpu: 4x MSAA for canvas contexts",
+  "repo": "luma.gl",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 600],
+  "background": "#303030",
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 20, "rotationX": 25, "zoom": 7.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "deviceProps": {"webgpu": {"createCanvasContext": {"samples": 4}}},
+  "crop": [400, 80, 120, 75],
+  "cropScale": 5,
+  "review": "Both variants pass deviceProps.webgpu.createCanvasContext.samples = 4; master ignores the prop (same image as without it). Compare the quad edges against the dark background in the crop, enlarged 5 times: WebGPU before has hard stair steps, WebGPU after has blended edge pixels like WebGL (webgl-after-crop.png), which antialiases its default framebuffer. WebGL is unchanged."
+}

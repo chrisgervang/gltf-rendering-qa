@@ -1,0 +1,14 @@
+{
+  "id": "deck-material-pipeline-parameters",
+  "title": "ScenegraphLayer: models' own pipeline parameters are replaced before every WebGL draw (depth writes of a blended material)",
+  "repo": "deck.gl",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "modelParameters": [{"material": "MatBlend", "parameters": {"depthWriteEnabled": false}}],
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "The application turns depth writes off for the BLEND material (MatBlend: the 'Blend' test panel and the alpha-0 red X drawn over the green check under it), as apps do because deck.gl draws glTF primitives in scene order without sorting blended ones last. luma.gl's glTF path leaves depthWriteEnabled true for BLEND. On WebGL, before: Layer replaces each model's parameters before the draw (modelsAfterDraw: every parameter '(default)'), the X keeps writing depth and hides the check drawn after it (a grey square next to 'Blend'), and the panel hides the wall drawn after it. After: the material's parameters are restored under the layer's (modelsAfterDraw: depthWriteEnabled false), the check shows as in the Khronos screenshot; the bed, drawn after the panel, now covers the panel (draw order, not this fix). WebGPU is unchanged by this branch (see deck-webgpu-model-depth-state)."
+}

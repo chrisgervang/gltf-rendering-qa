@@ -1,0 +1,16 @@
+{
+  "id": "deck-webgpu-depth-bias",
+  "title": "core: a model's own depth bias is replaced by the layer's polygon offset on WebGPU",
+  "repo": "deck.gl",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 600],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 20, "rotationX": 25, "zoom": 7.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}},
+  "layer": {"getPolygonOffset": null},
+  "extraLayers": [
+    {"placement": {"orientation": [0, 180, 0], "translation": [0.01, 0, 0]}, "modelParameters": [{"parameters": {"depthBias": -8, "depthBiasSlopeScale": -1}}]}
+  ],
+  "review": "Two copies of the model lie in the same plane: the second is turned 180 degrees in that plane (its coloured row covers the first copy's white row) and moved 0.01 sideways, and the application gives each of its models depthBias -8, depthBiasSlopeScale -1. Layer polygon offsets are off (getPolygonOffset: null), as for two meshes of one layer, which share the layer's offset. Expected: the second copy wins everywhere, upright arrows on the top row and upside-down check marks on the bottom row. Before (WebGPU): applyModelParameters stamps the layer's offset (0) over the model's bias (extraLayers[0].modelsAfterDraw: depthBias 0) and the copies z-fight. After: the model's bias is kept (depthBias -8) and the second copy wins cleanly. WebGL loses the bias on master too, for another reason (deck-material-pipeline-parameters-depth-bias), so its before and after are the same."
+}

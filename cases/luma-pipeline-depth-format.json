@@ -1,0 +1,13 @@
+{
+  "id": "luma-pipeline-depth-format",
+  "title": "core: a pipeline's depth format follows the attachment it draws into (deck.gl ShadowMapEffect with a glTF model)",
+  "repo": "luma.gl",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 500],
+  "camera": {"view": "map", "longitude": 0, "latitude": 0.00001, "zoom": 22.4, "pitch": 60, "bearing": 0, "fovy": 30},
+  "placement": {"position": [0, 0, 0], "orientation": [0, 0, 90]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "shadowMap": {"direction": [0.4, 0.6, -1], "quality": "balanced", "shadowColor": [0, 0, 0, 0.6]},
+  "review": "deck.gl's ShadowMapEffect on WebGPU with a glTF model. Before: every shadow pass fails validation ('Attachment state of [RenderPipeline \"model-cached\"] is not compatible', depth32float pass against a depth24plus pipeline; see errors in result.json) and no shadow draws. After: no validation errors, and the test panels cast shadows on the wall behind them. A map view; in an orbit view the errors go away too but no shadow draws (luma-pipeline-depth-format-orbit-view)."
+}

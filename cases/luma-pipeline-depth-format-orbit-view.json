@@ -1,0 +1,13 @@
+{
+  "id": "luma-pipeline-depth-format-orbit-view",
+  "title": "core: a pipeline's depth format follows the attachment it draws into, in an orbit view",
+  "repo": "luma.gl",
+  "branch": "qa/luma-pipeline-depth-format",
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "shadowMap": {"direction": [0.4, -1, -0.6], "quality": "balanced", "shadowColor": [0, 0, 0, 0.6]},
+  "review": "The same fix in an OrbitView (cartesian coordinates). Before: the same attachment-state validation errors as in luma-pipeline-depth-format. After: no errors, but no shadow draws either; a separate deck.gl ShadowMapEffect limit, not this fix."
+}

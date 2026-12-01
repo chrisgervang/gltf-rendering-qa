@@ -1,0 +1,13 @@
+{
+  "id": "deck-material-pipeline-parameters-cull-mode",
+  "title": "ScenegraphLayer: glTF single-sided materials lose back-face culling on WebGL",
+  "repo": "deck.gl",
+  "branch": "qa/deck-material-pipeline-parameters",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 700],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.2, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "crop": [320, 55, 450, 235],
+  "review": "The same deck.gl branch as deck-material-pipeline-parameters, on a model that tests back-face culling. luma.gl gives single-sided glTF materials cullMode 'back'; on WebGL deck.gl master drops it before the draw (modelsAfterDraw: cullMode '(default)'), so the 'back' column shows red X marks in both rows, the README's 'No Back-Face Culling' failure. After: culling is kept and the 'scale 1.0' row passes; in the 'scale -1.0' row the front face is now culled instead, the README's 'Negative Scale with Back-Face Culling' failure, because luma.gl master does not reverse the winding under a mirrored node (luma-mirrored-node-front-face; with both changes see luma-mirrored-node-front-face-with-deck-parameters). WebGPU already keeps the cull mode and is unchanged."
+}
