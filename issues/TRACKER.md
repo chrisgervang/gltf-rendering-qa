@@ -1,7 +1,7 @@
 # glTF rendering: correctness, WebGPU parity and performance
 
-Draft of a tracker issue for deck.gl and luma.gl before v10. The six fixes in section 1 are filed
-as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
+Draft of a tracker issue for deck.gl and luma.gl before v10. The ten fixes in section 1 and the
+decision in section 2G are filed as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
 [comments/upstream-trackers.md](comments/upstream-trackers.md).
 
 Every item below was reproduced with `ScenegraphLayer` on a Khronos glTF test model, on current
@@ -52,7 +52,7 @@ Notes a reviewer should have before opening these:
 - **4** affects any view whose target is away from the origin, not only map views.
 - **5** changes behaviour: the flags default to off, so code that binds a texture without setting
   the flag loses the map. The glTF parser and luma's `pbr-material.ts` both set it.
-- **7** to **10** came from the second pass (2026-11-30) and are not filed yet.
+- **7** to **10** came from the second pass (2026-11-30). Filed: 7: [visgl/luma.gl#4141](https://github.com/visgl/luma.gl/issues/4141), 8: [visgl/deck.gl#11415](https://github.com/visgl/deck.gl/issues/11415), 9: [visgl/luma.gl#4142](https://github.com/visgl/luma.gl/issues/4142), 10: [visgl/deck.gl#11416](https://github.com/visgl/deck.gl/issues/11416). The loaders.gl half of 7 is not filed.
 - **7**: luma.gl and loaders.gl both copy the GLSL sample in the extension's README, and that
   sample has its sines swapped ([KhronosGroup/glTF#1563](https://github.com/KhronosGroup/glTF/issues/1563),
   open since 2019). The spec's own example, the Khronos sample renderer, three.js and the test
@@ -177,7 +177,7 @@ WebGPU" but the change applies to both backends.
 
 ### G. Depth writes and draw order for `BLEND` materials (luma.gl and deck.gl)
 
-Issue draft: [luma-blend-depth-write.md](luma-blend-depth-write.md). luma.gl leaves depth writes
+Issue draft: [luma-blend-depth-write.md](luma-blend-depth-write.md), filed as [visgl/luma.gl#4143](https://github.com/visgl/luma.gl/issues/4143). luma.gl leaves depth writes
 on for plain `BLEND` materials, and `ScenegraphLayer` draws in scene order. The glTF
 specification leaves both to the implementation. The Khronos sample renderer and three.js turn
 depth writes off for `BLEND` and draw blended primitives after opaque ones, sorted back to front.

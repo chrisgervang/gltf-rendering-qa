@@ -995,7 +995,7 @@ index f8a2bba7..bcf47991 100644
    if (format &amp;&amp; usesStencil) {
      const aspect = textureFormatDecoder.getInfo(format).attachment;
      if (aspect !== 'stencil' &amp;&amp; aspect !== 'depth-stencil') {</pre></details></article>
-<article class="issue" id="luma-texture-transform-rotation" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 7</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-texture-transform-rotation">gltf: KHR_texture_transform rotation is applied in the opposite direction</a></h3></header><div class="summary"><p>luma.gl builds the <code>KHR_texture_transform</code> rotation from the GLSL sample in the extension&#39;s README,
+<article class="issue" id="luma-texture-transform-rotation" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 7</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4141" target="_blank" rel="noopener">visgl/luma.gl#4141</a></p><h3><a href="#luma-texture-transform-rotation">gltf: KHR_texture_transform rotation is applied in the opposite direction</a></h3></header><div class="summary"><p>luma.gl builds the <code>KHR_texture_transform</code> rotation from the GLSL sample in the extension&#39;s README,
 and that sample has its two sine terms swapped (open since 2019 as
 <a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a>). The extension&#39;s own
 text and example, the Khronos sample viewer, three.js and both Khronos test models turn the UVs the
@@ -1273,7 +1273,7 @@ index fa16481e6..f78116be5 100644
    expect(
      parsedMaterial.uniforms.normalUVTransform,
      'textures without KHR_texture_transform keep the identity matrix'</pre></details></article>
-<article class="issue" id="deck-scenegraph-texcoord-1" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 8</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#deck-scenegraph-texcoord-1">ScenegraphLayer: textures on TEXCOORD_1 sample a single texel</a></h3></header><div class="summary"><p>deck.gl&#39;s <code>ScenegraphLayer</code> never passes a glTF primitive&#39;s second texture coordinate set to luma.gl&#39;s
+<article class="issue" id="deck-scenegraph-texcoord-1" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 8</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/deck.gl/issues/11415" target="_blank" rel="noopener">visgl/deck.gl#11415</a></p><h3><a href="#deck-scenegraph-texcoord-1">ScenegraphLayer: textures on TEXCOORD_1 sample a single texel</a></h3></header><div class="summary"><p>deck.gl&#39;s <code>ScenegraphLayer</code> never passes a glTF primitive&#39;s second texture coordinate set to luma.gl&#39;s
 PBR shader. Its vertex shaders (GLSL and WGSL) set the second coordinate to zero. luma.gl binds a
 texture whose <code>texCoord</code> is 1 and samples it at that coordinate, so the whole surface takes the
 colour of one texel. On WebGL and WebGPU this blanks the &quot;UV 1&quot; column of TextureTransformMultiTest,
@@ -1492,7 +1492,7 @@ index 5c157ab..56a6448 100644
    fragmentInputs.pbr_vNormal = inputs.pbrNormal;
    // Vertex color is part of the material base color and must be applied before lighting.
    fragColor = pbr_filterColor(fragColor);</pre></details></article>
-<article class="issue" id="luma-tbn-zero-uv-derivatives" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 9</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-tbn-zero-uv-derivatives">shaders: the derivative tangent frame is 0 / 0 when a normal map's texture coordinates do not vary</a></h3></header><div class="summary"><p>Khronos <code>ClearCoatCarPaint</code> draws as a flat disc of one colour in deck.gl&#39;s <code>ScenegraphLayer</code>, on
+<article class="issue" id="luma-tbn-zero-uv-derivatives" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 9</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4142" target="_blank" rel="noopener">visgl/luma.gl#4142</a></p><h3><a href="#luma-tbn-zero-uv-derivatives">shaders: the derivative tangent frame is 0 / 0 when a normal map's texture coordinates do not vary</a></h3></header><div class="summary"><p>Khronos <code>ClearCoatCarPaint</code> draws as a flat disc of one colour in deck.gl&#39;s <code>ScenegraphLayer</code>, on
 WebGL and WebGPU. The clearcoat is not the cause; the normal map is. With loaders.gl&#39;s default
 options its <code>KHR_texture_transform</code> is baked into a new <code>TEXCOORD_1</code>, and <code>ScenegraphLayer</code> passes
 zero for that set, so the normal map&#39;s coordinates are the same on every pixel. Those two pieces are
@@ -1752,7 +1752,7 @@ index 9c7d5cbd8..9b0673c1c 100644
  
    var ng: vec3f = cross(pos_dy, pos_dx);
  #ifdef HAS_NORMALS</pre></details></article>
-<article class="issue" id="deck-webgpu-shadow-pass-parameters" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 10</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGPU</span></p><h3><a href="#deck-webgpu-shadow-pass-parameters">core: on WebGPU, one pass's pipeline parameters stay on the models for the next (ShadowMapEffect)</a></h3></header><div class="summary"><p>On WebGPU, <code>Layer._drawLayer()</code> composes each model&#39;s pipeline parameters from whatever the
+<article class="issue" id="deck-webgpu-shadow-pass-parameters" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 10</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGPU</span><a class="chip filed" href="https://github.com/visgl/deck.gl/issues/11416" target="_blank" rel="noopener">visgl/deck.gl#11416</a></p><h3><a href="#deck-webgpu-shadow-pass-parameters">core: on WebGPU, one pass's pipeline parameters stay on the models for the next (ShadowMapEffect)</a></h3></header><div class="summary"><p>On WebGPU, <code>Layer._drawLayer()</code> composes each model&#39;s pipeline parameters from whatever the
 previous draw left on the model. A pass that overrides parameters for its own draws therefore
 changes every model for the passes after it. With deck.gl&#39;s <code>ShadowMapEffect</code>, the shadow caster
 pass draws every layer with <code>blend: false</code> and <code>cullMode: &#39;none&#39;</code>, and the screen pass that follows
@@ -3679,7 +3679,7 @@ index 30a78a5f..3829067d 100644
 +    this.moduleUniformVersions[moduleName] = (this.moduleUniformVersions[moduleName] || 0) + 1;
    }
  }</pre></details></article>
-<article class="issue" id="luma-blend-depth-write" data-repo="luma.gl" data-status="decision"><header><p class="chips"><span class="chip decision">Decision G</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-blend-depth-write">gltf: BLEND materials keep depth writes on, and nothing draws them after opaque ones</a></h3></header><div class="summary"><p>luma.gl&#39;s glTF parser turns depth writes off for <code>KHR_materials_transmission</code> materials and for
+<article class="issue" id="luma-blend-depth-write" data-repo="luma.gl" data-status="decision"><header><p class="chips"><span class="chip decision">Decision G</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4143" target="_blank" rel="noopener">visgl/luma.gl#4143</a></p><h3><a href="#luma-blend-depth-write">gltf: BLEND materials keep depth writes on, and nothing draws them after opaque ones</a></h3></header><div class="summary"><p>luma.gl&#39;s glTF parser turns depth writes off for <code>KHR_materials_transmission</code> materials and for
 <code>KHR_materials_variants</code> mappings of <code>BLEND</code> materials, but a plain <code>alphaMode: &quot;BLEND&quot;</code> material
 keeps <code>depthWriteEnabled: true</code>. The Khronos sample renderer and three.js both turn depth writes
 off for <code>BLEND</code>, and both also draw blended primitives after opaque ones, sorted back to front.
@@ -4370,8 +4370,8 @@ from <code>src/draco/libs</code>, <code>core.worker: false</code>).</li>
 
 <section class="block" id="tracker">
   <h2>Tracker draft: glTF rendering: correctness, WebGPU parity and performance</h2>
-  <div class="tracker"><p>Draft of a tracker issue for deck.gl and luma.gl before v10. The six fixes in section 1 are filed
-as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
+  <div class="tracker"><p>Draft of a tracker issue for deck.gl and luma.gl before v10. The ten fixes in section 1 and the
+decision in section 2G are filed as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
 <span class="path" title="issues/comments/upstream-trackers.md in the project">comments/upstream-trackers.md</span>.</p>
 <p>Every item below was reproduced with <code>ScenegraphLayer</code> on a Khronos glTF test model, on current
 master of deck.gl, luma.gl and loaders.gl run from source (the commits are in
@@ -4502,7 +4502,7 @@ again after #11403.</li>
 <li><strong>4</strong> affects any view whose target is away from the origin, not only map views.</li>
 <li><strong>5</strong> changes behaviour: the flags default to off, so code that binds a texture without setting
 the flag loses the map. The glTF parser and luma&#39;s <code>pbr-material.ts</code> both set it.</li>
-<li><strong>7</strong> to <strong>10</strong> came from the second pass (2026-11-30) and are not filed yet.</li>
+<li><strong>7</strong> to <strong>10</strong> came from the second pass (2026-11-30). Filed: 7: <a href="https://github.com/visgl/luma.gl/issues/4141" target="_blank" rel="noopener">visgl/luma.gl#4141</a>, 8: <a href="https://github.com/visgl/deck.gl/issues/11415" target="_blank" rel="noopener">visgl/deck.gl#11415</a>, 9: <a href="https://github.com/visgl/luma.gl/issues/4142" target="_blank" rel="noopener">visgl/luma.gl#4142</a>, 10: <a href="https://github.com/visgl/deck.gl/issues/11416" target="_blank" rel="noopener">visgl/deck.gl#11416</a>. The loaders.gl half of 7 is not filed.</li>
 <li><strong>7</strong>: luma.gl and loaders.gl both copy the GLSL sample in the extension&#39;s README, and that
 sample has its sines swapped (<a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a>,
 open since 2019). The spec&#39;s own example, the Khronos sample renderer, three.js and the test
@@ -4671,7 +4671,7 @@ goes ahead it should be rebased on #3421 (both change <code>shader-inputs.ts</co
 module changed with <code>setProps</code> uploads on the next draw. The branch&#39;s commit message says &quot;on
 WebGPU&quot; but the change applies to both backends.</p>
 <h4 id="g-depth-writes-and-draw-order-for-blend-materials-lumagl-and-deckgl">G. Depth writes and draw order for <code>BLEND</code> materials (luma.gl and deck.gl)</h4>
-<p>Issue draft: <a href="#luma-blend-depth-write">luma-blend-depth-write.md</a>. luma.gl leaves depth writes
+<p>Issue draft: <a href="#luma-blend-depth-write">luma-blend-depth-write.md</a>, filed as <a href="https://github.com/visgl/luma.gl/issues/4143" target="_blank" rel="noopener">visgl/luma.gl#4143</a>. luma.gl leaves depth writes
 on for plain <code>BLEND</code> materials, and <code>ScenegraphLayer</code> draws in scene order. The glTF
 specification leaves both to the implementation. The Khronos sample renderer and three.js turn
 depth writes off for <code>BLEND</code> and draw blended primitives after opaque ones, sorted back to front.</p>
