@@ -1,7 +1,7 @@
 # glTF rendering: correctness, WebGPU parity and performance
 
-Draft of a tracker issue for deck.gl and luma.gl before v10. No issue or pull request here is
-filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
+Draft of a tracker issue for deck.gl and luma.gl before v10. The six fixes in section 1 are filed
+as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
 [comments/upstream-trackers.md](comments/upstream-trackers.md).
 
 Every item below was reproduced with `ScenegraphLayer` on a Khronos glTF test model, on current
@@ -28,6 +28,8 @@ In suggested order. "Depends on" means the evidence, or the fix itself, needs th
 | 4 | deck.gl | [PBR view vector is wrong on WebGL when the view is offset](deck-pbr-view-vector.md) | WebGL | `deck-pbr-view-vector` (MetalRoughSpheres, map view), `deck-pbr-view-vector-orbit-target` (EnvironmentTest) | 0.018, 0.082 | none |
 | 5 | luma.gl | [PBR shaders ignore the map-enabled flags](luma-pbr-map-enabled-flags.md) | Both | `luma-pbr-map-enabled-flags` (DamagedHelmet), `luma-pbr-map-enabled-flags-normal-map` (CompareNormal) | 0.118, 0.018 | none |
 | 6 | luma.gl | [A pipeline's depth format should follow the attachment](luma-pipeline-depth-format.md) | WebGPU | `luma-pipeline-depth-format` (AlphaBlendModeTest with `ShadowMapEffect`) | 0.055 | none |
+
+Filed upstream on 2026-11-30 (also in [filed.json](filed.json)): 1: [visgl/luma.gl#4137](https://github.com/visgl/luma.gl/issues/4137), 2: [visgl/luma.gl#4138](https://github.com/visgl/luma.gl/issues/4138), 3: [visgl/deck.gl#11412](https://github.com/visgl/deck.gl/issues/11412), 4: [visgl/deck.gl#11413](https://github.com/visgl/deck.gl/issues/11413), 5: [visgl/luma.gl#4139](https://github.com/visgl/luma.gl/issues/4139), 6: [visgl/luma.gl#4140](https://github.com/visgl/luma.gl/issues/4140).
 
 Notes a reviewer should have before opening these:
 
