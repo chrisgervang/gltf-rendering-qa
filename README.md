@@ -39,8 +39,10 @@ with Vite's "failed to resolve import" and the package needs adding.
 | `patches/<repo>/<case-id>.patch` | One fix per file, rebased onto the master commit. `patches/README.md` says how each applied. Tracked |
 | `cases/<case-id>.json` | One case per file (format below). Tracked |
 | `results/<case-id>/` | What the runner wrote last. Tracked, rewritten by each run |
+| `issues/` | `TRACKER.md` (the tracker draft) and one issue draft per fix or finding. Tracked |
+| `report/` | The report page, built by `npm run report`. Tracked, rewritten by each build |
 | `index.html`, `src/` | The test page |
-| `scripts/` | `upstream.mjs`, `models.mjs`, `qa.mjs` (runner), `serve.mjs` (by hand), `server.mjs`, `cases.mjs`, `aliases.mjs` |
+| `scripts/` | `upstream.mjs`, `models.mjs`, `qa.mjs` (runner), `report.mjs` (report page), `serve.mjs` (by hand), `server.mjs`, `cases.mjs`, `aliases.mjs` |
 | `upstream/<repo>` | Master clones. Ignored by git; never switch their branch |
 | `upstream/qa/<name>` | Worktree of branch `qa/<name>` in its repo. Ignored by git |
 | `models/glTF-Sample-Assets` | Sparse checkout of the Khronos repository. Ignored by git |
@@ -228,6 +230,19 @@ run as relative.
 
 Noise: two runs of the same case give byte-identical WebGL images; WebGPU images differ in about 15
 pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no change.
+
+## Report page
+
+`npm run report` builds one page from what is already in the project: the tracker and the issue
+drafts in `issues/`, the case files, and the images and numbers in `results/`. It renders and
+measures nothing, so run the cases first. A case belongs to the issue draft whose file name its id
+starts with; the build fails when a case has none. The tracker decides the order and the label of
+each issue ("Fix 2", "Decision A", "No fix yet").
+
+- `report/local.html`: open this one from disk. Its images are read from `../results/`.
+- `report/index.html`: the same page without `html`, `head` and `body` tags and with images at
+  `results/...`, for a host that wraps the page and serves `results/` beside it.
+- `report/files.json`: the image files the page refers to.
 
 ## Known limits
 
