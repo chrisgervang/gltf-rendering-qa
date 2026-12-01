@@ -67,6 +67,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .chip.fix { background: var(--fix-bg); color: var(--fix); }
 .chip.decision { background: var(--decision-bg); color: var(--decision); }
 .chip.repo, .chip.backend { background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+.chip.filed { background: none; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13.5px; color: var(--muted); }
 .filters .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .filters button {
@@ -115,11 +116,11 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 <div class="page">
 <header>
   <h1>glTF rendering QA</h1>
-  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. No issue or pull request here is filed upstream yet.</p>
+  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Issues filed upstream are linked on each card.</p>
   <p class="facts">
-    <span><b>18</b> issue drafts</span>
-    <span><b>43</b> cases</span>
-    <span><b>51</b> before and after comparisons</span>
+    <span><b>23</b> issue drafts</span>
+    <span><b>66</b> cases</span>
+    <span><b>89</b> before and after comparisons</span>
     <span><a href="https://github.com/visgl/deck.gl/commit/52a139b494f200326dc125b179d5fc006ea8dd2c" target="_blank" rel="noopener">deck.gl <code>52a139b</code></a></span><span><a href="https://github.com/visgl/luma.gl/commit/aa7dd814892f9bd2f1128e128e12defa290cb064" target="_blank" rel="noopener">luma.gl <code>aa7dd81</code></a></span><span><a href="https://github.com/visgl/loaders.gl/commit/e21cb590f5deaa4d64d31e767f659aa09ba8e3b4" target="_blank" rel="noopener">loaders.gl <code>e21cb59</code></a></span>
     <span>models <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea" target="_blank" rel="noopener">glTF-Sample-Assets <code>e124e8d</code></a></span>
     <span>Chrome 158.0.8127.37 headless, Apple M1 Max</span>
@@ -130,10 +131,10 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 
 <section class="block" id="overview">
   <h2>Overview</h2>
-  <p class="prose">In the tracker's order: 6 fixes with evidence, 9 drafts and a design note that need a decision before a fix can be reviewed, and 3 findings with no fix yet. "Largest difference" is the largest image difference between before and after over the issue's cases (0 to 1).</p>
+  <p class="prose">In the tracker's order: 10 fixes with evidence, 10 drafts and a design note that need a decision before a fix can be reviewed, and 3 findings with no fix yet. "Largest difference" is the largest image difference between before and after over the issue's cases (0 to 1).</p>
   <div class="scroll"><table>
     <thead><tr><th>Tracker</th><th>Repo</th><th>Issue</th><th>Backend</th><th class="num">Largest difference</th><th class="num">Cases</th></tr></thead>
-    <tbody><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 1</span></td><td>luma.gl</td><td><a href="#luma-webgpu-shared-mesh">gltf: on WebGPU, a mesh drawn from several nodes appears only at the last node</a></td><td>WebGPU</td><td class="num">0.048</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 2</span></td><td>luma.gl</td><td><a href="#luma-mirrored-node-front-face">gltf: front faces are not reversed under mirrored nodes</a></td><td>WebGL and WebGPU</td><td class="num">0.039</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 3</span></td><td>deck.gl</td><td><a href="#deck-wgsl-front-facing">ScenegraphLayer: back faces of double-sided materials are lit as if facing away, on WebGPU</a></td><td>WebGPU</td><td class="num">0.090</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 4</span></td><td>deck.gl</td><td><a href="#deck-pbr-view-vector">ScenegraphLayer: PBR view vector is wrong on WebGL whenever deck.gl uses an offset origin</a></td><td>WebGL</td><td class="num">0.082</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 5</span></td><td>luma.gl</td><td><a href="#luma-pbr-map-enabled-flags">shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled</a></td><td>WebGL and WebGPU</td><td class="num">0.119</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 6</span></td><td>luma.gl</td><td><a href="#luma-pipeline-depth-format">core: glTF pipelines keep depth24plus in a depth32float pass (deck.gl ShadowMapEffect fails on WebGPU)</a></td><td>WebGPU</td><td class="num">0.055</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#model-parameter-ownership">Design note: who owns a model's pipeline parameters in deck.gl</a></td><td></td><td class="num">design note</td><td class="num"></td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-material-pipeline-parameters">ScenegraphLayer: models' own pipeline parameters are replaced before every WebGL draw</a></td><td>WebGL</td><td class="num">0.130</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-webgpu-depth-bias">core: a model's own depth bias is replaced by the layer's polygon offset on WebGPU</a></td><td>WebGPU</td><td class="num">0.141</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-webgpu-model-depth-state">core: models' own depth writes are forced on under WebGPU</a></td><td>WebGPU</td><td class="num">0.052</td><td class="num">1</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision B</span></td><td>deck.gl</td><td><a href="#deck-ibl-up-axis">ScenegraphLayer: image-based lighting is looked up with Z-up vectors in geospatial views</a></td><td>WebGL and WebGPU</td><td class="num">0.093</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision B</span></td><td>deck.gl</td><td><a href="#deck-ibl-up-axis-wgsl">ScenegraphLayer: image-based lighting is looked up with Z-up vectors in geospatial views (WGSL)</a></td><td>WebGPU</td><td class="num">0.094</td><td class="num">1</td></tr><tr data-repo="luma.gl" data-status="decision"><td><span class="chip decision">Decision C</span></td><td>luma.gl</td><td><a href="#luma-webgpu-msaa">webgpu: canvas contexts have no antialiasing</a></td><td>WebGPU</td><td class="num">0.018</td><td class="num">1</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision D</span></td><td>deck.gl</td><td><a href="#deck-scenegraph-tone-mapping">ScenegraphLayer: PBR output has no exposure or tone mapping</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr><tr data-repo="loaders.gl" data-status="decision"><td><span class="chip decision">Decision E</span></td><td>loaders.gl</td><td><a href="#loaders-texture-transform">gltf: KHR_texture_transform is baked into texture coordinate sets that luma.gl cannot bind</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">4</td></tr><tr data-repo="luma.gl" data-status="decision"><td><span class="chip decision">Decision F</span></td><td>luma.gl</td><td><a href="#luma-upload-changed-uniforms">engine: Model.draw() re-packs every shader module's uniforms on every draw</a></td><td>WebGL and WebGPU</td><td class="num">same picture</td><td class="num">5</td></tr><tr data-repo="luma.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>luma.gl</td><td><a href="#luma-draw-cost">engine: where a ScenegraphLayer frame's CPU time goes once unchanged uniform blocks are skipped</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">1</td></tr><tr data-repo="luma.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>luma.gl</td><td><a href="#luma-prefilter-sample-count">lighting: diffuse environment light is blotchy when the environment has small bright lights</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr><tr data-repo="loaders.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>loaders.gl</td><td><a href="#loaders-draco-from-source">scene: from a source checkout, Draco decoding loads its worker and decoder from CDNs by default</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr></tbody>
+    <tbody><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 1</span></td><td>luma.gl</td><td><a href="#luma-webgpu-shared-mesh">gltf: on WebGPU, a mesh drawn from several nodes appears only at the last node</a></td><td>WebGPU</td><td class="num">0.048</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 2</span></td><td>luma.gl</td><td><a href="#luma-mirrored-node-front-face">gltf: front faces are not reversed under mirrored nodes</a></td><td>WebGL and WebGPU</td><td class="num">0.039</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 3</span></td><td>deck.gl</td><td><a href="#deck-wgsl-front-facing">ScenegraphLayer: back faces of double-sided materials are lit as if facing away, on WebGPU</a></td><td>WebGPU</td><td class="num">0.090</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 4</span></td><td>deck.gl</td><td><a href="#deck-pbr-view-vector">ScenegraphLayer: PBR view vector is wrong on WebGL whenever deck.gl uses an offset origin</a></td><td>WebGL</td><td class="num">0.082</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 5</span></td><td>luma.gl</td><td><a href="#luma-pbr-map-enabled-flags">shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled</a></td><td>WebGL and WebGPU</td><td class="num">0.119</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 6</span></td><td>luma.gl</td><td><a href="#luma-pipeline-depth-format">core: glTF pipelines keep depth24plus in a depth32float pass (deck.gl ShadowMapEffect fails on WebGPU)</a></td><td>WebGPU</td><td class="num">0.055</td><td class="num">2</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 7</span></td><td>luma.gl</td><td><a href="#luma-texture-transform-rotation">gltf: KHR_texture_transform rotation is applied in the opposite direction</a></td><td>WebGL and WebGPU</td><td class="num">0.091</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 8</span></td><td>deck.gl</td><td><a href="#deck-scenegraph-texcoord-1">ScenegraphLayer: textures on TEXCOORD_1 sample a single texel</a></td><td>WebGL and WebGPU</td><td class="num">0.059</td><td class="num">3</td></tr><tr data-repo="luma.gl" data-status="fix"><td><span class="chip fix">Fix 9</span></td><td>luma.gl</td><td><a href="#luma-tbn-zero-uv-derivatives">shaders: the derivative tangent frame is 0 / 0 when a normal map's texture coordinates do not vary</a></td><td>WebGL and WebGPU</td><td class="num">0.075</td><td class="num">8</td></tr><tr data-repo="deck.gl" data-status="fix"><td><span class="chip fix">Fix 10</span></td><td>deck.gl</td><td><a href="#deck-webgpu-shadow-pass-parameters">core: on WebGPU, one pass's pipeline parameters stay on the models for the next (ShadowMapEffect)</a></td><td>WebGPU</td><td class="num">0.079</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#model-parameter-ownership">Design note: who owns a model's pipeline parameters in deck.gl</a></td><td></td><td class="num">design note</td><td class="num"></td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-material-pipeline-parameters">ScenegraphLayer: models' own pipeline parameters are replaced before every WebGL draw</a></td><td>WebGL</td><td class="num">0.130</td><td class="num">3</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-webgpu-depth-bias">core: a model's own depth bias is replaced by the layer's polygon offset on WebGPU</a></td><td>WebGPU</td><td class="num">0.141</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision A</span></td><td>deck.gl</td><td><a href="#deck-webgpu-model-depth-state">core: models' own depth writes are forced on under WebGPU</a></td><td>WebGPU</td><td class="num">0.052</td><td class="num">1</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision B</span></td><td>deck.gl</td><td><a href="#deck-ibl-up-axis">ScenegraphLayer: image-based lighting is looked up with Z-up vectors in geospatial views</a></td><td>WebGL and WebGPU</td><td class="num">0.093</td><td class="num">2</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision B</span></td><td>deck.gl</td><td><a href="#deck-ibl-up-axis-wgsl">ScenegraphLayer: image-based lighting is looked up with Z-up vectors in geospatial views (WGSL)</a></td><td>WebGPU</td><td class="num">0.094</td><td class="num">1</td></tr><tr data-repo="luma.gl" data-status="decision"><td><span class="chip decision">Decision C</span></td><td>luma.gl</td><td><a href="#luma-webgpu-msaa">webgpu: canvas contexts have no antialiasing</a></td><td>WebGPU</td><td class="num">0.018</td><td class="num">1</td></tr><tr data-repo="deck.gl" data-status="decision"><td><span class="chip decision">Decision D</span></td><td>deck.gl</td><td><a href="#deck-scenegraph-tone-mapping">ScenegraphLayer: PBR output has no exposure or tone mapping</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr><tr data-repo="loaders.gl" data-status="decision"><td><span class="chip decision">Decision E</span></td><td>loaders.gl</td><td><a href="#loaders-texture-transform">gltf: KHR_texture_transform is baked into texture coordinate sets that luma.gl cannot bind</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">4</td></tr><tr data-repo="luma.gl" data-status="decision"><td><span class="chip decision">Decision F</span></td><td>luma.gl</td><td><a href="#luma-upload-changed-uniforms">engine: Model.draw() re-packs every shader module's uniforms on every draw</a></td><td>WebGL and WebGPU</td><td class="num">same picture</td><td class="num">5</td></tr><tr data-repo="luma.gl" data-status="decision"><td><span class="chip decision">Decision G</span></td><td>luma.gl</td><td><a href="#luma-blend-depth-write">gltf: BLEND materials keep depth writes on, and nothing draws them after opaque ones</a></td><td>WebGL and WebGPU</td><td class="num">0.057</td><td class="num">7</td></tr><tr data-repo="luma.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>luma.gl</td><td><a href="#luma-draw-cost">engine: where a ScenegraphLayer frame's CPU time goes once unchanged uniform blocks are skipped</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">1</td></tr><tr data-repo="luma.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>luma.gl</td><td><a href="#luma-prefilter-sample-count">lighting: diffuse environment light is blotchy when the environment has small bright lights</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr><tr data-repo="loaders.gl" data-status="open"><td><span class="chip open">No fix yet</span></td><td>loaders.gl</td><td><a href="#loaders-draco-from-source">scene: from a source checkout, Draco decoding loads its worker and decoder from CDNs by default</a></td><td>WebGL and WebGPU</td><td class="num">master only</td><td class="num">3</td></tr></tbody>
   </table></div>
 </section>
 
@@ -153,7 +154,7 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
       <button type="button" data-value="loaders.gl" aria-pressed="false">loaders.gl</button>
     </span>
   </div>
-  <div class="issues"><article class="issue" id="luma-webgpu-shared-mesh" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 1</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGPU</span></p><h3><a href="#luma-webgpu-shared-mesh">gltf: on WebGPU, a mesh drawn from several nodes appears only at the last node</a></h3></header><div class="summary"><p>On WebGPU, when a glTF mesh is referenced by more than one node, every instance of it is drawn
+  <div class="issues"><article class="issue" id="luma-webgpu-shared-mesh" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 1</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4137" target="_blank" rel="noopener">visgl/luma.gl#4137</a></p><h3><a href="#luma-webgpu-shared-mesh">gltf: on WebGPU, a mesh drawn from several nodes appears only at the last node</a></h3></header><div class="summary"><p>On WebGPU, when a glTF mesh is referenced by more than one node, every instance of it is drawn
 with the transform of the last node, so the other instances are missing. <code>parseGLTF</code> shares one
 <code>Model</code> between those nodes, and on WebGPU a <code>Model</code>&#39;s uniform buffers hold one value for all its
 draws in a render pass.</p>
@@ -264,7 +265,7 @@ index b050ded..9ec1359 100644
          (hasMorphTargets &amp;&amp; assignedMorphMeshes.has(sourceMesh.id))
            ? createNodeForGLTFMesh(
                device,</pre></details></article>
-<article class="issue" id="luma-mirrored-node-front-face" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 2</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-mirrored-node-front-face">gltf: front faces are not reversed under mirrored nodes</a></h3></header><div class="summary"><p>luma.gl draws every glTF triangle with a counter-clockwise front face, so under a node whose global
+<article class="issue" id="luma-mirrored-node-front-face" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 2</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4138" target="_blank" rel="noopener">visgl/luma.gl#4138</a></p><h3><a href="#luma-mirrored-node-front-face">gltf: front faces are not reversed under mirrored nodes</a></h3></header><div class="summary"><p>luma.gl draws every glTF triangle with a counter-clockwise front face, so under a node whose global
 transform has a negative determinant (a negative scale) single-sided meshes are culled from the
 wrong side and double-sided ones are lit from the inside. In the Khronos <code>NegativeScaleTest</code> the
 &quot;scale -1.0&quot; row shows red X marks instead of green checks, and the mirrored spheres are lit
@@ -492,7 +493,7 @@ index 9ec1359..745c9e0 100644
  /** Records every uploaded source texture without taking ownership of borrowed IBL textures. */
  function parseOwnedPBRMaterial(
    device: Device,</pre></details></article>
-<article class="issue" id="deck-wgsl-front-facing" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 3</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGPU</span></p><h3><a href="#deck-wgsl-front-facing">ScenegraphLayer: back faces of double-sided materials are lit as if facing away, on WebGPU</a></h3></header><div class="summary"><p>On WebGPU, <code>ScenegraphLayer</code> never tells luma.gl&#39;s PBR module which side of a triangle is being
+<article class="issue" id="deck-wgsl-front-facing" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 3</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGPU</span><a class="chip filed" href="https://github.com/visgl/deck.gl/issues/11412" target="_blank" rel="noopener">visgl/deck.gl#11412</a></p><h3><a href="#deck-wgsl-front-facing">ScenegraphLayer: back faces of double-sided materials are lit as if facing away, on WebGPU</a></h3></header><div class="summary"><p>On WebGPU, <code>ScenegraphLayer</code> never tells luma.gl&#39;s PBR module which side of a triangle is being
 drawn, so the normal of a back face of a double-sided material is not flipped and the back face is
 lit from the wrong side: dark under a light that faces it. WebGL is right, because the GLSL module
 reads <code>gl_FrontFacing</code> itself.</p>
@@ -582,7 +583,7 @@ index 5c157ab..701667f 100644
    fragmentInputs.pbr_vPosition = inputs.pbrPosition;
    // scenegraphPbrMaterial uses the indexed UV fields from the current PBR module.
    fragmentInputs.pbr_vUV0 = inputs.pbrUV;</pre></details></article>
-<article class="issue" id="deck-pbr-view-vector" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 4</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGL</span></p><h3><a href="#deck-pbr-view-vector">ScenegraphLayer: PBR view vector is wrong on WebGL whenever deck.gl uses an offset origin</a></h3></header><div class="summary"><p>On WebGL, <code>ScenegraphLayer</code> gives the PBR shader the absolute camera position while the surface
+<article class="issue" id="deck-pbr-view-vector" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 4</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGL</span><a class="chip filed" href="https://github.com/visgl/deck.gl/issues/11413" target="_blank" rel="noopener">visgl/deck.gl#11413</a></p><h3><a href="#deck-pbr-view-vector">ScenegraphLayer: PBR view vector is wrong on WebGL whenever deck.gl uses an offset origin</a></h3></header><div class="summary"><p>On WebGL, <code>ScenegraphLayer</code> gives the PBR shader the absolute camera position while the surface
 positions it compares it with are relative to deck.gl&#39;s projection origin, so specular highlights
 and environment reflections are computed for the wrong viewing direction and do not follow the
 camera. This happens in a <code>MapView</code> at zoom 12 and above and in an <code>OrbitView</code> whose target is not
@@ -696,7 +697,7 @@ index 492db50..800a593 100644
      };
  
      const numInstances = this.getNumInstances();</pre></details></article>
-<article class="issue" id="luma-pbr-map-enabled-flags" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 5</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-pbr-map-enabled-flags">shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled</a></h3></header><div class="summary"><p>luma.gl&#39;s <code>pbrMaterial</code> has <code>baseColorMapEnabled</code>, <code>normalMapEnabled</code> and
+<article class="issue" id="luma-pbr-map-enabled-flags" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 5</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4139" target="_blank" rel="noopener">visgl/luma.gl#4139</a></p><h3><a href="#luma-pbr-map-enabled-flags">shaders: PBR ignores baseColorMapEnabled, normalMapEnabled and metallicRoughnessMapEnabled</a></h3></header><div class="summary"><p>luma.gl&#39;s <code>pbrMaterial</code> has <code>baseColorMapEnabled</code>, <code>normalMapEnabled</code> and
 <code>metallicRoughnessMapEnabled</code> uniforms, and the glTF parser sets them, but neither the GLSL nor the
 WGSL shader reads them: a map is sampled whenever its texture is bound. Setting one of these flags
 to false on a material changes nothing (<code>emissiveMapEnabled</code> and <code>occlusionMapEnabled</code> do work).</p>
@@ -911,7 +912,7 @@ index 9c7d5cbd..ec709b51 100644
  #endif
    if (alpha &lt; pbrMaterial.alphaCutoff) {discard;}
  #endif</pre></details></article>
-<article class="issue" id="luma-pipeline-depth-format" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 6</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGPU</span></p><h3><a href="#luma-pipeline-depth-format">core: glTF pipelines keep depth24plus in a depth32float pass (deck.gl ShadowMapEffect fails on WebGPU)</a></h3></header><div class="summary"><p>With a glTF model in the scene, every pass of deck.gl&#39;s <code>ShadowMapEffect</code> on WebGPU fails
+<article class="issue" id="luma-pipeline-depth-format" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 6</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGPU</span><a class="chip filed" href="https://github.com/visgl/luma.gl/issues/4140" target="_blank" rel="noopener">visgl/luma.gl#4140</a></p><h3><a href="#luma-pipeline-depth-format">core: glTF pipelines keep depth24plus in a depth32float pass (deck.gl ShadowMapEffect fails on WebGPU)</a></h3></header><div class="summary"><p>With a glTF model in the scene, every pass of deck.gl&#39;s <code>ShadowMapEffect</code> on WebGPU fails
 validation: the shadow map is <code>depth32float</code>, but the glTF model&#39;s pipeline is built for
 <code>depth24plus</code>, because the pipeline takes <code>parameters.depthFormat</code> (which luma.gl&#39;s glTF path sets)
 before the format of the depth attachment it draws into. No shadow is drawn.</p>
@@ -1002,6 +1003,972 @@ index f8a2bba7..bcf47991 100644
    if (format &amp;&amp; usesStencil) {
      const aspect = textureFormatDecoder.getInfo(format).attachment;
      if (aspect !== 'stencil' &amp;&amp; aspect !== 'depth-stencil') {</pre></details></article>
+<article class="issue" id="luma-texture-transform-rotation" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 7</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-texture-transform-rotation">gltf: KHR_texture_transform rotation is applied in the opposite direction</a></h3></header><div class="summary"><p>luma.gl builds the <code>KHR_texture_transform</code> rotation from the GLSL sample in the extension&#39;s README,
+and that sample has its two sine terms swapped (open since 2019 as
+<a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a>). The extension&#39;s own
+text and example, the Khronos sample viewer, three.js and both Khronos test models turn the UVs the
+other way. So every rotated texture is turned the wrong way, on WebGL and WebGPU alike: in
+TextureTransformTest the rotation arrow points at the red &quot;opposite direction&quot; marker, and in
+TextureTransformMultiTest the transformed tiles show a stroke instead of a check mark. The uniform
+upload, the shaders and the order of offset, rotation and scale are right, so offsets and scales
+already match. The fix swaps the signs of the two sines. loaders.gl&#39;s baker uses the same matrix and
+is wrong in the same way (checked in numbers, not rendered). Its fix is the same one-line change, on
+its own branch.</p>
+</div><section class="case" id="case-luma-texture-transform-rotation"><h4>gltf: KHR_texture_transform rotation in the direction the extension expects (TextureTransformTest)</h4><p class="caseid"><code>luma-texture-transform-rotation</code> · TextureTransformTest · <code>npm run qa -- --case luma-texture-transform-rotation</code></p><p class="review">KHR_texture_transform left to luma.gl (loadOptions). Bottom row, left to right: rotation, scale, all three. Before: the rotation panel's arrow points at the red marker (the model's README: rotation applied in the opposite direction) and the combined panel's arrow misses the green marker. After: both arrows point at their green markers, as in the screenshot. The offset row and the scale panel are the same before and after.</p><figure class="fig wide"><a href="../results/luma-texture-transform-rotation/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation/webgl-sheet.png" width="1612" height="602" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.091 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.091 · <a href="../results/luma-texture-transform-rotation/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-texture-transform-rotation/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation/webgpu-sheet.png" width="1612" height="602" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.091 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.091 · <a href="../results/luma-texture-transform-rotation/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.007)</summary><figure class="fig"><a href="../results/luma-texture-transform-rotation/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation/backends-before-sheet.png" width="1612" height="602" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.007)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.007)</summary><figure class="fig"><a href="../results/luma-texture-transform-rotation/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation/backends-after-sheet.png" width="1612" height="602" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.007)"></a></figure></details></section><section class="case" id="case-luma-texture-transform-rotation-multi"><h4>gltf: KHR_texture_transform rotation in the direction the extension expects (TextureTransformMultiTest)</h4><p class="caseid"><code>luma-texture-transform-rotation-multi</code> · TextureTransformMultiTest · <code>npm run qa -- --case luma-texture-transform-rotation-multi</code></p><p class="review">KHR_texture_transform left to luma.gl (loadOptions). Every transformed tile uses offset, a 90 degree rotation and scale together. Before: the UV 0 column shows a diagonal stroke in every row. After: a check mark like the Sample column's, as in the screenshot. The UV 1 column stays blank in both: deck.gl's ScenegraphLayer does not pass TEXCOORD_1 (deck-scenegraph-texcoord-1). The Sample column has no transform and does not change.</p><figure class="fig wide"><a href="../results/luma-texture-transform-rotation-multi/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation-multi/webgl-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.086 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.086 · <a href="../results/luma-texture-transform-rotation-multi/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-texture-transform-rotation-multi/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation-multi/webgpu-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.086 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.086 · <a href="../results/luma-texture-transform-rotation-multi/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.023)</summary><figure class="fig"><a href="../results/luma-texture-transform-rotation-multi/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation-multi/backends-before-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.023)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.023)</summary><figure class="fig"><a href="../results/luma-texture-transform-rotation-multi/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-texture-transform-rotation-multi/backends-after-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.023)"></a></figure></details></section><details class="more"><summary>Full issue draft (<code>issues/luma-texture-transform-rotation.md</code>)</summary><div class="draft"><h5>Reproduction</h5>
+<ul>
+<li>Models: Khronos glTF-Sample-Assets <code>TextureTransformTest</code> (<code>glTF/TextureTransformTest.gltf</code>) and
+<code>TextureTransformMultiTest</code> (<code>glTF-Binary/TextureTransformMultiTest.glb</code>).</li>
+<li>Loader options: <code>{gltf: {excludeExtensions: [&#39;KHR_texture_transform&#39;]}}</code>, which leaves the
+extension to luma.gl. With loaders.gl&#39;s defaults the transform is baked into coordinate sets that
+luma.gl skips (<a href="#loaders-texture-transform">loaders-texture-transform.md</a>).</li>
+<li>View: deck.gl <code>ScenegraphLayer</code>, one instance at the origin, <code>OrbitView</code> looking at the front of
+the model, PBR lighting with a uniform grey environment. The camera and lights are in the case
+files.</li>
+<li>Backends: WebGL2 and WebGPU.</li>
+<li>TextureTransformTest draws its marker meshes from several nodes, and on WebGPU master only the last
+node&#39;s copy of each marker is drawn (<a href="#luma-webgpu-shared-mesh">luma-webgpu-shared-mesh.md</a>).
+That case therefore runs on top of <code>qa/luma-webgpu-shared-mesh</code>: before is that branch, after is
+that branch plus this fix (<code>qa/luma-texture-transform-rotation-shared-mesh</code>). The
+TextureTransformMultiTest case runs on master.</li>
+<li>Commands, in this project:
+<code>npm run qa -- --case luma-texture-transform-rotation --case luma-texture-transform-rotation-multi</code>.
+The loaders.gl check:
+<code>node issues/luma-texture-transform-rotation-check/baked-uv-check.mjs</code> (output in
+<span class="path" title="issues/luma-texture-transform-rotation-check/output.txt in the project">luma-texture-transform-rotation-check/output.txt</span>).</li>
+</ul>
+<h5>Actual</h5>
+<ul>
+<li><a href="../results/luma-texture-transform-rotation/webgl-before.png" target="_blank" rel="noopener">TextureTransformTest, WebGL</a>
+(<a href="../results/luma-texture-transform-rotation/webgpu-before.png" target="_blank" rel="noopener">WebGPU</a>): in the bottom-left
+(rotation) panel the arrow points at the red marker, which the model&#39;s README describes as &quot;the
+rotation was applied in the opposite direction&quot;. In the bottom-right panel (offset, rotation and
+scale together) the arrow misses the green marker. The offset row and the scale panel are right.</li>
+<li><a href="../results/luma-texture-transform-rotation-multi/webgl-before.png" target="_blank" rel="noopener">TextureTransformMultiTest, WebGL</a>
+(<a href="../results/luma-texture-transform-rotation-multi/webgpu-before.png" target="_blank" rel="noopener">WebGPU</a>): every tile in the
+&quot;UV 0&quot; column (offset, a 90 degree rotation and scale together) shows a diagonal stroke instead of
+a check mark. The model&#39;s README says that an X or another wrong shape means the transform math
+is wrong. The &quot;UV 1&quot; column is blank for a separate reason
+(<a href="#deck-scenegraph-texcoord-1">deck-scenegraph-texcoord-1.md</a>).</li>
+</ul>
+<h5>Expected</h5>
+<p>Each model&#39;s Khronos screenshot. After the fix, before | after | screenshot:</p>
+<ul>
+<li>TextureTransformTest, <a href="../results/luma-texture-transform-rotation/webgl-reference-sheet.png" target="_blank" rel="noopener">WebGL</a>
+and <a href="../results/luma-texture-transform-rotation/webgpu-reference-sheet.png" target="_blank" rel="noopener">WebGPU</a>: both arrows
+point at their green markers. RMSE before against after: 0.0912 on each backend. Measured on
+crops, the offset row and the scale panel are unchanged (RMSE 0 on both backends); the rotation
+panel changes by 0.247 and the combined panel by 0.166.</li>
+<li>TextureTransformMultiTest,
+<a href="../results/luma-texture-transform-rotation-multi/webgl-reference-sheet.png" target="_blank" rel="noopener">WebGL</a> and
+<a href="../results/luma-texture-transform-rotation-multi/webgpu-reference-sheet.png" target="_blank" rel="noopener">WebGPU</a>: a check
+mark in every &quot;UV 0&quot; tile, like the untransformed &quot;Sample&quot; column beside it. RMSE 0.0856 (WebGL),
+0.0859 (WebGPU).</li>
+</ul>
+<p>WebGL and WebGPU agree before and after:
+<a href="../results/luma-texture-transform-rotation/backends-after-sheet.png" target="_blank" rel="noopener">TextureTransformTest</a>
+(<code>rmseBackends</code> 0.0066 before, 0.0067 after),
+<a href="../results/luma-texture-transform-rotation-multi/backends-after-sheet.png" target="_blank" rel="noopener">TextureTransformMultiTest</a>
+(0.0233 and 0.0234).</p>
+<h5>Cause</h5>
+<p>luma.gl, <code>modules/engine/src/animation/texture-transform.ts</code>, <code>getTextureTransformMatrix()</code>:</p>
+<pre><code class="language-ts">const rotationMatrix = new Matrix3().set(
+  Math.cos(transform.rotation), Math.sin(transform.rotation), 0,
+  -Math.sin(transform.rotation), Math.cos(transform.rotation), 0,
+  0, 0, 1
+);
+</code></pre>
+<p>math.gl&#39;s <code>Matrix3.set</code> takes its arguments in column-major order, so this is
+u&#39; = cos·u − sin·v, v&#39; = sin·u + cos·v. That is the README&#39;s GLSL sample
+(<code>mat3(cos, sin, 0, -sin, cos, 0, 0, 0, 1)</code>, also column-major), copied exactly. The sample is what
+is wrong:</p>
+<ul>
+<li>The extension&#39;s text defines <code>rotation</code> as a counter-clockwise turn of the UVs about the origin,
+the same as turning the image clockwise. Its example JSON (<code>offset [0, 1]</code>, <code>rotation</code> π/2,
+<code>scale [0.5, 0.5]</code>) is described as showing the lower-left quadrant of the image turned 90°
+clockwise. With the sample&#39;s matrix the surface&#39;s UVs map to
+u&#39; = −0.5·v in [−0.5, 0] and v&#39; = 1 + 0.5·u in [1, 1.5], outside the image. With the other sign,
+u&#39; = 0.5·v in [0, 0.5] and v&#39; = 1 − 0.5·u in [0.5, 1]: the lower-left quadrant, with its left edge
+along the top of the surface, which is the image turned 90° clockwise. glTF&#39;s V axis points down,
+so a counter-clockwise turn in UV space is u&#39; = cos·u + sin·v, v&#39; = −sin·u + cos·v.</li>
+<li>TextureTransformTest places its three markers where the arrow&#39;s tip lands, and the positions give
+the answer in numbers. The tip is at UV (0.778, 0.778) in the arrow texture, which is where the
+yellow &quot;not applied&quot; marker sits. The green marker is at (0.421, 1.016), which is where the tip
+ends up when the texture is sampled through u&#39; = cos·u + sin·v, v&#39; = −sin·u + cos·v at 22.5°. The
+red marker is at (1.016, 0.421), which is where the tip ends up through luma.gl&#39;s matrix. Marker
+positions are the node translations relative to the 1 × 1 quad.</li>
+<li>The Khronos sample viewer (KhronosGroup/glTF-Sample-Renderer, <code>source/gltf/material.js</code>,
+<code>updateTextureTransforms</code>) builds <code>jsToGl([c, -s, 0, s, c, 0, 0, 0, 1])</code>, a column-major gl-matrix
+array: u&#39; = cos·u + sin·v. It multiplies translation · rotation · scale, as the extension does.
+three.js (<code>Matrix3.setUvTransform</code>, used by <code>GLTFLoader</code> through <code>texture.rotation</code>) turns the same
+way. It applies the scale after the rotation, which differs from the extension only for a
+non-uniform scale combined with a rotation, and neither model has that.</li>
+<li><a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a> (&quot;KHR_texture_transform
+has the wrong rotation matrix&quot;) reports exactly this sample. A spec editor confirmed it on
+2026-11-09: the overview &quot;shows a negative sign in the wrong location in the matrix&quot;. The wording
+fix, <a href="https://github.com/KhronosGroup/glTF/pull/1624" target="_blank" rel="noopener">KhronosGroup/glTF#1624</a>, has been open since<ol start="2019">
+<li>According to that thread, Babylon.js, three.js, CesiumJS and Blender agree with the test
+model, not with the sample.</li>
+</ol>
+</li>
+</ul>
+<p>Checked and ruled out:</p>
+<ul>
+<li>Upload. The nine numbers are written column by column, with each column of a <code>mat3x3</code> padded to
+four floats under both <code>std140</code> (WebGL) and WGSL uniform layout (WebGPU):
+<code>modules/core/src/api/portable/shader-block-writer.ts</code>, <code>_writeLeafValue</code>, with the stride from
+<code>getMatrixColumnStride</code> in <code>modules/shaders/src/types/shader-block-layout.ts</code>. Both backends get the
+same matrix, which is why both are wrong the same way. A transposed upload would also move the
+offset into the third row and lose it, but the offset row is right.</li>
+<li>Shader. <code>getMaterialUV</code> computes <code>uvTransform * vec3(uv, 1.0)</code> in both
+<code>modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts</code> and <code>pbr-material-wgsl.ts</code>.</li>
+<li>Order: translation · rotation · scale, as in the extension.</li>
+<li>V flip. Textures are uploaded as decoded and UVs are used as authored. The untransformed &quot;Sample&quot;
+column and the V offset panel are right, and a flip would reverse the V offset as well as the
+rotation.</li>
+</ul>
+<p>The same function also supplies the matrices for <code>KHR_animation_pointer</code> animation
+(<code>getTextureTransformDeltaMatrix</code>, <code>modules/engine/src/animation/property-animation-binding.ts</code>),
+lightmap transforms (<code>modules/engine/src/gltf/gltf/gltf-lightmap.ts</code>) and the ANARI module
+(<code>modules/anari/src/gltf.ts</code>), so those rotate the wrong way too, and the fix covers them.</p>
+<h6>loaders.gl&#39;s baked coordinates</h6>
+<p>loaders.gl, <code>modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts</code>,
+<code>makeTransformationMatrix()</code>, builds the same matrix:
+<code>scratchRotationMatrix.set(cos, sin, 0, -sin, cos, 0, 0, 0, 1)</code>. It applies it with
+<code>Vector3.transformByMatrix3</code>, also column-major. luma.gl cannot bind the coordinate sets it writes
+(<code>TEXCOORD_2</code> and up), so this was checked in numbers. The check script loads both models with
+<code>GLTFLoader</code> from source at its default options and compares every baked coordinate with the source
+coordinate put through each matrix
+(<span class="path" title="issues/luma-texture-transform-rotation-check/output.txt in the project">output</span>):</p>
+<div class="scroll"><table><thead><tr>
+<th>Model, texture</th>
+<th align="right">Vertices</th>
+<th align="right">Baked against the README sample</th>
+<th align="right">Baked against the expected rotation</th>
+</tr>
+</thead><tbody><tr>
+<td>TextureTransformTest, Rotation (22.5°)</td>
+<td align="right">4</td>
+<td align="right">5.5e-8</td>
+<td align="right">0.765</td>
+</tr>
+<tr>
+<td>TextureTransformTest, All (0.3 rad with offset and scale)</td>
+<td align="right">4</td>
+<td align="right">4.5e-8</td>
+<td align="right">0.887</td>
+</tr>
+<tr>
+<td>TextureTransformMultiTest, every rotated texture (18)</td>
+<td align="right">1500</td>
+<td align="right">3.0e-8</td>
+<td align="right">0.568</td>
+</tr>
+<tr>
+<td>TextureTransformTest, the four without rotation</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody></table></div>
+<p>The figures are the largest absolute difference in UV units. For example, the Rotation quad&#39;s UV
+(1, 0) is baked to (0.9239, 0.3827), and the expected value is (0.9239, −0.3827). So loaders.gl&#39;s
+baked coordinates would show the same reversed rotation if a renderer drew them. With the loaders.gl
+fix below, the baked coordinates match the expected rotation to 6e-8 on every texture.</p>
+<h5>Proposed fix</h5>
+<ul>
+<li>luma.gl:
+<span class="path" title="patches/luma.gl/luma-texture-transform-rotation.patch in the project"><code>patches/luma.gl/luma-texture-transform-rotation.patch</code></span>
+(branch <code>qa/luma-texture-transform-rotation</code>, cut from master, 3 files, +8 −4). The rotation
+becomes <code>set(cos, -sin, 0, sin, cos, 0, 0, 0, 1)</code>, with a comment that cites #1563. Two unit tests
+had captured the old matrix, and their expected values change to the new one:
+<code>modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts</code> (&quot;configures runtime UV selectors and
+baked transforms&quot;) and <code>modules/engine/test/gltf/gltf/gltf-animator.spec.ts</code> (&quot;updates
+texture-transform animation channels with delta matrices&quot;). The old matrix reproduces their old
+expected values to six decimals, and the new values were computed the same way. The shaders do not
+change. <code>qa/luma-texture-transform-rotation-shared-mesh</code>
+(<span class="path" title="patches/luma.gl/luma-texture-transform-rotation-shared-mesh.patch in the project">patch</span>) is the same commit
+on top of <code>qa/luma-webgpu-shared-mesh</code>, for the TextureTransformTest case only.</li>
+<li>loaders.gl:
+<span class="path" title="patches/loaders.gl/loaders-texture-transform-rotation.patch in the project"><code>patches/loaders.gl/loaders-texture-transform-rotation.patch</code></span>
+(branch <code>qa/loaders-texture-transform-rotation</code>, 1 file, +4 −2): the same sign change in
+<code>makeTransformationMatrix</code>. loaders.gl&#39;s tests for the extension
+(<code>modules/scene/test/gltf/lib/extensions/KHR_texture_transform.spec.ts</code>) use offsets and scales
+only, so none changes.</li>
+</ul>
+<p>What else changes when the luma.gl fix lands: every case here that draws TextureTransformTest or
+TextureTransformMultiTest with the extension left to luma.gl. Their committed images were made on
+master and keep the reversed rotation.</p>
+<ul>
+<li><code>deck-webgpu-depth-bias</code>, run again with this branch as <code>base</code> (a temporary copy of the case, not
+kept). Its images change in the rotation and combined panels (compared by eye): RMSE against the
+committed images 0.066 on WebGL, 0.069 (before) and 0.076 (after) on WebGPU. The case&#39;s own finding holds: before against after is 0 on WebGL as
+committed, and 0.137 on WebGPU against 0.141 committed. The after image still has no z-fighting.</li>
+<li><code>luma-webgpu-shared-mesh-texture-transform-test</code> has the same scene as
+<code>luma-texture-transform-rotation</code> above, whose before is that case&#39;s after. The markers do not move.</li>
+<li><code>luma-webgpu-msaa</code> and <code>deck-material-pipeline-parameters-depth-bias</code> were not run with the fix.
+They draw the same model, so the same two panels would change in both variants.</li>
+<li>CarConcept has one rotated transform, on a normal map tiled 30 times. Its cases were not run with
+this branch alone. <a href="#deck-scenegraph-texcoord-1">deck-scenegraph-texcoord-1.md</a> runs CarConcept
+with it as <code>base</code>.</li>
+</ul>
+<h5>Not verified</h5>
+<ul>
+<li>The libraries&#39; unit tests, lint and type checks were not run. The two luma.gl test files were edited
+without running them.</li>
+<li>loaders.gl&#39;s baked coordinates were checked in numbers only, not drawn: luma.gl skips coordinate
+sets 2 and up.</li>
+<li>Animated rotations (<code>KHR_animation_pointer</code>, for example the Khronos <code>AnimationPointerUVs</code> model),
+lightmap transforms and the ANARI path were not rendered. They use the same function, so the
+direction they get from this fix is inferred.</li>
+<li>A non-uniform scale together with a rotation (neither test model has one).</li>
+<li>One machine: Chrome 158 headless, Apple M1 Max.</li>
+</ul>
+<h5>Environment</h5>
+<ul>
+<li>deck.gl master <code>52a139b494f200326dc125b179d5fc006ea8dd2c</code>, luma.gl master
+<code>aa7dd814892f9bd2f1128e128e12defa290cb064</code> (and <code>qa/luma-webgpu-shared-mesh</code> under
+TextureTransformTest), loaders.gl master <code>e21cb590f5deaa4d64d31e767f659aa09ba8e3b4</code>, run from
+source; glTF-Sample-Assets <code>e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea</code>.</li>
+<li>Chrome 158.0.8127.37 (headless) on macOS, Apple M1 Max: WebGL2 on ANGLE&#39;s Metal backend, WebGPU
+on the Metal adapter.</li>
+</ul>
+</div></details><details class="more"><summary>Patch (<code>patches/luma.gl/luma-texture-transform-rotation.patch</code>, +8 −4)</summary><pre class="patch"># fix(gltf): KHR_texture_transform rotation in the direction the extension's test models expect
+diff --git a/modules/engine/src/animation/texture-transform.ts b/modules/engine/src/animation/texture-transform.ts
+index 4b492f4ee..54bff9a6b 100644
+--- a/modules/engine/src/animation/texture-transform.ts
++++ b/modules/engine/src/animation/texture-transform.ts
+@@ -22,11 +22,15 @@ export function getTextureTransformMatrix(transform: PBRTextureTransform): numbe
+     transform.offset[1],
+     1
+   );
++  // Column-major. `rotation` turns the UVs counter-clockwise in glTF's U-right, V-down texture
++  // space: u' = cos * u + sin * v, v' = -sin * u + cos * v. The GLSL sample in the extension's
++  // README has the sines swapped (KhronosGroup/glTF#1563); this matrix is the one its example
++  // JSON, the Khronos sample viewer and the TextureTransformTest model expect.
+   const rotationMatrix = new Matrix3().set(
+     Math.cos(transform.rotation),
+-    Math.sin(transform.rotation),
+-    0,
+     -Math.sin(transform.rotation),
++    0,
++    Math.sin(transform.rotation),
+     Math.cos(transform.rotation),
+     0,
+     0,
+diff --git a/modules/engine/test/gltf/gltf/gltf-animator.spec.ts b/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
+index d220fd588..ed07283b8 100644
+--- a/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
++++ b/modules/engine/test/gltf/gltf/gltf-animator.spec.ts
+@@ -257,7 +257,7 @@ it('gltf#GLTFAnimator updates texture-transform animation channels with delta ma
+   expect(
+     uniforms.normalUVTransform.map((value: number) =&gt; Number(value.toFixed(6))),
+     'texture-transform animation writes the current transform delta relative to the baked base transform'
+-  ).toEqual([0.877583, 0.479426, 0, -0.479426, 0.877583, 0, 0, 0, 1]);
++  ).toEqual([0.877583, -0.479426, 0, 0.479426, 0.877583, 0, 0, 0, 1]);
+ 
+   void 0;
+ });
+diff --git a/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts b/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
+index fa16481e6..f78116be5 100644
+--- a/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
++++ b/modules/engine/test/gltf/parsers/parse-pbr-material.spec.ts
+@@ -415,7 +415,7 @@ it('gltf#parsePBRMaterial configures runtime UV selectors and baked transforms',
+   expect(
+     parsedMaterial.uniforms.baseColorUVTransform?.map(value =&gt; Number(value.toFixed(6))),
+     'baked texture transform matrix is captured for runtime delta computation'
+-  ).toEqual([1.4701, 0.298004, 0, -0.149002, 0.73505, 0, 0.25, 0.5, 1]);
++  ).toEqual([1.4701, -0.298004, 0, 0.149002, 0.73505, 0, 0.25, 0.5, 1]);
+   expect(
+     parsedMaterial.uniforms.normalUVTransform,
+     'textures without KHR_texture_transform keep the identity matrix'</pre></details></article>
+<article class="issue" id="deck-scenegraph-texcoord-1" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 8</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#deck-scenegraph-texcoord-1">ScenegraphLayer: textures on TEXCOORD_1 sample a single texel</a></h3></header><div class="summary"><p>deck.gl&#39;s <code>ScenegraphLayer</code> never passes a glTF primitive&#39;s second texture coordinate set to luma.gl&#39;s
+PBR shader. Its vertex shaders (GLSL and WGSL) set the second coordinate to zero. luma.gl binds a
+texture whose <code>texCoord</code> is 1 and samples it at that coordinate, so the whole surface takes the
+colour of one texel. On WebGL and WebGPU this blanks the &quot;UV 1&quot; column of TextureTransformMultiTest,
+removes MultiUVTest&#39;s emissive logo, and samples CarConcept&#39;s occlusion atlas (25 of its 29
+materials) at one nearly black texel. The fix declares the attribute luma.gl already provides and
+passes it through.</p>
+</div><section class="case" id="case-deck-scenegraph-texcoord-1"><h4>ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (TextureTransformMultiTest)</h4><p class="caseid"><code>deck-scenegraph-texcoord-1</code> · TextureTransformMultiTest · <code>npm run qa -- --case deck-scenegraph-texcoord-1</code></p><p class="review">The UV 1 column samples TEXCOORD_1, transformed by KHR_texture_transform (left to luma.gl). Before: blank in every row, because ScenegraphLayer's vertex shaders set the second texture coordinate to zero. After: the same check marks as the UV 0 and Sample columns, as in the screenshot. UV 0 and Sample do not change.</p><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1/webgl-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.059 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.059 · <a href="../results/deck-scenegraph-texcoord-1/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1/webgpu-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.059 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.059 · <a href="../results/deck-scenegraph-texcoord-1/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.023)</summary><figure class="fig"><a href="../results/deck-scenegraph-texcoord-1/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1/backends-before-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.023)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.023)</summary><figure class="fig"><a href="../results/deck-scenegraph-texcoord-1/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1/backends-after-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.023)"></a></figure></details></section><section class="case" id="case-deck-scenegraph-texcoord-1-car-concept"><h4>ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (CarConcept occlusion maps)</h4><p class="caseid"><code>deck-scenegraph-texcoord-1-car-concept</code> · CarConcept · <code>npm run qa -- --case deck-scenegraph-texcoord-1-car-concept</code></p><p class="review">A showcase model in which 25 of its 29 materials (all but glass and lights) share one occlusion atlas on TEXCOORD_1. Before: every one of them takes the atlas's corner texel, which is nearly black (2 of 255), as its occlusion everywhere, so they keep only a small part of their environment light. After: the atlas applies per pixel, and the tyres, wheels and interior come out lighter, keeping the darkening the atlas bakes in. The change is largest on the tyres, wheels and interior, and small on the paint. The crop is the front wheel.</p><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet.png" width="1612" height="642" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.010 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.010 · <a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet-crop.png" width="812" height="442" loading="lazy" decoding="async" alt="WebGL · enlarged crop, differs by 0.026"></a><figcaption><b>WebGL</b> · enlarged crop, differs by 0.026</figcaption></figure><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-sheet.png" width="1612" height="642" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.010 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.010 · <a href="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-sheet-crop.png" width="812" height="442" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.027"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.027</figcaption></figure></section><section class="case" id="case-deck-scenegraph-texcoord-1-multi-uv"><h4>ScenegraphLayer: pass TEXCOORD_1 to the PBR shader (MultiUVTest)</h4><p class="caseid"><code>deck-scenegraph-texcoord-1-multi-uv</code> · MultiUVTest · <code>npm run qa -- --case deck-scenegraph-texcoord-1-multi-uv</code></p><p class="review">A cube whose base colour comes from TEXCOORD_0 and whose emissive glTF logo comes from TEXCOORD_1, with no texture transform. Before: no logo on any face (the emissive texture is sampled at one texel). After: a logo on each visible face, as in the screenshot. The face colours do not change.</p><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-multi-uv/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.039 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.039 · <a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-multi-uv/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.039 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.039 · <a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.006)</summary><figure class="fig"><a href="../results/deck-scenegraph-texcoord-1-multi-uv/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-multi-uv/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.006)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.006)</summary><figure class="fig"><a href="../results/deck-scenegraph-texcoord-1-multi-uv/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-scenegraph-texcoord-1-multi-uv/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.006)"></a></figure></details></section><details class="more"><summary>Full issue draft (<code>issues/deck-scenegraph-texcoord-1.md</code>)</summary><div class="draft"><h5>Reproduction</h5>
+<ul>
+<li>Models: Khronos glTF-Sample-Assets <code>MultiUVTest</code> (<code>glTF-Binary/MultiUVTest.glb</code>: base colour on
+<code>TEXCOORD_0</code>, an emissive logo on <code>TEXCOORD_1</code>, no extensions), <code>TextureTransformMultiTest</code>
+(<code>glTF-Binary/TextureTransformMultiTest.glb</code>, the &quot;UV 1&quot; column) and <code>CarConcept</code>
+(<code>glTF-Binary/CarConcept.glb</code>: one occlusion atlas on <code>TEXCOORD_1</code>).</li>
+<li>View: <code>ScenegraphLayer</code>, one instance at the origin, <code>OrbitView</code>, PBR lighting with a uniform grey
+environment. The camera and lights are in the case files.</li>
+<li>Loader options: TextureTransformMultiTest and CarConcept with
+<code>{gltf: {excludeExtensions: [&#39;KHR_texture_transform&#39;]}}</code>, so that luma.gl applies the transforms.
+For those two cases luma.gl runs with its rotation fix in both variants
+(<code>qa/luma-texture-transform-rotation</code>, <a href="#luma-texture-transform-rotation">luma-texture-transform-rotation.md</a>).
+Without it the transformed tiles show strokes instead of check marks. MultiUVTest loads with the
+defaults.</li>
+<li>Backends: WebGL2 and WebGPU.</li>
+<li>Commands, in this project:
+<code>npm run qa -- --case deck-scenegraph-texcoord-1-multi-uv --case deck-scenegraph-texcoord-1 --case deck-scenegraph-texcoord-1-car-concept</code>.</li>
+</ul>
+<h5>Actual</h5>
+<ul>
+<li><a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgl-before.png" target="_blank" rel="noopener">MultiUVTest, WebGL</a>
+(<a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgpu-before.png" target="_blank" rel="noopener">WebGPU</a>): coloured faces with
+no logo.</li>
+<li><a href="../results/deck-scenegraph-texcoord-1/webgl-before.png" target="_blank" rel="noopener">TextureTransformMultiTest, WebGL</a>
+(<a href="../results/deck-scenegraph-texcoord-1/webgpu-before.png" target="_blank" rel="noopener">WebGPU</a>): the &quot;UV 1&quot; column is blank in
+every row. The &quot;UV 0&quot; and &quot;Sample&quot; columns show their check marks.</li>
+<li><a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-before.png" target="_blank" rel="noopener">CarConcept, WebGL</a>
+(<a href="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-before.png" target="_blank" rel="noopener">WebGPU</a>): every material
+that uses the occlusion atlas (tyres, wheels, interior, trim, paint) takes the atlas&#39;s corner
+texel, 2 of 255, as its occlusion everywhere. Those materials keep only a small part of their
+environment light, and the tyres, wheels and interior come out darker than the atlas makes them.</li>
+</ul>
+<h5>Expected</h5>
+<p>Each model&#39;s Khronos screenshot. After the fix, before | after | screenshot:</p>
+<ul>
+<li>MultiUVTest, <a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgl-reference-sheet.png" target="_blank" rel="noopener">WebGL</a> and
+<a href="../results/deck-scenegraph-texcoord-1-multi-uv/webgpu-reference-sheet.png" target="_blank" rel="noopener">WebGPU</a>: a logo on each
+visible face, as in the screenshot. RMSE before against after: 0.0392 on each backend.</li>
+<li>TextureTransformMultiTest,
+<a href="../results/deck-scenegraph-texcoord-1/webgl-reference-sheet.png" target="_blank" rel="noopener">WebGL</a> and
+<a href="../results/deck-scenegraph-texcoord-1/webgpu-reference-sheet.png" target="_blank" rel="noopener">WebGPU</a>: the &quot;UV 1&quot; column
+matches &quot;UV 0&quot; and &quot;Sample&quot; in every row, as in the screenshot. RMSE 0.0592 on each backend.</li>
+<li>CarConcept, <a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet.png" target="_blank" rel="noopener">WebGL</a>,
+<a href="../results/deck-scenegraph-texcoord-1-car-concept/webgpu-sheet.png" target="_blank" rel="noopener">WebGPU</a>, front wheel enlarged
+(<a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-sheet-crop.png" target="_blank" rel="noopener">WebGL</a>): the atlas
+applies per pixel. The change is largest on the tyres, wheels and interior, which come out
+lighter and keep the darkening the atlas bakes in, and small on the paint. RMSE 0.0102 (WebGL),
+0.0104 (WebGPU); 0.0265 and 0.0267 on the wheel crop. The screenshot
+(<a href="../results/deck-scenegraph-texcoord-1-car-concept/webgl-reference-sheet.png" target="_blank" rel="noopener">sheet</a>) has
+another camera and lighting, so this one is judged by the cause, not against the screenshot.</li>
+</ul>
+<p>WebGL and WebGPU agree before and after
+(<a href="../results/deck-scenegraph-texcoord-1-multi-uv/backends-after-sheet.png" target="_blank" rel="noopener">MultiUVTest</a>,
+<code>rmseBackends</code> 0.0056 both;
+<a href="../results/deck-scenegraph-texcoord-1/backends-after-sheet.png" target="_blank" rel="noopener">TextureTransformMultiTest</a>, 0.0234).</p>
+<h5>Cause</h5>
+<ul>
+<li>luma.gl provides the attribute. Its <code>Geometry</code> names <code>TEXCOORD_1</code> <code>texCoords1</code>
+(<code>modules/engine/src/geometry/geometry.ts</code>). <code>parsePBRMaterial</code>
+(<code>modules/engine/src/gltf/parsers/parse-pbr-material.ts</code>) defines <code>HAS_UV_1</code> when the primitive
+has it and sets each texture slot&#39;s <code>*UVSet</code> uniform from <code>texCoord</code>. The PBR fragment code&#39;s
+<code>getMaterialUV</code> (<code>modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts</code> and
+<code>pbr-material-wgsl.ts</code>) reads <code>pbr_vUV1</code> for set 1. luma.gl&#39;s own glTF shaders read <code>texCoords1</code>
+at <code>@location(4)</code> and pass it on (<code>modules/engine/src/gltf/gltf/create-gltf-model.ts</code>).</li>
+<li>deck.gl, <code>modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts</code>: declares only
+<code>in vec2 texCoords</code> and ends the PBR block with <code>pbr_vUV1 = vec2(0., 0.);</code>.</li>
+<li>deck.gl, <code>modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts</code>: <code>VertexInputs</code> has
+no second coordinate set, <code>FragmentInputs</code> carries only the first, and <code>fragmentMain</code> sets
+<code>fragmentInputs.pbr_vUV1 = vec2&lt;f32&gt;(0.0);</code>.</li>
+</ul>
+<p>So in both backends every set-1 texture is sampled at <code>uvTransform * (0, 0, 1)</code>, a single point. On
+TextureTransformMultiTest that point is the transform&#39;s offset, UV (0.705, 0.285), and each &quot;UV 1&quot;
+tile takes that one texel&#39;s value. On CarConcept the point is the corner of the occlusion atlas.
+This is independent of <code>KHR_texture_transform</code>: MultiUVTest uses no extension. It also explains why
+the first set that loaders.gl bakes (<code>TEXCOORD_1</code>) draws flat
+(<a href="#loaders-texture-transform">loaders-texture-transform.md</a>).</p>
+<h5>Proposed fix</h5>
+<p><span class="path" title="patches/deck.gl/deck-scenegraph-texcoord-1.patch in the project"><code>patches/deck.gl/deck-scenegraph-texcoord-1.patch</code></span>
+(branch <code>qa/deck-scenegraph-texcoord-1</code>, 2 files, +18 −2):</p>
+<ul>
+<li>GLSL: <code>in vec2 texCoords1;</code> under <code>HAS_UV_1</code>, and <code>pbr_vUV1 = texCoords1;</code> under <code>HAS_UV_1</code> (zero
+otherwise, as before).</li>
+<li>WGSL: <code>@location(4) texCoords1</code> in <code>VertexInputs</code> under <code>HAS_UV_1</code>, the location luma.gl&#39;s glTF
+shader uses. A <code>pbrUV1</code> varying at <code>@location(6)</code> carries it to <code>fragmentMain</code>, which sets
+<code>fragmentInputs.pbr_vUV1</code> from it. Without <code>TEXCOORD_1</code> the varying is zero.</li>
+</ul>
+<p>What else this changes: nothing in scenes without <code>TEXCOORD_1</code>. These existing cases were run
+again with the branch as <code>base</code> (temporary copies of the cases, not kept). Before and after, they
+gave the same images as their committed results: RMSE 0, except 0.00003 on one WebGPU image, which
+is run-to-run noise.</p>
+<ul>
+<li><code>luma-pbr-map-enabled-flags</code> (DamagedHelmet)</li>
+<li><code>luma-webgpu-msaa</code> (TextureTransformTest, MSAA on WebGPU)</li>
+<li><code>luma-webgpu-shared-mesh-texture-transform-test</code></li>
+</ul>
+<p>Cases on CarConcept (<code>luma-upload-changed-uniforms*</code>, <code>luma-draw-cost</code>) and on
+TextureTransformMultiTest would change as above once the fix lands. Their committed results were
+made on master.</p>
+<p><a href="https://github.com/visgl/deck.gl/pull/11403" target="_blank" rel="noopener">deck.gl#11403</a> (open: normals under non-uniform
+scaling) rewrites the normal transform in the same two vertex shaders, so whichever lands second
+needs a rebase. Its hunks in these two files still apply on top of this branch (<code>git apply --check</code>
+of the pull request&#39;s diff), so the rebase should be mechanical. The two were not built or rendered
+together.</p>
+<h5>Not verified</h5>
+<ul>
+<li>deck.gl&#39;s unit and render tests were not run. The render test&#39;s PBR golden image
+(<code>scenegraph-layer-duck-pbr.png</code>) uses Khronos <code>Duck</code>, which has no <code>TEXCOORD_1</code> (read from its
+glTF on GitHub), and the other scenegraph golden images use <code>BoxAnimated</code> (not checked), so they
+should not change.</li>
+<li>The flat path (<code>_lighting: &#39;flat&#39;</code>) samples only the base-colour texture, at <code>TEXCOORD_0</code> and
+without a transform. A base-colour texture on set 1 is still wrong there. This branch does not
+change it.</li>
+<li><code>KHR_texture_transform</code>&#39;s own <code>texCoord</code> override was not exercised: no transform in these models
+uses it.</li>
+<li>WebGPU&#39;s inter-stage limit: the fragment inputs go from six to seven locations (the guaranteed
+minimum is 16), with any <code>DECKGL_FILTER</code> injections from extensions on top. Not checked with
+extensions.</li>
+<li>One machine: Chrome 158 headless, Apple M1 Max.</li>
+</ul>
+<h5>Environment</h5>
+<ul>
+<li>deck.gl master <code>52a139b494f200326dc125b179d5fc006ea8dd2c</code>, luma.gl master
+<code>aa7dd814892f9bd2f1128e128e12defa290cb064</code> (with <code>qa/luma-texture-transform-rotation</code> for
+TextureTransformMultiTest and CarConcept), loaders.gl master
+<code>e21cb590f5deaa4d64d31e767f659aa09ba8e3b4</code>, run from source; glTF-Sample-Assets
+<code>e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea</code>.</li>
+<li>Chrome 158.0.8127.37 (headless) on macOS, Apple M1 Max: WebGL2 on ANGLE&#39;s Metal backend, WebGPU
+on the Metal adapter.</li>
+</ul>
+</div></details><details class="more"><summary>Patch (<code>patches/deck.gl/deck-scenegraph-texcoord-1.patch</code>, +18 −2)</summary><pre class="patch"># fix(mesh-layers): ScenegraphLayer passes TEXCOORD_1 to the PBR shader
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
+index b717191..3f1e91f 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts
+@@ -21,6 +21,9 @@ in vec3 positions;
+ #ifdef HAS_UV
+   in vec2 texCoords;
+ #endif
++#ifdef HAS_UV_1
++  in vec2 texCoords1;
++#endif
+ #ifdef LIGHTING_PBR
+   #ifdef HAS_NORMALS
+     in vec3 normals;
+@@ -90,7 +93,11 @@ void main(void) {
+     #else
+       pbr_vUV0 = vec2(0., 0.);
+     #endif
+-    pbr_vUV1 = vec2(0., 0.);
++    #ifdef HAS_UV_1
++      pbr_vUV1 = texCoords1;
++    #else
++      pbr_vUV1 = vec2(0., 0.);
++    #endif
+     geometry.uv = pbr_vUV0;
+   #endif
+ 
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+index 5c157ab..56a6448 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.wgsl.ts
+@@ -10,6 +10,9 @@ struct VertexInputs {
+ #endif
+ #ifdef HAS_UV
+   @location(3) texCoords: vec2&lt;f32&gt;,
++#endif
++#ifdef HAS_UV_1
++  @location(4) texCoords1: vec2&lt;f32&gt;,
+ #endif
+   @location(6) instancePositions: vec3&lt;f32&gt;,
+   @location(7) instancePositions64Low: vec3&lt;f32&gt;,
+@@ -28,6 +31,7 @@ struct FragmentInputs {
+   @location(3) pbrUV: vec2&lt;f32&gt;,
+   @location(4) pbrNormal: vec3&lt;f32&gt;,
+   @location(5) pickingColor: vec3&lt;f32&gt;,
++  @location(6) pbrUV1: vec2&lt;f32&gt;,
+ };
+ 
+ @vertex
+@@ -42,11 +46,15 @@ fn vertexMain(
+ 
+   var vertexPosition = inputs.positions;
+   var texCoord = vec2&lt;f32&gt;(0.0, 0.0);
++  var texCoord1 = vec2&lt;f32&gt;(0.0, 0.0);
+   var normal = vec3&lt;f32&gt;(0.0, 0.0, 1.0);
+ 
+ #ifdef HAS_UV
+   texCoord = inputs.texCoords;
+ #endif
++#ifdef HAS_UV_1
++  texCoord1 = inputs.texCoords1;
++#endif
+ #ifdef HAS_NORMALS
+   normal = inputs.normals;
+ #endif
+@@ -97,6 +105,7 @@ fn vertexMain(
+   outputs.vTexCoord = texCoord;
+   outputs.pbrPosition = geometry.position.xyz;
+   outputs.pbrUV = texCoord;
++  outputs.pbrUV1 = texCoord1;
+   outputs.pbrNormal = geometry.normal;
+   outputs.pickingColor = geometry.pickingColor;
+   DECKGL_FILTER_GL_POSITION(&amp;outputs.position, geometry);
+@@ -123,7 +132,7 @@ fn fragmentMain(inputs: FragmentInputs) -&gt; @location(0) vec4&lt;f32&gt; {
+   fragmentInputs.pbr_vPosition = inputs.pbrPosition;
+   // scenegraphPbrMaterial uses the indexed UV fields from the current PBR module.
+   fragmentInputs.pbr_vUV0 = inputs.pbrUV;
+-  fragmentInputs.pbr_vUV1 = vec2&lt;f32&gt;(0.0);
++  fragmentInputs.pbr_vUV1 = inputs.pbrUV1;
+   fragmentInputs.pbr_vNormal = inputs.pbrNormal;
+   // Vertex color is part of the material base color and must be applied before lighting.
+   fragColor = pbr_filterColor(fragColor);</pre></details></article>
+<article class="issue" id="luma-tbn-zero-uv-derivatives" data-repo="luma.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 9</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-tbn-zero-uv-derivatives">shaders: the derivative tangent frame is 0 / 0 when a normal map's texture coordinates do not vary</a></h3></header><div class="summary"><p>Khronos <code>ClearCoatCarPaint</code> draws as a flat disc of one colour in deck.gl&#39;s <code>ScenegraphLayer</code>, on
+WebGL and WebGPU. The clearcoat is not the cause; the normal map is. With loaders.gl&#39;s default
+options its <code>KHR_texture_transform</code> is baked into a new <code>TEXCOORD_1</code>, and <code>ScenegraphLayer</code> passes
+zero for that set, so the normal map&#39;s coordinates are the same on every pixel. Those two pieces are
+known (<a href="#loaders-texture-transform">loaders-texture-transform.md</a>) and explain why the paint&#39;s
+flake grain is missing. What makes the whole sphere flat is new and in luma.gl: without a <code>TANGENT</code>
+attribute the PBR shader builds the tangent from screen-space derivatives of the normal map&#39;s
+coordinates and divides by their determinant. Constant coordinates make that 0 / 0, the normal is
+NaN, and every lighting term built on it comes out the same on every pixel.</p>
+<p>Any normal-mapped primitive whose normal-map coordinates do not vary over a pixel is hit, with or
+without clearcoat: a normal or clearcoat normal map on <code>TEXCOORD_1</code> in <code>ScenegraphLayer</code> (the
+&quot;UV 1&quot; cells of <code>TextureTransformMultiTest</code> already show it), and, read from the source but not
+rendered, a normal-mapped primitive without <code>TEXCOORD_0</code>, or collapsed UVs.</p>
+</div><section class="case" id="case-luma-tbn-zero-uv-derivatives"><h4>shaders: derivative tangent frame is 0 / 0 when the normal map's UVs do not vary (ClearCoatCarPaint drawn flat)</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives</code> · ClearCoatCarPaint · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives</code></p><p class="review">ClearCoatCarPaint with this page's defaults: loaders.gl bakes KHR_texture_transform into TEXCOORD_1, which ScenegraphLayer passes as zero. Before: a flat dark red disc, one colour on every pixel, on both backends. After: a lit sphere (diffuse falloff, the base layer's broad highlight and the clearcoat's sharp one, upper left). The flake grain is still missing because the normal map still samples a single texel; the Khronos screenshot's look needs real texture coordinates on the normal map (case -excluded, or deck.gl passing TEXCOORD_1).</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.073 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.073 · <a href="../results/luma-tbn-zero-uv-derivatives/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.073 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.073 · <a href="../results/luma-tbn-zero-uv-derivatives/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.011)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.011)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.014)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.014)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-clearcoat-off"><h4>shaders: zero UV derivatives, ClearCoatCarPaint with clearcoatFactor 0</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-clearcoat-off</code> · ClearCoatCarPaint · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-clearcoat-off</code></p><p class="review">As the main case, with materialProps setting clearcoatFactor 0 on the model's one material. Before: the same flat disc as with the clearcoat on, so the clearcoat is not what makes it flat. After: a lit sphere without the clearcoat lobe. Both backends.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.068 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.068 · <a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.068 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.068 · <a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.012)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.012)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.012)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.012)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-clearcoat-test"><h4>shaders: zero UV derivatives, control: Khronos ClearCoatTest</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-clearcoat-test</code> · ClearCoatTest · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-clearcoat-test</code></p><p class="review">Control and a second clearcoat model. ClearCoatTest: six rows (simple coating, partial coating, roughness variations, base normal map, shared normal map, coat normal map) of base layer | coated | coating only, every texture on TEXCOORD_0, no texture transform. Expected: the same image before and after. Nothing is drawn flat: every panel is lit and the coated column carries clearcoat highlights.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgl-sheet.png" width="1212" height="842" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a><figcaption><b>WebGL</b> · unchanged (difference 0)</figcaption></figure><details class="quiet"><summary><b>WebGPU</b> · unchanged (difference 0)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgpu-sheet.png" width="1212" height="842" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.020)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/backends-before-sheet.png" width="1212" height="842" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.020)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.020)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/backends-after-sheet.png" width="1212" height="842" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.020)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-clearcoat-wicker"><h4>shaders: zero UV derivatives, control: Khronos ClearcoatWicker</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-clearcoat-wicker</code> · ClearcoatWicker · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-clearcoat-wicker</code></p><p class="review">Control and a third clearcoat model. ClearcoatWicker: a sphere with base colour, occlusion-roughness-metallic, normal and clearcoat normal maps, all on TEXCOORD_0, no texture transform. Expected: the same image before and after: the wicker weave in relief under a clearcoat with its own wrinkled normal map.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a><figcaption><b>WebGL</b> · unchanged (difference 0)</figcaption></figure><details class="quiet"><summary><b>WebGPU</b> · unchanged (difference 0)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.013)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.013)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.013)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.013)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-compare-normal"><h4>shaders: zero UV derivatives, CompareNormal's normal map read from TEXCOORD_1 (no clearcoat)</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-compare-normal</code> · CompareNormal · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-compare-normal</code></p><p class="review">CompareNormal: two spheres of nearly the same material, the right one ('Wicker with Normal') with a normal map. materialProps points that normal map at texture coordinate set 1, which ScenegraphLayer passes as zero (what loaders.gl's baking does to ClearCoatCarPaint). Before: the right sphere is a flat disc of one colour. After: it is lit again, without the wicker relief; its highlight sits higher than the left sphere's and faint vertical bands show, because the one texel it samples is strongly tilted and the fallback tangent (screen-space x) changes from triangle to triangle. The left sphere is the same before and after. Both backends.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.046 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.046 · <a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.046 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.046 · <a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.009)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-compare-normal/backends-before-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.009)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.008)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-compare-normal/backends-after-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.008)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-deck-texcoord-1"><h4>shaders: zero UV derivatives, ClearCoatCarPaint with deck.gl passing TEXCOORD_1 (qa/deck-scenegraph-texcoord-1)</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-deck-texcoord-1</code> · ClearCoatCarPaint · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-deck-texcoord-1</code></p><p class="review">ClearCoatCarPaint with this page's defaults (KHR_texture_transform baked by loaders.gl into TEXCOORD_1), luma.gl master in both variants; after runs deck.gl's qa/deck-scenegraph-texcoord-1, which passes TEXCOORD_1 to the PBR shader. Before: the flat disc. After: the normal map gets varying coordinates, so the sphere is lit and carries the flake grain, like the -excluded case. Both backends.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.075 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.075 · <a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.075 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.075 · <a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.011)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.011)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.014)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.014)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-excluded"><h4>shaders: zero UV derivatives, control: ClearCoatCarPaint with KHR_texture_transform left to luma.gl</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-excluded</code> · ClearCoatCarPaint · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-excluded</code></p><p class="review">Control. loaders.gl leaves KHR_texture_transform to luma.gl, so the normal map reads TEXCOORD_0 through a uniform transform and its UVs vary. Expected: the same image before and after (RMSE 0 on WebGL, WebGPU within its run-to-run noise): a lit red sphere with the flake grain of the normal map, the closest this layer gets to the Khronos screenshot today.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-excluded/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-excluded/webgl-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a><figcaption><b>WebGL</b> · unchanged (difference 0)</figcaption></figure><details class="quiet"><summary><b>WebGPU</b> · unchanged (difference 0)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-excluded/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-excluded/webgpu-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.014)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-excluded/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-excluded/backends-before-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.014)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.014)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-excluded/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-excluded/backends-after-sheet.png" width="1212" height="642" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.014)"></a></figure></details></section><section class="case" id="case-luma-tbn-zero-uv-derivatives-texture-transform-multi"><h4>shaders: zero UV derivatives, TextureTransformMultiTest's normal and clearcoat normal maps on TEXCOORD_1</h4><p class="caseid"><code>luma-tbn-zero-uv-derivatives-texture-transform-multi</code> · TextureTransformMultiTest · <code>npm run qa -- --case luma-tbn-zero-uv-derivatives-texture-transform-multi</code></p><p class="review">TextureTransformMultiTest as in loaders-texture-transform-multi-excluded (KHR_texture_transform left to luma.gl, uniform grey environment). Its 'UV 1' column reads the model's own TEXCOORD_1, which ScenegraphLayer passes as zero. Expected: exactly two cells change, the two whose map feeds the tangent frame: Normal / UV 1 goes from a flat mid grey to the near-white of its row, and Clearcoat Normal / UV 1 from a lighter flat tone to the dark blue of its row. Every other cell is the same before and after. Both backends; the crop is the three columns from the Normal row down.</p><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.006 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.006 · <a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-sheet-crop.png" width="442" height="557" loading="lazy" decoding="async" alt="WebGL · enlarged crop, differs by 0.014"></a><figcaption><b>WebGL</b> · enlarged crop, differs by 0.014</figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgpu-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.006 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.006 · <a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgpu-sheet-crop.png" width="442" height="557" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.014"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.014</figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.023)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/backends-before-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.023)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.023)</summary><figure class="fig"><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/backends-after-sheet.png" width="1412" height="862" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.023)"></a></figure></details></section><details class="more"><summary>Full issue draft (<code>issues/luma-tbn-zero-uv-derivatives.md</code>)</summary><div class="draft"><h5>Reproduction</h5>
+<ul>
+<li>Model: Khronos glTF-Sample-Assets <code>ClearCoatCarPaint</code> (<code>glTF-Binary/ClearCoatCarPaint.glb</code>).
+One node, one primitive with <code>POSITION</code>, <code>NORMAL</code> and <code>TEXCOORD_0</code>, no <code>TANGENT</code>. One material:
+base colour factor (0.7, 0, 0), metallic 0.3, roughness 0.4; <code>normalTexture</code> (128 × 128 noise,
+<code>scale</code> 0.2, no <code>texCoord</code>) with <code>KHR_texture_transform</code> <code>scale</code> [3, 3];
+<code>KHR_materials_clearcoat</code> with <code>clearcoatFactor</code> 1, <code>clearcoatRoughnessFactor</code> 0 and no
+clearcoat textures. Both extensions are in <code>extensionsRequired</code>.</li>
+<li>View: deck.gl <code>ScenegraphLayer</code> with <code>_lighting: &#39;pbr&#39;</code>, <code>OrbitView</code> looking at the sphere from
++Z, this project&#39;s default lights (white ambient of intensity 1, one white directional light of
+intensity 2), no environment. Loader options: this project&#39;s defaults (no worker, Draco decoder
+URLs), which leave <code>KHR_texture_transform</code> to loaders.gl.</li>
+<li>Backends: WebGL2 and WebGPU.</li>
+<li>Commands, in this project: <code>npm run qa -- --case luma-tbn-zero-uv-derivatives</code> (and the other
+cases named below).</li>
+</ul>
+<h5>Actual</h5>
+<ul>
+<li><a href="../results/luma-tbn-zero-uv-derivatives/webgl-reference-sheet.png" target="_blank" rel="noopener">WebGL, beside the Khronos screenshot</a>,
+<a href="../results/luma-tbn-zero-uv-derivatives/backends-before-sheet.png" target="_blank" rel="noopener">both backends</a>: a flat dark
+red disc, sRGB (109, 32, 32) on every pixel of the sphere on both backends. No diffuse falloff, no
+highlight. No luma.gl warning in the console.</li>
+<li><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-off/webgl-sheet.png" target="_blank" rel="noopener">The same with <code>clearcoatFactor</code> 0</a>
+(<code>-clearcoat-off</code>, set through <code>materialProps</code>): still a flat disc, so the clearcoat is not
+involved. With the extension excluded from loaders.gl and the normal map then pointed at set 1
+by hand (<code>normalUVSet: 1</code>), the disc is the same, pixel for pixel; pointed back at set 0 on the
+baked file (<code>normalUVSet: 0</code>), the sphere is lit (scratch cases, not kept).</li>
+<li><a href="../results/luma-tbn-zero-uv-derivatives-compare-normal/webgl-sheet.png" target="_blank" rel="noopener">CompareNormal, normal map pointed at set 1</a>
+(<code>-compare-normal</code>): no clearcoat and no texture transform; the right sphere is a flat disc, the
+left one (no normal map) is lit.</li>
+<li><a href="../results/luma-tbn-zero-uv-derivatives-texture-transform-multi/webgl-sheet-crop.png" target="_blank" rel="noopener">TextureTransformMultiTest</a>
+(<code>-texture-transform-multi</code>, the scene of <code>loaders-texture-transform-multi-excluded</code>): the
+model authors <code>TEXCOORD_1</code>; its Normal / UV 1 cell is a flat mid grey and its Clearcoat Normal /
+UV 1 cell a flat lighter tone, unlike the other cells of their rows.</li>
+</ul>
+<h5>Expected</h5>
+<ul>
+<li>What the model should look like: the Khronos screenshot
+(<code>ClearCoatCarPaint/screenshot/screenshot_large.jpg</code>, the right-hand panel of each reference
+sheet), in the Sample Viewer&#39;s street environment: a red sphere with a fine, sparkling flake grain
+from the normal map, under a smooth clearcoat that shows sharp reflections of the street.</li>
+<li>At least: a lit sphere. With the fix
+(<a href="../results/luma-tbn-zero-uv-derivatives/webgl-reference-sheet.png" target="_blank" rel="noopener">sheet, WebGL</a>,
+<a href="../results/luma-tbn-zero-uv-derivatives/webgpu-sheet.png" target="_blank" rel="noopener">WebGPU</a>) it has diffuse falloff, the
+base layer&#39;s broad highlight and the clearcoat&#39;s sharp one. The grain is still missing, because
+the normal map still samples a single texel. RMSE before against after: 0.0725 (WebGL),
+0.0726 (WebGPU); <code>-clearcoat-off</code> 0.0679 and 0.0679; <code>-compare-normal</code> 0.0458 and 0.0458;
+<code>-texture-transform-multi</code> 0.0062 and 0.0062, exactly the two cells above.</li>
+<li>With varying coordinates on the normal map the grain appears:
+<a href="../results/luma-tbn-zero-uv-derivatives-excluded/webgl-reference-sheet.png" target="_blank" rel="noopener"><code>-excluded</code></a>
+(extension left to luma.gl; the luma.gl fix changes nothing there, RMSE 0 on both backends) and
+<a href="../results/luma-tbn-zero-uv-derivatives-deck-texcoord-1/webgl-reference-sheet.png" target="_blank" rel="noopener"><code>-deck-texcoord-1</code></a>
+(luma.gl master in both variants, after on deck.gl <code>qa/deck-scenegraph-texcoord-1</code>, which passes
+<code>TEXCOORD_1</code>; RMSE against deck.gl master 0.0746 (WebGL) and 0.0747 (WebGPU); its after image
+matches <code>-excluded</code> to RMSE 0.00003). That is as close as <code>ScenegraphLayer</code> gets to the
+screenshot today; the rest of the difference is the street environment, the missing tone mapping
+and the clearcoat note below.</li>
+</ul>
+<h5>Cause</h5>
+<p><code>modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts</code>, <code>getTBN()</code>, and the same
+function in <code>pbr-material-wgsl.ts</code>. Without <code>HAS_TANGENTS</code> the tangent is</p>
+<pre><code class="language-glsl">vec3 t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / (tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t);
+</code></pre>
+<p>with <code>tex_dx</code>, <code>tex_dy</code> the screen-space derivatives of the normal map&#39;s coordinates. When the
+coordinates are the same over the 2 × 2 pixel quad both derivatives are zero, so numerator and
+denominator are zero and <code>t</code> is NaN; <code>normalize</code>, the bitangent and the mapped normal
+(<code>getMappedNormal</code>, <code>tbn * ...</code>) are NaN too, and so is every dot product in the lighting. On this
+GPU <code>clamp()</code> turns the NaN dot products into their lower bounds, which is why the disc has one
+colour rather than black or noise (inferred from the constant colour, not traced). Without a normal
+map <code>getNormal</code> uses only <code>tbn[2]</code>, the interpolated normal, so a NaN tangent there is computed and
+unused.</p>
+<p>Why the coordinates are constant here (both known, <a href="#loaders-texture-transform">loaders-texture-transform.md</a>):</p>
+<ul>
+<li>loaders.gl, <code>modules/scene/src/gltf/lib/extensions/KHR_texture_transform.ts</code>: by default it
+writes the transformed coordinates into <code>TEXCOORD_&lt;n&gt;</code> with <code>n</code> one past the highest set in the
+file, here <code>TEXCOORD_1</code>, and points the normal texture at set 1. luma.gl binds sets 0 and 1, so
+the map is bound on set 1 (for <code>CarConcept</code>, which already has <code>TEXCOORD_1</code>, the baked sets are 2
+and up and luma.gl skips them with a warning instead, so nothing goes flat there).</li>
+<li>deck.gl, <code>modules/mesh-layers/src/scenegraph-layer/scenegraph-layer-vertex.glsl.ts</code> and
+<code>scenegraph-layer.wgsl.ts</code>: <code>pbr_vUV1</code> is set to zero. <code>scenegraph-layer.ts</code> also builds every
+model with <code>useTangents: false</code>, so the derivative path above is always the one taken in
+<code>ScenegraphLayer</code>, even for models that provide <code>TANGENT</code>.</li>
+</ul>
+<p>Zero determinants are not rare. A probe build that discarded every fragment with a zero determinant
+removed about 29,000 pixels of <code>CarConcept</code> (the windshield, headlight strips, parts of the rims);
+those materials have no normal map, so the NaN tangent is unused there and nothing is drawn wrong
+(scratch branch, removed).</p>
+<h5>Proposed fix</h5>
+<p><span class="path" title="patches/luma.gl/luma-tbn-zero-uv-derivatives.patch in the project"><code>patches/luma.gl/luma-tbn-zero-uv-derivatives.patch</code></span>
+(branch <code>qa/luma-tbn-zero-uv-derivatives</code>, 2 files, +16 −2): in both shader languages, compute the
+determinant first; when it is zero, use the screen-space x derivative of the position as the
+tangent instead of dividing. That is the tangent the Khronos glTF Sample Renderer ends up with when
+the UV derivatives vanish (<code>getNormalInfo</code> in its <code>material_info.glsl</code> replaces them with (1, 0) and
+(0, 1)). The Gram-Schmidt step that follows is unchanged, and a pixel with a non-zero determinant
+runs the same arithmetic as before.</p>
+<p>Existing scenes re-rendered with master as before and this branch as after (temporary copies of
+the cases; their committed results untouched):</p>
+<div class="scroll"><table><thead><tr>
+<th>Scene (existing case)</th>
+<th>WebGL RMSE</th>
+<th>WebGPU RMSE</th>
+</tr>
+</thead><tbody><tr>
+<td>DamagedHelmet (<code>luma-pbr-map-enabled-flags</code>)</td>
+<td>0</td>
+<td>0.00005</td>
+</tr>
+<tr>
+<td>CompareNormal (<code>luma-pbr-map-enabled-flags-normal-map</code>)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>TextureTransformMultiTest, baked (<code>loaders-texture-transform-multi</code>)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>TextureTransformMultiTest, excluded (<code>loaders-texture-transform-multi-excluded</code>)</td>
+<td>0.0062</td>
+<td>0.0062</td>
+</tr>
+<tr>
+<td>CarConcept (<code>luma-upload-changed-uniforms</code>)</td>
+<td>0.00006</td>
+<td>0.0002</td>
+</tr>
+<tr>
+<td>TwoSidedPlane (<code>deck-wgsl-front-facing</code>)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>AlphaBlendModeTest (<code>deck-material-pipeline-parameters</code>)</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p>The only change above noise is the two UV 1 cells of TextureTransformMultiTest, which this draft
+keeps as <code>-texture-transform-multi</code>. CarConcept differs in 4 pixels on WebGL, within a dark 4 × 4
+spot by the left side window, each darker by 4 to 8 levels of 255; the probe build shows a
+zero-determinant fragment at 3 of the 4. The fourth is not explained. The three clearcoat controls
+(<code>-excluded</code>, <code>-clearcoat-test</code>, <code>-clearcoat-wicker</code>) are unchanged (RMSE 0 on both backends).</p>
+<p>Known limits:</p>
+<ul>
+<li>The fallback tangent is arbitrary, since constant coordinates carry no orientation. With a
+strongly tilted texel it shows: on <code>-compare-normal</code> the right sphere&#39;s highlight sits higher than
+the left one&#39;s and faint vertical bands follow the triangles, because the screen-space position
+derivative is constant per triangle. Dropping the normal-map perturbation when the determinant is
+zero (use <code>tbn[2]</code>) would avoid the bands, but would differ from the Khronos renderer.</li>
+<li>Only exact zero is caught. The Khronos renderer replaces each UV derivative whose length is at
+most 0.01, which also changes pixels with slowly varying coordinates; that threshold was not
+adopted, so that no well-defined pixel changes. A tiny non-zero determinant still divides.</li>
+<li>It does not give ClearCoatCarPaint its grain. That needs the normal map on varying coordinates:
+deck.gl passing <code>TEXCOORD_1</code> (<code>qa/deck-scenegraph-texcoord-1</code>, shown above), or the extension
+left to luma.gl (see the open question in <a href="#loaders-texture-transform">loaders-texture-transform.md</a>).
+Either fix alone draws this model right; this fix is for coordinates that really are constant.</li>
+</ul>
+<h5>Clearcoat in general</h5>
+<p>Two more Khronos clearcoat models draw plausibly under the same lights and the same before and
+after:</p>
+<ul>
+<li><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-test/webgl-reference-sheet.png" target="_blank" rel="noopener">ClearCoatTest</a>
+(<code>-clearcoat-test</code>; <code>TANGENT</code> provided but unused by <code>ScenegraphLayer</code>, every texture on
+<code>TEXCOORD_0</code>, no transform): every panel is lit, the coated column carries clearcoat
+highlights, and the partial-coating bands, roughness stripes and coat normal map show.</li>
+<li><a href="../results/luma-tbn-zero-uv-derivatives-clearcoat-wicker/webgl-reference-sheet.png" target="_blank" rel="noopener">ClearcoatWicker</a>
+(<code>-clearcoat-wicker</code>; base, ORM, normal and clearcoat normal maps on <code>TEXCOORD_0</code>, no tangents,
+no transform): the weave in relief under a wrinkled clear coat.</li>
+</ul>
+<p>So the flat disc is this model&#39;s texture transform on a file with only <code>TEXCOORD_0</code>, not clearcoat.
+<code>CarConcept</code> uses clearcoat and the same extension and does not go flat because its baked sets are
+skipped, not bound.</p>
+<p>Seen on the way, not part of this fix: <code>getClearcoatNormal()</code> (<code>pbr-material-glsl.ts</code>,
+<code>pbr-material-wgsl.ts</code>) returns the base layer&#39;s mapped normal when there is no
+<code>clearcoatNormalTexture</code>. The extension says &quot;If <code>clearcoatNormalTexture</code> is not given, no normal
+mapping is applied to the clear coat layer, even if normal mapping is applied to the base
+material.&quot; On ClearCoatCarPaint with real coordinates (<code>-excluded</code>) the coat&#39;s sharp highlight is
+broken up into the base layer&#39;s grain; with <code>normalScale</code> 0 the sharp highlight is there (scratch
+case). The fix would return the interpolated normal (<code>tbn[2]</code>) there; not written or rendered here.
+The clearcoat normal map is also read with a fixed scale of 1 instead of its <code>scale</code>; no model
+here sets one.</p>
+<h5>Not verified</h5>
+<ul>
+<li>The NaN itself: inferred from the 0 / 0 in the source, the constant colour and the fix&#39;s effect;
+no shader value was read back.</li>
+<li>A normal-mapped primitive without <code>TEXCOORD_0</code>, and collapsed UVs on a normal-mapped material:
+read from the source (<code>pbr_vUV0</code> is zero without <code>HAS_UV</code>), not rendered.</li>
+<li>luma.gl alone (its own glTF models, without deck.gl): not rendered. Whether luma.gl&#39;s own
+vertex path fills <code>TEXCOORD_1</code> was not checked, so whether ClearCoatCarPaint goes flat there is
+unknown.</li>
+<li>luma.gl&#39;s own tests were not run (the clone here has no test data); both shader languages
+compile and draw in the renders above.</li>
+<li>The fourth changed CarConcept pixel (see the table).</li>
+<li>Other GPUs: only an Apple M1 Max. Another GPU may turn the NaN into black or noise instead of a
+flat colour.</li>
+</ul>
+<h5>Environment</h5>
+<ul>
+<li>luma.gl master <code>aa7dd814892f9bd2f1128e128e12defa290cb064</code>, deck.gl master
+<code>52a139b494f200326dc125b179d5fc006ea8dd2c</code> (and <code>qa/deck-scenegraph-texcoord-1</code> at <code>3f4f16b</code>
+for <code>-deck-texcoord-1</code>), loaders.gl master <code>e21cb590f5deaa4d64d31e767f659aa09ba8e3b4</code>, run from
+source; glTF-Sample-Assets <code>e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea</code>.</li>
+<li>Chrome 158.0.8127.37 (headless) on macOS, Apple M1 Max: WebGL2 on ANGLE&#39;s Metal backend, WebGPU
+on the Metal adapter.</li>
+</ul>
+</div></details><details class="more"><summary>Patch (<code>patches/luma.gl/luma-tbn-zero-uv-derivatives.patch</code>, +16 −2)</summary><pre class="patch"># fix(shaders): keep the derivative tangent frame finite when UVs do not vary
+diff --git a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
+index f422fe8e0..77c8f6540 100644
+--- a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
++++ b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts
+@@ -343,7 +343,14 @@ mat3 getTBN(vec2 uv)
+   vec3 pos_dy = dFdy(pbr_vPosition);
+   vec3 tex_dx = dFdx(vec3(uv, 0.0));
+   vec3 tex_dy = dFdy(vec3(uv, 0.0));
+-  vec3 t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / (tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t);
++  float uvDeterminant = tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t;
++  // Texture coordinates that do not vary across the pixel (constant or collapsed UVs) give no
++  // tangent direction, and the division would be 0 / 0. Use the screen-space x direction instead,
++  // as the Khronos sample renderer does, so the normal stays finite.
++  vec3 t = pos_dx;
++  if (uvDeterminant != 0.0) {
++    t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / uvDeterminant;
++  }
+ 
+ #ifdef HAS_NORMALS
+   vec3 ng = normalize(pbr_vNormal);
+diff --git a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
+index 9c7d5cbd8..9b0673c1c 100644
+--- a/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
++++ b/modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts
+@@ -496,7 +496,14 @@ fn getTBN(uv: vec2f) -&gt; mat3x3f
+   let pos_dy: vec3f = dpdy(fragmentInputs.pbr_vPosition);
+   let tex_dx: vec3f = dpdx(vec3f(uv, 0.0));
+   let tex_dy: vec3f = dpdy(vec3f(uv, 0.0));
+-  var t: vec3f = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / (tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y);
++  let uvDeterminant: f32 = tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y;
++  // Texture coordinates that do not vary across the pixel (constant or collapsed UVs) give no
++  // tangent direction, and the division would be 0 / 0. Use the screen-space x direction instead,
++  // as the Khronos sample renderer does, so the normal stays finite.
++  var t: vec3f = pos_dx;
++  if (uvDeterminant != 0.0) {
++    t = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / uvDeterminant;
++  }
+ 
+   var ng: vec3f = cross(pos_dy, pos_dx);
+ #ifdef HAS_NORMALS</pre></details></article>
+<article class="issue" id="deck-webgpu-shadow-pass-parameters" data-repo="deck.gl" data-status="fix"><header><p class="chips"><span class="chip fix">Fix 10</span><span class="chip repo">deck.gl</span><span class="chip backend">WebGPU</span></p><h3><a href="#deck-webgpu-shadow-pass-parameters">core: on WebGPU, one pass's pipeline parameters stay on the models for the next (ShadowMapEffect)</a></h3></header><div class="summary"><p>On WebGPU, <code>Layer._drawLayer()</code> composes each model&#39;s pipeline parameters from whatever the
+previous draw left on the model. A pass that overrides parameters for its own draws therefore
+changes every model for the passes after it. With deck.gl&#39;s <code>ShadowMapEffect</code>, the shadow caster
+pass draws every layer with <code>blend: false</code> and <code>cullMode: &#39;none&#39;</code>, and the screen pass that follows
+keeps both: single-sided glTF materials draw their back faces and <code>BLEND</code> materials draw
+unblended. The proposed fix composes each draw from the parameters the model had before deck.gl&#39;s
+last draw; what wins over what is unchanged, so it does not depend on the open decision about who
+owns a model&#39;s parameters (<code>model-parameter-ownership.md</code>).</p>
+</div><section class="case" id="case-deck-webgpu-shadow-pass-parameters"><h4>core: on WebGPU, the shadow caster pass's blend and cull mode stay on the models for the screen pass (back faces drawn)</h4><p class="caseid"><code>deck-webgpu-shadow-pass-parameters</code> · NegativeScaleTest · <code>npm run qa -- --case deck-webgpu-shadow-pass-parameters</code></p><p class="review">NegativeScaleTest with deck.gl's ShadowMapEffect on WebGPU, luma.gl's qa/luma-pipeline-depth-format under both variants so the shadow passes validate. The shadow caster pass draws every layer with blend false and cullMode 'none'. Before (deck.gl master): applyModelParameters composes each model's parameters from what the previous draw left on it, so the screen pass keeps cullMode 'none' (modelsAfterDraw: cullMode 'none' for every model) and draws back faces: a red X in the 'back' column of the 'scale 1.0' row, the README's 'No Back-Face Culling' failure. After: each draw composes from the model's own parameters; modelsAfterDraw shows cullMode 'back' for the three single-sided materials and the 'scale 1.0' row passes, as without the effect (deck-webgpu-shadow-pass-parameters-no-effect). The 'scale -1.0' row is wrong in both for another reason (luma-mirrored-node-front-face), and the left sphere column is missing on WebGPU in both (luma-webgpu-shared-mesh).</p><figure class="fig wide"><a href="../results/deck-webgpu-shadow-pass-parameters/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters/webgpu-sheet.png" width="1612" height="742" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.038 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.038 · <a href="../results/deck-webgpu-shadow-pass-parameters/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-webgpu-shadow-pass-parameters/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters/webgpu-sheet-crop.png" width="912" height="277" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.088"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.088</figcaption></figure></section><section class="case" id="case-deck-webgpu-shadow-pass-parameters-blend"><h4>core: on WebGPU, the shadow caster pass's blend: false stays on the models for the screen pass (a BLEND panel drawn unblended)</h4><p class="caseid"><code>deck-webgpu-shadow-pass-parameters-blend</code> · Box · <code>npm run qa -- --case deck-webgpu-shadow-pass-parameters-blend</code></p><p class="review">AlphaBlendModeTest with deck.gl's ShadowMapEffect on WebGPU (luma.gl's qa/luma-pipeline-depth-format under both variants so the shadow passes validate), and Khronos Box, flattened into a red slab a little larger than the 'Blend' test panel and drawn first (its own layer), between that panel and the wall. The panel's material is BLEND with an alpha ramp, transparent at the top. Before (deck.gl master): the shadow caster pass's blend false stays on every model for the screen pass (modelsAfterDraw: blend false in both layers), so the panel overwrites the slab instead of blending over it: red shows only around the panel, and the panel's transparent top cuts a hole to the page background. After: the panel blends (extraLayers[0].modelsAfterDraw: blend true for the two MatBlend models) and the slab shows through it, fading out towards the opaque bottom, as on WebGL (backends-after-sheet.png). WebGL draws without the effect (it requires WebGPU) and is unchanged.</p><details class="quiet"><summary><b>WebGL</b> · unchanged (difference 0)</summary><figure class="fig"><a href="../results/deck-webgpu-shadow-pass-parameters-blend/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-blend/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a></figure></details><figure class="fig wide"><a href="../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.079 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.079 · <a href="../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-sheet-crop.png" width="692" height="502" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.224"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.224</figcaption></figure><details class="quiet"><summary>WebGL beside WebGPU, master (differ by 0.094)</summary><figure class="fig"><a href="../results/deck-webgpu-shadow-pass-parameters-blend/backends-before-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-blend/backends-before-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL beside WebGPU, master (differ by 0.094)"></a></figure></details><details class="quiet"><summary>WebGL beside WebGPU, with the fix (differ by 0.040)</summary><figure class="fig"><a href="../results/deck-webgpu-shadow-pass-parameters-blend/backends-after-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-blend/backends-after-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL beside WebGPU, with the fix (differ by 0.040)"></a></figure></details></section><section class="case" id="case-deck-webgpu-shadow-pass-parameters-no-effect"><h4>core: the scene of deck-webgpu-shadow-pass-parameters without ShadowMapEffect (control)</h4><p class="caseid"><code>deck-webgpu-shadow-pass-parameters-no-effect</code> · NegativeScaleTest · <code>npm run qa -- --case deck-webgpu-shadow-pass-parameters-no-effect</code></p><p class="review">Control for deck-webgpu-shadow-pass-parameters: the same scene with no effect. Without a shadow pass, WebGPU master keeps the glTF cull mode (modelsAfterDraw: cullMode 'back' for the single-sided materials) and the 'scale 1.0' row passes. The fix changes nothing here: before and after are the same image.</p><figure class="fig wide"><a href="../results/deck-webgpu-shadow-pass-parameters-no-effect/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/deck-webgpu-shadow-pass-parameters-no-effect/webgpu-sheet.png" width="1612" height="742" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0.00010)"></a><figcaption><b>WebGPU</b> · unchanged (difference 0.00010)</figcaption></figure></section><details class="more"><summary>Full issue draft (<code>issues/deck-webgpu-shadow-pass-parameters.md</code>)</summary><div class="draft"><h5>Reproduction</h5>
+<p>All on WebGPU with <code>ScenegraphLayer</code> in an <code>OrbitView</code> (Y up), <code>ShadowMapEffect</code> with direction
+<code>[0.4, -1, -0.6]</code>, and luma.gl&#39;s <code>qa/luma-pipeline-depth-format</code> under both variants so that the
+shadow passes validate (<code>luma-pipeline-depth-format.md</code>). deck.gl master against the proposed
+branch.</p>
+<ol>
+<li>Culling. Khronos <code>NegativeScaleTest</code> (glb), from the front.
+<code>npm run qa -- --case deck-webgpu-shadow-pass-parameters</code>. The same scene without the effect:
+<code>npm run qa -- --case deck-webgpu-shadow-pass-parameters-no-effect</code>.</li>
+<li>Blending. Khronos <code>AlphaBlendModeTest</code> (glb), from the front, with Khronos <code>Box</code>, flattened
+into a red slab a little larger than the &quot;Blend&quot; test panel, drawn first in its own layer
+between that panel and the wall. Nothing in AlphaBlendModeTest itself is drawn before its
+<code>BLEND</code> panel and behind it (the wall is drawn after the panel), so without the slab blending on
+or off writes the same pixels there. Both backends; WebGL draws without the effect, which
+requires WebGPU. <code>npm run qa -- --case deck-webgpu-shadow-pass-parameters-blend</code>.</li>
+</ol>
+<p>The page&#39;s diagnostics in each <code>result.json</code> count the models&#39; parameters right after luma.gl
+built them (<code>modelsAtCreation</code>) and after the frames were drawn (<code>modelsAfterDraw</code>).</p>
+<h5>Actual</h5>
+<ol>
+<li>A red X in the &quot;back&quot; column of the &quot;scale 1.0&quot; row: back faces are drawn, the README&#39;s
+&quot;No Back-Face Culling&quot; failure (<code>screenshot/no-backface-culling.jpg</code> in the model folder).
+<code>../results/deck-webgpu-shadow-pass-parameters/webgpu-before.png</code>, enlarged:
+<code>../results/deck-webgpu-shadow-pass-parameters/webgpu-before-crop.png</code>. In <code>result.json</code>,
+<code>modelsAtCreation</code> has <code>cullMode: &#39;back&#39;</code> for 5 of the 8 models; <code>modelsAfterDraw</code> has
+<code>cullMode: &#39;none&#39;</code>, <code>blend: false</code> and <code>frontFace: &#39;ccw&#39;</code> for all 8. The front cell of the
+&quot;scale -1.0&quot; row passes only because nothing is culled.</li>
+<li>The &quot;Blend&quot; panel overwrites the slab instead of blending over it: red shows only around the
+panel, and the panel&#39;s transparent parts cut holes through the slab to the page background.
+<code>../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-before-crop.png</code>.
+<code>modelsAfterDraw</code> reads <code>blend: false</code> for every model of both layers, the two <code>MatBlend</code>
+models included (<code>blend: true</code> at creation).</li>
+</ol>
+<h5>Expected</h5>
+<p>As without the effect. With the proposed branch:</p>
+<ol>
+<li>The &quot;scale 1.0&quot; row passes (checks in all three columns):
+<code>../results/deck-webgpu-shadow-pass-parameters/webgpu-after.png</code> (side by side:
+<code>../results/deck-webgpu-shadow-pass-parameters/webgpu-sheet.png</code>, <code>webgpu-sheet-crop.png</code>).
+RMSE before to after 0.0383 (crop 0.0881). <code>modelsAfterDraw</code> equals <code>modelsAtCreation</code>
+(<code>cullMode: &#39;back&#39;</code> for 5 models, <code>blend</code> and <code>frontFace</code> the model&#39;s own). The grid of checks
+is the same as without the effect (crop RMSE 0.0002 against
+<code>../results/deck-webgpu-shadow-pass-parameters-no-effect/webgpu-before.png</code>); the whole image
+differs by 0.013 from it because the effect draws dark streaks at the bottom right in this
+orbit view, before and after alike. Without the effect the branch changes nothing (RMSE 0.0001,
+noise). The &quot;scale -1.0&quot; row is wrong in both, for another reason
+(<code>luma-mirrored-node-front-face.md</code>), and the left sphere column is missing on WebGPU in all of
+them (<code>luma-webgpu-shared-mesh.md</code>).</li>
+<li>The slab shows through the panel, fading out towards the panel&#39;s opaque bottom:
+<code>../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-after-crop.png</code> (side by side:
+<code>../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-sheet-crop.png</code>). RMSE 0.0787
+(crop 0.224). <code>extraLayers[0].modelsAfterDraw</code> reads <code>blend: true</code> for the two <code>MatBlend</code>
+models. WebGL draws the same slab through the panel
+(<code>../results/deck-webgpu-shadow-pass-parameters-blend/backends-after-sheet.png</code>); the
+difference between the backends falls from 0.094 to 0.040, about what the two backends differ
+by on this model without the slab or the effect (0.039 between the WebGL and WebGPU before
+images of <code>deck-material-pipeline-parameters</code>). WebGL is unchanged by the branch (RMSE 0).</li>
+</ol>
+<h5>Cause</h5>
+<p><code>modules/core/src/lib/layer.ts</code>, <code>applyModelParameters()</code> (line 1981 on master <code>52a139b</code>), called
+from <code>Layer._drawLayer()</code> (line 1640) before every draw of every pass. Its WebGPU branch is</p>
+<pre><code class="language-ts">// TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
+model.setParameters({
+  ...model.parameters,
+  ...(model.topology.startsWith(&#39;triangle&#39;) &amp;&amp; {
+    depthBias: Math.round(polygonOffset[1]),
+    depthBiasSlopeScale: polygonOffset[0]
+  }),
+  ...webGPUDrawParameters?.pipelineParameters
+});
+</code></pre>
+<p><code>model.parameters</code> is what the previous draw set, so a key that one pass sets and the next pass
+does not set again stays:</p>
+<ul>
+<li>The caster pass of <code>ShadowMapEffect</code>, <code>CascadeCasterPass.getLayerParameters()</code>
+(<code>modules/core/src/effects/lighting/shadow-map-effect.ts</code>, line 220), returns
+<code>{...layer.props.parameters, ...this.rasterParameters, blend: false, cullMode: &#39;none&#39;}</code>. The
+raster parameters come from luma.gl&#39;s <code>ShadowMapRenderer</code>
+(<code>modules/engine/src/lighting/shadow-map-renderer.ts</code>, line 331): depth write and compare, the
+light&#39;s depth bias, <code>cullMode: &#39;back&#39;</code> and <code>frontFace</code>.</li>
+<li>The screen pass&#39;s parameters (<code>WEBGPU_DEFAULT_DRAW_PARAMETERS</code> in
+<code>modules/core/src/passes/layers-pass.ts</code>, line 30, then <code>Deck</code>, view and layer <code>parameters</code>)
+set <code>colorMask</code>, depth write and compare and the blend factors, and <code>applyModelParameters()</code>
+restamps the polygon offset. Nothing sets <code>blend</code>, <code>cullMode</code> or <code>frontFace</code> again, so the
+caster&#39;s values stay for the screen pass and for every frame after.</li>
+</ul>
+<p>The defaults already carry one workaround for this: <code>colorMask: 0xf</code> is there because &quot;Models
+retain pipeline state across mask and screen passes&quot; (<code>layers-pass.ts</code>, line 31). The picking
+pass (<code>modules/core/src/passes/pick-layers-pass.ts</code>, <code>getLayerParameters()</code>, line 143) sets
+<code>blend</code> too, so a picking pass between two frames leaves its <code>blend</code> on the models in the same
+way (read from the code, not rendered).</p>
+<p>WebGL is not affected: there <code>applyModelParameters()</code> replaces the model&#39;s parameters with the
+layer&#39;s on every draw (which loses the model&#39;s own parameters for another reason,
+<code>deck-material-pipeline-parameters.md</code>), and <code>ShadowMapEffect</code> requires WebGPU.</p>
+<h5>Proposed fix</h5>
+<p><code>../patches/deck.gl/deck-webgpu-shadow-pass-parameters.patch</code> (branch
+<code>qa/deck-webgpu-shadow-pass-parameters</code>, 1 file, +16 −1). <code>applyModelParameters()</code> keeps, per
+WebGPU model (a module-level <code>WeakMap</code>), the parameters a draw composed from and the parameters it
+set. The next draw composes from the former, unless the model&#39;s parameters are no longer the
+object deck.gl set; then the owner has replaced them, and they are the new base. What wins over
+what is as on master: the model&#39;s parameters, then the layer&#39;s polygon offset, then the pass and
+layer parameters. <code>modelsAfterDraw</code> still shows what the last draw used.</p>
+<p>Known limits:</p>
+<ul>
+<li>An owner that sets new parameters by spreading <code>model.parameters</code> after a draw spreads what
+deck.gl composed for that draw into its new base, as on master. After a screen pass that is
+harmless (the next screen pass sets the same keys again); after a picking pass, the picking
+<code>blend</code> would be kept. Not tested.</li>
+<li>One <code>WeakMap</code> lookup and write per model per draw; <code>setParameters</code> calls and pipeline switches
+are as on master (not measured).</li>
+</ul>
+<p>How it combines with the three parameter branches of section 2A (tested on a temporary local
+branch, since deleted; the existing <code>qa/*</code> branches are unchanged):</p>
+<ul>
+<li><code>deck-material-pipeline-parameters</code> (ScenegraphLayer, WebGL): another file; applies cleanly in
+either order. Its restore in <code>ScenegraphLayer.draw()</code> also runs on WebGPU, where it sets a value
+equal to what this change just set, so luma.gl keeps the object and the record stays valid.</li>
+<li><code>deck-webgpu-depth-bias</code>: conflicts, in the same lines of <code>applyModelParameters()</code>. That branch
+already stops the leak as a side effect, by composing from a snapshot taken at each model&#39;s
+first draw. Rebased onto this change it keeps only its own rule (a model&#39;s own depth bias wins
+over the layer&#39;s polygon offset), reading the bias from this change&#39;s base; the snapshot goes,
+and with it its staleness (an owner&#39;s later <code>setParameters</code> is seen). One new caveat: if an
+owner spreads <code>model.parameters</code> after a draw, the base then contains the <code>depthBias: 0</code> deck.gl
+wrote, and the rebased check would treat it as the model&#39;s own bias.</li>
+<li><code>deck-webgpu-model-depth-state</code> (stacked on <code>deck-webgpu-depth-bias</code>): its <code>layer.ts</code> hunk
+conflicts only in context; resolved by spreading its default depth state under this change&#39;s
+base.</li>
+</ul>
+<p>With all four in that order (this change, <code>deck-material-pipeline-parameters</code>, then the two
+rebased), the after images of <code>deck-webgpu-depth-bias</code>, <code>deck-webgpu-model-depth-state</code>,
+<code>deck-webgpu-depth-bias-shadow-pass</code> and <code>deck-material-pipeline-parameters</code> (WebGL) were identical
+to the committed ones (RMSE 0), and <code>deck-webgpu-shadow-pass-parameters</code> matched this branch
+(0.00008). The other order (this change on top of the depth-bias stack) conflicts and adds
+nothing: the snapshot already composes from the model&#39;s own parameters. This change on its own as
+the after of <code>deck-webgpu-depth-bias-shadow-pass</code> gives the same image as <code>qa/deck-webgpu-depth-bias</code>
+(RMSE 0 between the two) and the same <code>modelsAfterDraw</code>.</p>
+<h5>Not verified</h5>
+<ul>
+<li>The picking, mask, collision-filter and terrain passes, which override parameters the same way;
+only the shadow caster pass was rendered.</li>
+<li>A map view, where the shadow itself is drawn (<code>luma-pipeline-depth-format</code>); the cases here use
+an orbit view so that the comparison with the no-effect scene is not dominated by the shadow.
+<code>luma-pipeline-depth-format</code> rerun with this branch under both variants: its images change by
+0.006 in each variant (the alpha-0 check next to &quot;Opaque&quot; is blended again instead of written as
+a hole), its before-to-after RMSE stays 0.055, and its <code>modelsAfterDraw</code> match
+<code>modelsAtCreation</code>.</li>
+<li>deck.gl&#39;s unit tests, lint and type check were not run (partial clones without the test
+folders). Frame time was not measured.</li>
+</ul>
+<h5>Environment</h5>
+<ul>
+<li>deck.gl master <code>52a139b494f200326dc125b179d5fc006ea8dd2c</code>, luma.gl master
+<code>aa7dd814892f9bd2f1128e128e12defa290cb064</code> with <code>qa/luma-pipeline-depth-format</code>
+(<code>bfeddbccb</code>), loaders.gl master <code>e21cb590f5deaa4d64d31e767f659aa09ba8e3b4</code>, run from source.</li>
+<li>Chrome 158.0.8127.37, headless, macOS 26.3; WebGPU on the Apple M1 Max Metal adapter
+(<code>metal-3</code>), WebGL2 on ANGLE Metal.</li>
+</ul>
+</div></details><details class="more"><summary>Patch (<code>patches/deck.gl/deck-webgpu-shadow-pass-parameters.patch</code>, +16 −1)</summary><pre class="patch"># fix(core): keep one pass's model parameters out of the next on WebGPU
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 2e8d3ee..0a8589d 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1978,6 +1978,16 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+     : {pipelineParameters};
+ }
+ 
++/**
++ * The parameters the last draw set on each WebGPU model, and the parameters it composed them from.
++ * A draw composes from the latter, so what one pass sets (a shadow caster's `blend: false` and
++ * `cullMode: 'none'`, picking blend state) does not stay on the model for the next pass.
++ */
++const composedModelParameters = new WeakMap&lt;
++  LumaGPUVectorModel,
++  {base: LumaParameters; composed: LumaParameters}
++&gt;();
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1987,8 +1997,12 @@ function applyModelParameters(
+   for (const model of models) {
+     if (model.device.type === 'webgpu') {
+       // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++      // Compose from what the model had before the last draw, unless its owner has replaced the
++      // parameters since; then those are the base.
++      const last = composedModelParameters.get(model);
++      const base = last &amp;&amp; last.composed === model.parameters ? last.base : model.parameters;
+       model.setParameters({
+-        ...model.parameters,
++        ...base,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+         ...(model.topology.startsWith('triangle') &amp;&amp; {
+           depthBias: Math.round(polygonOffset[1]),
+@@ -1996,6 +2010,7 @@ function applyModelParameters(
+         }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
++      composedModelParameters.set(model, {base, composed: model.parameters});
+     } else {
+       model.setParameters(parameters);
+     }</pre></details></article>
 <article class="issue" id="model-parameter-ownership" data-repo="deck.gl" data-status="decision"><header><p class="chips"><span class="chip decision">Decision A</span><span class="chip repo">deck.gl</span></p><h3><a href="#model-parameter-ownership">Design note: who owns a model's pipeline parameters in deck.gl</a></h3></header><div class="summary"><p>luma.gl models carry pipeline parameters that their owner sets: luma.gl&#39;s glTF path derives cull
 mode, front face, depth state and blending from each material, and applications set more (depth
 bias for a decal, depth writes off for glass). deck.gl&#39;s <code>Layer</code> treats every model&#39;s parameters as
@@ -2359,9 +3326,11 @@ column stays blank with the extension left to luma.gl.</li>
 </ul>
 <p>The rotation direction: luma.gl&#39;s matrix, and loaders.gl&#39;s <code>makeTransformationMatrix</code>, are the GLSL
 sample in the extension&#39;s README read as GLSL (column-major <code>mat3(cos, sin, 0, -sin, cos, 0, ...)</code>).
-The test model and its screenshot expect the other direction. Not established here: whether the
-sample code or the shared implementation is at fault. loaders.gl&#39;s baked coordinates use the same
-matrix, so they would show the same rotation if they could be drawn (inferred, not rendered).</p>
+The test model and its screenshot expect the other direction. The sample code is at fault
+(<a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a>); both libraries copied
+it. loaders.gl&#39;s baked coordinates were checked in numbers, not rendered: they follow the reversed
+matrix. Cause, numbers and fixes are in
+<a href="#luma-texture-transform-rotation">luma-texture-transform-rotation.md</a>.</p>
 <h5>Open question: which library owns the extension</h5>
 <p>For loaders.gl owning it (baking):</p>
 <ul>
@@ -2380,8 +3349,10 @@ transform can no longer be animated; and the baked file no longer says that a tr
 </ul>
 <p>Against: today every deck.gl or luma.gl user has to know to pass
 <code>gltf: {excludeExtensions: [&#39;KHR_texture_transform&#39;]}</code> (deck.gl&#39;s <code>ScenegraphLayer</code> loads with
-<code>GLTFLoader</code> and no options); the rotation direction above needs settling; and <code>TEXCOORD_1</code> still
-needs deck.gl&#39;s shaders to pass it.</p>
+<code>GLTFLoader</code> and no options); the rotation direction needs luma.gl&#39;s fix
+(<a href="#luma-texture-transform-rotation">luma-texture-transform-rotation.md</a>); and <code>TEXCOORD_1</code>
+still needs deck.gl&#39;s shaders to pass it
+(<a href="#deck-scenegraph-texcoord-1">deck-scenegraph-texcoord-1.md</a>).</p>
 <p>A middle way to discuss: loaders.gl keeps the extension in the parsed glTF by default when the
 consumer declares it applies it (an option luma.gl&#39;s <code>postProcessGLTF</code> or deck.gl&#39;s
 <code>ScenegraphLayer</code> could set), and bakes only for consumers that do not.</p>
@@ -2716,6 +3687,271 @@ index 30a78a5f..3829067d 100644
 +    this.moduleUniformVersions[moduleName] = (this.moduleUniformVersions[moduleName] || 0) + 1;
    }
  }</pre></details></article>
+<article class="issue" id="luma-blend-depth-write" data-repo="luma.gl" data-status="decision"><header><p class="chips"><span class="chip decision">Decision G</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-blend-depth-write">gltf: BLEND materials keep depth writes on, and nothing draws them after opaque ones</a></h3></header><div class="summary"><p>luma.gl&#39;s glTF parser turns depth writes off for <code>KHR_materials_transmission</code> materials and for
+<code>KHR_materials_variants</code> mappings of <code>BLEND</code> materials, but a plain <code>alphaMode: &quot;BLEND&quot;</code> material
+keeps <code>depthWriteEnabled: true</code>. The Khronos sample renderer and three.js both turn depth writes
+off for <code>BLEND</code>, and both also draw blended primitives after opaque ones, sorted back to front.
+deck.gl&#39;s <code>ScenegraphLayer</code> draws in scene order, and neither library has a blended-last order.</p>
+<p>On Khronos AlphaBlendModeTest the draw order decides the result, not the depth writes. With
+blended primitives drawn last, depth writes on or off give the same image on both backends, and it
+matches the Khronos screenshot. In scene order, turning depth writes off makes the test model worse
+on both backends: the &quot;Blend&quot; indicator becomes right, but the whole &quot;Blend&quot; panel disappears under
+the wall drawn after it. A patch exists (<code>qa/luma-blend-depth-write</code>, +3 lines), but it should not
+land before blended primitives are drawn last. Through deck.gl master it changes nothing at all,
+because deck.gl overwrites the setting on both backends (section 2A of the tracker).</p>
+</div><section class="case" id="case-luma-blend-depth-write"><h4>gltf: BLEND materials keep depth writes on (luma.gl change alone, through deck.gl master's ScenegraphLayer)</h4><p class="caseid"><code>luma-blend-depth-write</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write</code></p><p class="review">luma.gl's glTF parser turns depth writes off for transmission materials and for material-variant mappings, but not for a plain BLEND material. The branch sets depthWriteEnabled false for BLEND. Through deck.gl master's ScenegraphLayer it changes nothing on either backend: on WebGL, Layer replaces every model's parameters before the draw (modelsAtCreation: depthWriteEnabled false for the two MatBlend models after the change; modelsAfterDraw: '(default)'); on WebGPU, ScenegraphLayer creates every model with depthWriteEnabled true (modelsAtCreation: true for all nine) and the pass default sets it again. The same comparison with deck.gl's parameter branches under both variants: luma-blend-depth-write-webgl, luma-blend-depth-write-webgpu.</p><figure class="fig wide"><a href="../results/luma-blend-depth-write/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a><figcaption><b>WebGL</b> · unchanged (difference 0)</figcaption></figure><details class="quiet"><summary><b>WebGPU</b> · unchanged (difference 0)</summary><figure class="fig"><a href="../results/luma-blend-depth-write/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0)"></a></figure></details></section><section class="case" id="case-luma-blend-depth-write-webgl"><h4>gltf: BLEND materials keep depth writes on, WebGL, with deck.gl keeping glTF material parameters, drawn in scene order</h4><p class="caseid"><code>luma-blend-depth-write-webgl</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgl</code></p><p class="review">The luma.gl change with deck.gl's qa/deck-material-pipeline-parameters under both variants, so the material's parameters reach the GPU on WebGL. ScenegraphLayer draws in scene order: the green arrows, the MatBlend decal (an alpha-0 red X over the 'Blend' label), the MatOpaque decal (the green check marks, behind the X), the cutoff panels, the 'Blend' panel (MatBlend), the 'Opaque' panel, and last the bed with the wall. Before (luma.gl master, depth writes on): the X hides the check drawn after it (a grey square next to 'Blend'), and the panel hides the wall drawn after it, so its transparent top shows the page background. After (modelsAfterDraw: depthWriteEnabled false for the two MatBlend models): the check shows, but the wall now covers the whole panel. Further from the blended-last render (luma-blend-depth-write-webgl-blended-last) than before: worse on this model.</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgl/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgl/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.057 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.057 · <a href="../results/luma-blend-depth-write-webgl/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgl/webgl-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgl/webgl-sheet-crop.png" width="1052" height="462" loading="lazy" decoding="async" alt="WebGL · enlarged crop, differs by 0.130"></a><figcaption><b>WebGL</b> · enlarged crop, differs by 0.130</figcaption></figure></section><section class="case" id="case-luma-blend-depth-write-webgl-blended-last"><h4>gltf: BLEND materials keep depth writes on, WebGL, with blended primitives drawn after opaque ones</h4><p class="caseid"><code>luma-blend-depth-write-webgl-blended-last</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgl-blended-last</code></p><p class="review">The scene of luma-blend-depth-write-webgl, with the two MatBlend models drawn after everything else (see notes). Before and after are the same image: with blended primitives last, the check (MatOpaque) is drawn before the alpha-0 X and the wall before the panel, so the 'Blend' cell shows its check and the wall shows through the panel's transparent top whether or not the blended surfaces write depth, as in the Khronos screenshot. On this model the draw order, not the depth writes, decides the result. The 'Opaque' red X is a separate problem (the OPAQUE material is blended).</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgl-blended-last/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgl-blended-last/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · unchanged (difference 0)"></a><figcaption><b>WebGL</b> · unchanged (difference 0)</figcaption></figure></section><section class="case" id="case-luma-blend-depth-write-webgl-blended-last-overlap"><h4>gltf: BLEND materials keep depth writes on, WebGL, two overlapping blended panels drawn after opaque ones, farther one last</h4><p class="caseid"><code>luma-blend-depth-write-webgl-blended-last-overlap</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgl-blended-last-overlap</code></p><p class="review">Two overlapping BLEND panels, both drawn after every opaque primitive, the farther one last (see notes). Before (luma.gl master, depth writes on): where the near panel covers the far one, the far panel is cut away, also under the near panel's transparent top, where it should show through. After (depth writes off): the far panel shows through the near panel's transparent top, but it is also drawn over the near panel's opaque bottom, where it should be hidden. Without sorting the blended primitives back to front, turning depth writes off trades one error for the other; sorted back to front, both would be right.</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGL · before and after differ by 0.033 · difference image"></a><figcaption><b>WebGL</b> · before and after differ by 0.033 · <a href="../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-sheet-crop.png" width="972" height="502" loading="lazy" decoding="async" alt="WebGL · enlarged crop, differs by 0.080"></a><figcaption><b>WebGL</b> · enlarged crop, differs by 0.080</figcaption></figure></section><section class="case" id="case-luma-blend-depth-write-webgpu"><h4>gltf: BLEND materials keep depth writes on, WebGPU, with deck.gl keeping models' own depth state, drawn in scene order</h4><p class="caseid"><code>luma-blend-depth-write-webgpu</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgpu</code></p><p class="review">The luma.gl change with deck.gl's qa/deck-webgpu-model-depth-state (stacked on qa/deck-webgpu-depth-bias) under both variants, so the material's depth writes reach the GPU on WebGPU. ScenegraphLayer draws in scene order: the green arrows, the MatBlend decal (an alpha-0 red X over the 'Blend' label), the MatOpaque decal (the green check marks, behind the X), the cutoff panels, the 'Blend' panel (MatBlend), the 'Opaque' panel, and last the bed with the wall. Before (luma.gl master, depth writes on): grey square next to 'Blend' (the X hides the check drawn after it), and the panel's transparent top shows the page background instead of the wall. After (modelsAfterDraw: depthWriteEnabled false for MatBlend): the check shows; the wall covers the whole panel. Further from the blended-last render (luma-blend-depth-write-webgpu-blended-last) than before: worse on this model.</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgpu/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgpu/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.052 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.052 · <a href="../results/luma-blend-depth-write-webgpu/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgpu/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgpu/webgpu-sheet-crop.png" width="1052" height="462" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.117"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.117</figcaption></figure></section><section class="case" id="case-luma-blend-depth-write-webgpu-blended-last"><h4>gltf: BLEND materials keep depth writes on, WebGPU, with blended primitives drawn after opaque ones</h4><p class="caseid"><code>luma-blend-depth-write-webgpu-blended-last</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgpu-blended-last</code></p><p class="review">The scene of luma-blend-depth-write-webgpu, with the two MatBlend models drawn after everything else (see notes). Before and after are the same image: with blended primitives last, the check (MatOpaque) is drawn before the alpha-0 X and the wall before the panel, so the 'Blend' cell shows its check and the wall shows through the panel's transparent top whether or not the blended surfaces write depth, as in the Khronos screenshot. On this model the draw order, not the depth writes, decides the result. The 'Opaque' red X is a separate problem (the OPAQUE material is blended).</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgpu-blended-last/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgpu-blended-last/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · unchanged (difference 0)"></a><figcaption><b>WebGPU</b> · unchanged (difference 0)</figcaption></figure></section><section class="case" id="case-luma-blend-depth-write-webgpu-blended-last-overlap"><h4>gltf: BLEND materials keep depth writes on, WebGPU, two overlapping blended panels drawn after opaque ones, farther one last</h4><p class="caseid"><code>luma-blend-depth-write-webgpu-blended-last-overlap</code> · AlphaBlendModeTest · <code>npm run qa -- --case luma-blend-depth-write-webgpu-blended-last-overlap</code></p><p class="review">Two overlapping BLEND panels, both drawn after every opaque primitive, the farther one last (see notes). Before (luma.gl master, depth writes on): where the near panel covers the far one, the far panel is cut away, also under the near panel's transparent top, where it should show through. After (depth writes off): the far panel shows through the near panel's transparent top, but it is also drawn over the near panel's opaque bottom, where it should be hidden. Without sorting the blended primitives back to front, turning depth writes off trades one error for the other; sorted back to front, both would be right.</p><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-sheet.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-sheet.png" width="1612" height="442" loading="lazy" decoding="async" alt="WebGPU · before and after differ by 0.035 · difference image"></a><figcaption><b>WebGPU</b> · before and after differ by 0.035 · <a href="../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-diff.png" target="_blank" rel="noopener">difference image</a></figcaption></figure><figure class="fig wide"><a href="../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-sheet-crop.png" target="_blank" rel="noopener"><img src="../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-sheet-crop.png" width="972" height="502" loading="lazy" decoding="async" alt="WebGPU · enlarged crop, differs by 0.085"></a><figcaption><b>WebGPU</b> · enlarged crop, differs by 0.085</figcaption></figure></section><details class="more"><summary>Full issue draft (<code>issues/luma-blend-depth-write.md</code>)</summary><div class="draft"><h5>Reproduction</h5>
+<p>Khronos <code>AlphaBlendModeTest</code> (glb), from the front, <code>ScenegraphLayer</code> in an <code>OrbitView</code> (Y up),
+luma.gl master against <code>qa/luma-blend-depth-write</code>. In scene order the layer draws the green
+arrows, the <code>MatBlend</code> decal (an alpha-0 red X over the &quot;Blend&quot; label), the <code>MatOpaque</code> decal (the
+green check marks, behind the X), the three cutoff panels, the &quot;Blend&quot; panel (<code>MatBlend</code>), the
+&quot;Opaque&quot; panel, and last the bed with the wall.</p>
+<ol>
+<li>Through deck.gl master, both backends: <code>npm run qa -- --case luma-blend-depth-write</code>.</li>
+<li>With deck.gl&#39;s parameter branches under both variants, so that the material&#39;s depth writes
+reach the GPU: <code>qa/deck-material-pipeline-parameters</code> on WebGL
+(<code>npm run qa -- --case luma-blend-depth-write-webgl</code>), <code>qa/deck-webgpu-model-depth-state</code> on
+WebGPU (<code>luma-blend-depth-write-webgpu</code>).</li>
+<li>As 2, with the two <code>MatBlend</code> models drawn after everything else
+(<code>luma-blend-depth-write-webgl-blended-last</code>, <code>luma-blend-depth-write-webgpu-blended-last</code>).
+The cases stand in for a blended-last order with two layers of the model at the same place: the
+first draws everything but <code>MatBlend</code>, the second only <code>MatBlend</code> (each hides the other models
+with <code>depthCompare: &#39;never&#39;</code>).</li>
+<li>As 3, with the <code>MatBlend</code> models of a second copy, moved 0.55 right and 0.25 back, drawn after
+those of the first: two overlapping blended panels, the farther drawn last, as an unsorted
+blended list draws them when scene order puts the farther one later
+(<code>luma-blend-depth-write-webgl-blended-last-overlap</code>, <code>-webgpu-blended-last-overlap</code>).</li>
+</ol>
+<h5>Actual</h5>
+<p>On luma.gl master <code>modelsAtCreation</code> in each <code>result.json</code> reads <code>depthWriteEnabled: true</code> for all
+nine models, the two <code>MatBlend</code> ones included, and luma.gl logs &quot;glTF BLEND alphaMode might not
+work well because it requires mesh sorting&quot;.</p>
+<p>In scene order (2), the X writes depth and hides the check drawn after it, a grey square next to
+&quot;Blend&quot;; the panel hides the wall drawn after it, so its transparent top shows the page background
+instead of the wall: <code>../results/luma-blend-depth-write-webgl/webgl-before-crop.png</code>,
+<code>../results/luma-blend-depth-write-webgpu/webgpu-before-crop.png</code>.</p>
+<h5>Expected</h5>
+<p>The glTF 2.0 specification (section &quot;Alpha Coverage&quot;, <code>specification/2.0/Specification.adoc</code> at
+KhronosGroup/glTF <code>d6a5201</code>) says a <code>BLEND</code> material is composited over the background with the
+&quot;over&quot; operator. Its implementation note for real-time rasterizers leaves depth writes and sorting
+open: &quot;Whether a depth value is written or whether to sort is up to the implementation&quot;. It
+suggests discarding pixels of zero or near-zero alpha to avoid sorting problems.</p>
+<p>What the two reference implementations do (source read at the commits given):</p>
+<ul>
+<li>Khronos glTF-Sample-Renderer (<code>bcc5296</code>, the renderer of glTF-Sample-Viewer <code>900c918</code>),
+<code>source/Renderer/renderer.js</code>: primitives with <code>BLEND</code> materials go into a separate transparent
+list (lines 749 to 802); each frame that list is sorted back to front by primitive centroid
+(line 1338, calling <code>sortPrimitivesByDepth()</code> in <code>source/gltf/camera.js</code>) and drawn after the
+opaque and transmission lists. Per draw (lines 2291 to 2302), <code>BLEND</code> enables blending with <code>SRC_ALPHA</code>,
+<code>ONE_MINUS_SRC_ALPHA</code> and sets <code>depthMask(false)</code>; every other alpha mode disables blending and
+writes depth.</li>
+<li>three.js (<code>fef4201</code>), <code>examples/jsm/loaders/GLTFLoader.js</code>, lines 3751 to 3769: <code>BLEND</code> gives
+<code>transparent: true</code> and <code>depthWrite: false</code> (citing three.js#17706); other modes give
+<code>transparent: false</code>. <code>WebGLRenderLists.js</code> puts transparent materials in their own list and
+sorts it back to front (line 170); <code>WebGLRenderer.js</code> draws opaque, then transmissive, then
+transparent objects (lines 2004 to 2006).</li>
+</ul>
+<p>Both turn depth writes off for <code>BLEND</code> and draw blended primitives last, sorted. luma.gl&#39;s own
+variant path already sets <code>depthWriteEnabled: alphaMode !== &#39;BLEND&#39;</code>.</p>
+<p>What changes on AlphaBlendModeTest with depth writes off:</p>
+<div class="scroll"><table><thead><tr>
+<th>Order</th>
+<th>Backend</th>
+<th>Before (depth writes on)</th>
+<th>After (off)</th>
+<th align="right">RMSE</th>
+<th>Distance to blended-last, before / after</th>
+</tr>
+</thead><tbody><tr>
+<td>Through deck.gl master</td>
+<td>both</td>
+<td></td>
+<td>no change</td>
+<td align="right">0, 0</td>
+<td></td>
+</tr>
+<tr>
+<td>Scene order</td>
+<td>WebGL</td>
+<td>grey square next to &quot;Blend&quot;; page background through the panel</td>
+<td>check shows; panel gone</td>
+<td align="right">0.0570 (crop 0.130)</td>
+<td>0.016 / 0.053 (crop 0.035 / 0.120)</td>
+</tr>
+<tr>
+<td>Scene order</td>
+<td>WebGPU</td>
+<td>the same</td>
+<td>the same</td>
+<td align="right">0.0519 (crop 0.117)</td>
+<td>0.016 / 0.048 (crop 0.036 / 0.109)</td>
+</tr>
+<tr>
+<td>Blended last</td>
+<td>WebGL, WebGPU</td>
+<td>check shows; wall through the panel</td>
+<td>the same image</td>
+<td align="right">0, 0</td>
+<td></td>
+</tr>
+<tr>
+<td>Blended last, two overlapping panels</td>
+<td>WebGL, WebGPU</td>
+<td>far panel cut away under the near panel&#39;s transparent top</td>
+<td>far panel shows through the top, but is also drawn over the near panel&#39;s opaque bottom</td>
+<td align="right">0.0332, 0.0351</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Through deck.gl master
+(<code>../results/luma-blend-depth-write/webgl-sheet.png</code>, <code>webgpu-sheet.png</code>): on WebGL
+<code>modelsAtCreation</code> shows the change (<code>depthWriteEnabled: false</code> for the two <code>MatBlend</code> models)
+and <code>modelsAfterDraw</code> reads <code>(default)</code> for every parameter, because <code>Layer</code> replaces each
+model&#39;s parameters before the draw (<code>deck-material-pipeline-parameters.md</code>). On WebGPU
+<code>ScenegraphLayer</code> creates every model with <code>depthWriteEnabled: true</code> and the pass default sets it
+again (<code>deck-webgpu-model-depth-state.md</code>), so <code>modelsAtCreation</code> already reads <code>true</code> for all
+nine.</li>
+<li>Scene order (<code>../results/luma-blend-depth-write-webgl/webgl-sheet-crop.png</code>,
+<code>../results/luma-blend-depth-write-webgpu/webgpu-sheet-crop.png</code>): the check now shows next to
+&quot;Blend&quot;, as in the Khronos screenshot, but the wall, drawn after the panel, covers the whole
+panel. Measured against the blended-last render of the same backend, the image is about three
+times further off than before: worse, on both backends.</li>
+<li>Blended last (<code>../results/luma-blend-depth-write-webgl-blended-last/webgl-sheet-crop.png</code>,
+<code>../results/luma-blend-depth-write-webgpu-blended-last/webgpu-sheet-crop.png</code>): the check is
+drawn before the X and the wall before the panel, so both are right whether or not the blended
+surfaces write depth. On this model nothing blended overlaps anything blended.</li>
+<li>Two overlapping blended panels
+(<code>../results/luma-blend-depth-write-webgl-blended-last-overlap/webgl-sheet-crop.png</code>,
+<code>../results/luma-blend-depth-write-webgpu-blended-last-overlap/webgpu-sheet-crop.png</code>): here the
+depth writes matter, and neither setting is right without a back-to-front sort. With depth
+writes the far panel is cut away even where the near one is transparent; without them the far
+panel&#39;s opaque label column is drawn over the near panel.</li>
+</ul>
+<p>So turning depth writes off without a blended-last order is a net loss on the test model on both
+backends; with a blended-last order it changes nothing there; and only a back-to-front sort makes
+overlapping blended surfaces right. Depth writes off then still helps where the sort is wrong,
+for example intersecting or self-overlapping blended primitives (not rendered here).</p>
+<h5>Cause</h5>
+<p>luma.gl master <code>aa7dd81</code>, <code>modules/engine/src/gltf/parsers/parse-pbr-material.ts</code>:</p>
+<ul>
+<li><code>parseMaterial()</code>, the <code>alphaMode</code> switch (line 521): <code>BLEND</code> logs the warning and calls
+<code>applyAlphaBlendParameters()</code> (line 539), which sets <code>blend</code> and the blend factors but not
+<code>depthWriteEnabled</code>. <code>OPAQUE</code> sets nothing (line 522).</li>
+<li><code>applyTransmissionBlendApproximation()</code> (line 558) sets <code>depthWriteEnabled = false</code> (line 560)
+for transmission materials, and <code>modules/engine/src/gltf/parsers/parse-gltf.ts</code> sets
+<code>depthWriteEnabled: sourceMaterial.alphaMode !== &#39;BLEND&#39;</code> for variant mappings (line 540).</li>
+<li><code>createGLTFModel()</code> (<code>modules/engine/src/gltf/gltf/create-gltf-model.ts</code>) starts from
+<code>depthWriteEnabled: true</code> (line 615) and composes
+<code>{...defaults, ...material.parameters, ...modelOptions.parameters}</code> (line 805), so a <code>BLEND</code>
+model writes depth.</li>
+</ul>
+<p>Draw order, deck.gl master <code>52a139b</code>: <code>ScenegraphLayer.draw()</code>
+(<code>modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts</code>, line 526) draws the models in
+<code>scenegraph.traverse()</code> order. luma.gl has <code>GroupNode.traverseDepthSorted()</code>
+(<code>modules/engine/src/scenegraph/group-node.ts</code>, line 173), which visits leaves back to front by
+the camera-space centre of their bounds; nothing in deck.gl uses it.</p>
+<p>What keeps a luma.gl change from reaching the GPU through deck.gl is section 2A of the tracker:
+<code>applyModelParameters()</code> in <code>modules/core/src/lib/layer.ts</code> on WebGL; the <code>depthWriteEnabled: true</code>
+model option in <code>ScenegraphLayer._getModelOptions()</code> (line 490) and <code>WEBGPU_DEFAULT_DRAW_PARAMETERS</code>
+in <code>modules/core/src/passes/layers-pass.ts</code> (line 33) on WebGPU.</p>
+<h6>The <code>OPAQUE</code> material is blended (found while reading the above)</h6>
+<p>The &quot;Opaque&quot; cell of AlphaBlendModeTest shows a red X on both backends, the README&#39;s &quot;Alpha Values
+Used in Opaque Mode&quot; failure: the alpha-0 check is blended away. Two things combine:</p>
+<ul>
+<li>luma.gl&#39;s PBR shaders write the base colour&#39;s alpha whatever the alpha mode
+(<code>modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts</code>, line 1321;
+<code>pbr-material-wgsl.ts</code>, line 1552), and the parser sets nothing for <code>OPAQUE</code>.</li>
+<li>deck.gl blends every draw. On WebGL, <code>Deck</code> sets <code>blend: true</code> with <code>SRC_ALPHA</code>,
+<code>ONE_MINUS_SRC_ALPHA</code> as global state when the device is initialised
+(<code>modules/core/src/lib/deck.ts</code>, line 1743). On WebGPU, <code>WEBGPU_DEFAULT_DRAW_PARAMETERS</code>
+(<code>layers-pass.ts</code>, line 30) gives every layer blend factors, and luma.gl&#39;s WebGPU parameter
+conversion creates a blend state for any blend factor unless <code>blend</code> is explicitly <code>false</code>
+(<code>modules/core/src/webgpu/adapter/helpers/webgpu-parameters.ts</code>, lines 259 and 301).</li>
+</ul>
+<p>Turning blending off alone is not enough: when the shadow caster pass&#39;s <code>blend: false</code> leaks into
+the screen pass on WebGPU (<code>deck-webgpu-shadow-pass-parameters.md</code>), the alpha-0 check is written
+with alpha 0 and shows as a hole to the page background instead of the red X
+(<code>../results/deck-webgpu-shadow-pass-parameters-blend/webgpu-before.png</code>). The shader has to write
+alpha 1 for <code>OPAQUE</code>. Not investigated further.</p>
+<h5>Proposed fix and options</h5>
+<p><code>../patches/luma.gl/luma-blend-depth-write.patch</code> (branch <code>qa/luma-blend-depth-write</code>, 1 file,
++3): <code>applyAlphaBlendParameters()</code> also sets <code>depthWriteEnabled: false</code> (and <code>depthMask: false</code> in
+the legacy <code>glParameters</code>), as the transmission path does. It depends on two things that are not
+in luma.gl:</p>
+<ul>
+<li>deck.gl keeping a model&#39;s own depth writes (section 2A: <code>deck-material-pipeline-parameters</code> on
+WebGL, <code>deck-webgpu-model-depth-state</code> on WebGPU, or the ownership decision). Without it the
+change is invisible through <code>ScenegraphLayer</code>.</li>
+<li>A blended-last draw order. Without it the change makes AlphaBlendModeTest worse.</li>
+</ul>
+<p>Options for the order, and how the patch fits each:</p>
+<ol>
+<li><strong><code>ScenegraphLayer</code> draws models without blending first, then blended ones</strong> (two traversals,
+or one traversal into two lists), optionally back to front with <code>traverseDepthSorted()</code> in the
+scene&#39;s own frame. One order serves all instances of a layer, since each model is one
+instanced draw; instances of one layer are not sorted against each other. The luma.gl patch
+lands with or after it.</li>
+<li><strong>The order lives in luma.gl</strong> (for example a scenegraph draw helper that splits by the
+model&#39;s blend state and sorts the blended part), so that luma.gl applications and deck.gl share
+it. Same pairing with the patch.</li>
+<li><strong>Order only, depth writes stay on.</strong> The spec allows it, and AlphaBlendModeTest is then right
+(the blended-last cases, before). Overlapping blended surfaces cut each other away where the
+farther one is drawn later (the overlap cases, before), and without a sort that is the common
+case. Drop the patch.</li>
+<li><strong>Discard near-zero alpha in <code>BLEND</code> mode</strong> in the PBR shaders, the spec&#39;s own suggestion.
+It fixes alpha-0 decals like the X in scene order, with depth writes on and no order; partly
+transparent regions, like the panel&#39;s ramp, stay as they are now. Independent of the patch.</li>
+</ol>
+<p>Applications today set <code>depthWriteEnabled: false</code> on their <code>BLEND</code> models themselves, as the
+cases <code>deck-material-pipeline-parameters</code> and <code>deck-webgpu-model-depth-state</code> do. With the patch
+under both variants those two cases give identical images (RMSE 0, both variants): the patch
+does the same thing as their workaround.</p>
+<h5>Not verified</h5>
+<ul>
+<li>A real blended-last order or back-to-front sort: the cases emulate a blended-last order with one
+layer per group of materials. What a sort would do on the overlap cases is inferred.</li>
+<li>Other models: AlphaBlendModeTest is the only model with <code>BLEND</code> materials among those this
+project checks out. Intersecting or self-overlapping blended primitives, where depth writes off
+should help even with a sort, were not rendered.</li>
+<li><code>glParameters.depthMask</code>: set for symmetry with the transmission path; nothing in luma.gl&#39;s
+engine reads <code>glParameters</code> at draw time on master, so it is not exercised.</li>
+<li>luma.gl&#39;s own applications and examples that draw a glTF scenegraph without deck.gl.</li>
+<li>luma.gl&#39;s unit tests, lint and type check were not run (partial clones without the test
+folders).</li>
+</ul>
+<h5>Environment</h5>
+<ul>
+<li>luma.gl master <code>aa7dd814892f9bd2f1128e128e12defa290cb064</code>, deck.gl master
+<code>52a139b494f200326dc125b179d5fc006ea8dd2c</code> with <code>qa/deck-material-pipeline-parameters</code>
+(<code>f75f01a</code>, WebGL) or <code>qa/deck-webgpu-model-depth-state</code> (<code>7674577</code>, WebGPU), loaders.gl master
+<code>e21cb590f5deaa4d64d31e767f659aa09ba8e3b4</code>, run from source.</li>
+<li>References read on 2026-11-30: KhronosGroup/glTF <code>d6a5201</code>, KhronosGroup/glTF-Sample-Viewer
+<code>900c918</code> with glTF-Sample-Renderer <code>bcc5296</code>, mrdoob/three.js <code>fef4201</code> (dev).</li>
+<li>Chrome 158.0.8127.37, headless, macOS 26.3; WebGL2 on ANGLE Metal (Apple M1 Max), WebGPU on the
+Metal adapter (<code>metal-3</code>).</li>
+</ul>
+</div></details><details class="more"><summary>Patch (<code>patches/luma.gl/luma-blend-depth-write.patch</code>, +3 −0)</summary><pre class="patch"># fix(gltf): BLEND materials write no depth
+diff --git a/modules/engine/src/gltf/parsers/parse-pbr-material.ts b/modules/engine/src/gltf/parsers/parse-pbr-material.ts
+index 2d7743f8f..3bfd75317 100644
+--- a/modules/engine/src/gltf/parsers/parse-pbr-material.ts
++++ b/modules/engine/src/gltf/parsers/parse-pbr-material.ts
+@@ -538,6 +538,8 @@ function parseMaterial(
+ 
+ function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
+   parsedMaterial.parameters.blend = true;
++  // Blended surfaces do not hide what is drawn after them, as for transmission and variants.
++  parsedMaterial.parameters.depthWriteEnabled = false;
+   parsedMaterial.parameters.blendColorOperation = 'add';
+   parsedMaterial.parameters.blendColorSrcFactor = 'src-alpha';
+   parsedMaterial.parameters.blendColorDstFactor = 'one-minus-src-alpha';
+@@ -546,6 +548,7 @@ function applyAlphaBlendParameters(parsedMaterial: ParsedPBRMaterial): void {
+   parsedMaterial.parameters.blendAlphaDstFactor = 'one-minus-src-alpha';
+ 
+   parsedMaterial.glParameters['blend'] = true;
++  parsedMaterial.glParameters['depthMask'] = false;
+   parsedMaterial.glParameters['blendEquation'] = GLEnum.FUNC_ADD;
+   parsedMaterial.glParameters['blendFunc'] = [
+     GLEnum.SRC_ALPHA,</pre></details></article>
 <article class="issue" id="luma-draw-cost" data-repo="luma.gl" data-status="open"><header><p class="chips"><span class="chip open">No fix yet</span><span class="chip repo">luma.gl</span><span class="chip backend">WebGL and WebGPU</span></p><h3><a href="#luma-draw-cost">engine: where a ScenegraphLayer frame's CPU time goes once unchanged uniform blocks are skipped</a></h3></header><div class="summary"><p>With the uniform upload fix (<code>luma-upload-changed-uniforms</code>) applied, a deck.gl <code>ScenegraphLayer</code>
 frame of <code>CarConcept</code> (109 draws) still costs 5.3 ms of main-thread time on WebGL2 and 6.1 ms on
 WebGPU, about 0.05 ms per draw. A CPU profile of forced redraws shows most of it still in uniform handling: deck.gl sets the same
@@ -3142,8 +4378,8 @@ from <code>src/draco/libs</code>, <code>core.worker: false</code>).</li>
 
 <section class="block" id="tracker">
   <h2>Tracker draft: glTF rendering: correctness, WebGPU parity and performance</h2>
-  <div class="tracker"><p>Draft of a tracker issue for deck.gl and luma.gl before v10. No issue or pull request here is
-filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
+  <div class="tracker"><p>Draft of a tracker issue for deck.gl and luma.gl before v10. The six fixes in section 1 are filed
+as issues; nothing else here is filed yet. Three comments on existing upstream trackers were posted on 2026-11-30; they are in
 <span class="path" title="issues/comments/upstream-trackers.md in the project">comments/upstream-trackers.md</span>.</p>
 <p>Every item below was reproduced with <code>ScenegraphLayer</code> on a Khronos glTF test model, on current
 master of deck.gl, luma.gl and loaders.gl run from source (the commits are in
@@ -3219,7 +4455,44 @@ targets. Run to run, WebGL images are identical and WebGPU images differ by abou
 <td>0.055</td>
 <td>none</td>
 </tr>
+<tr>
+<td>7</td>
+<td>luma.gl, loaders.gl</td>
+<td><a href="#luma-texture-transform-rotation"><code>KHR_texture_transform</code> rotation turns the wrong way</a></td>
+<td>Both</td>
+<td><code>luma-texture-transform-rotation</code> (TextureTransformTest), <code>-multi</code> (TextureTransformMultiTest)</td>
+<td>0.091, 0.086</td>
+<td>1, to draw every marker on WebGPU</td>
+</tr>
+<tr>
+<td>8</td>
+<td>deck.gl</td>
+<td><a href="#deck-scenegraph-texcoord-1"><code>ScenegraphLayer</code> never passes <code>TEXCOORD_1</code></a></td>
+<td>Both</td>
+<td><code>deck-scenegraph-texcoord-1-multi-uv</code> (MultiUVTest), <code>deck-scenegraph-texcoord-1</code> (TextureTransformMultiTest), <code>-car-concept</code></td>
+<td>0.039, 0.059, 0.010</td>
+<td>7 for the TextureTransformMultiTest evidence</td>
+</tr>
+<tr>
+<td>9</td>
+<td>luma.gl</td>
+<td><a href="#luma-tbn-zero-uv-derivatives">Normal mapping divides by zero when texture coordinates do not vary</a></td>
+<td>Both</td>
+<td><code>luma-tbn-zero-uv-derivatives</code> (ClearCoatCarPaint), <code>-compare-normal</code></td>
+<td>0.073, 0.046</td>
+<td>none</td>
+</tr>
+<tr>
+<td>10</td>
+<td>deck.gl</td>
+<td><a href="#deck-webgpu-shadow-pass-parameters">One pass&#39;s pipeline parameters stay on the models for the next pass on WebGPU</a></td>
+<td>WebGPU</td>
+<td><code>deck-webgpu-shadow-pass-parameters</code> (NegativeScaleTest with <code>ShadowMapEffect</code>), <code>-blend</code> (AlphaBlendModeTest)</td>
+<td>0.038, 0.079</td>
+<td>6, so the shadow passes run at all</td>
+</tr>
 </tbody></table></div>
+<p>Filed upstream on 2026-11-30 (also in <span class="path" title="issues/filed.json in the project">filed.json</span>): 1: <a href="https://github.com/visgl/luma.gl/issues/4137" target="_blank" rel="noopener">visgl/luma.gl#4137</a>, 2: <a href="https://github.com/visgl/luma.gl/issues/4138" target="_blank" rel="noopener">visgl/luma.gl#4138</a>, 3: <a href="https://github.com/visgl/deck.gl/issues/11412" target="_blank" rel="noopener">visgl/deck.gl#11412</a>, 4: <a href="https://github.com/visgl/deck.gl/issues/11413" target="_blank" rel="noopener">visgl/deck.gl#11413</a>, 5: <a href="https://github.com/visgl/luma.gl/issues/4139" target="_blank" rel="noopener">visgl/luma.gl#4139</a>, 6: <a href="https://github.com/visgl/luma.gl/issues/4140" target="_blank" rel="noopener">visgl/luma.gl#4140</a>.</p>
 <p>Notes a reviewer should have before opening these:</p>
 <ul>
 <li><strong>1</strong> gives every extra node its own copy of the mesh on WebGPU. Each copy uploads its vertex
@@ -3237,6 +4510,23 @@ again after #11403.</li>
 <li><strong>4</strong> affects any view whose target is away from the origin, not only map views.</li>
 <li><strong>5</strong> changes behaviour: the flags default to off, so code that binds a texture without setting
 the flag loses the map. The glTF parser and luma&#39;s <code>pbr-material.ts</code> both set it.</li>
+<li><strong>7</strong> to <strong>10</strong> came from the second pass (2026-11-30) and are not filed yet.</li>
+<li><strong>7</strong>: luma.gl and loaders.gl both copy the GLSL sample in the extension&#39;s README, and that
+sample has its sines swapped (<a href="https://github.com/KhronosGroup/glTF/issues/1563" target="_blank" rel="noopener">KhronosGroup/glTF#1563</a>,
+open since 2019). The spec&#39;s own example, the Khronos sample renderer, three.js and the test
+model turn the other way. The luma.gl fix also updates two unit tests that held the old matrix;
+they were not run. The loaders.gl fix (<code>loaders-texture-transform-rotation</code>) is checked in
+numbers only: its baked coordinates cannot be drawn until luma.gl binds more coordinate sets.</li>
+<li><strong>8</strong> changes CarConcept: 25 of its 29 materials read occlusion through <code>TEXCOORD_1</code> and sample
+one near-black texel on master. The open deck.gl#11403 still applies on top of it.</li>
+<li><strong>9</strong> is why ClearCoatCarPaint draws as a flat disc: loaders.gl bakes its texture transform
+into <code>TEXCOORD_1</code>, deck.gl zeroes that set (item 8), and luma.gl&#39;s <code>getTBN()</code> then divides
+0 by 0. The fix falls back to a screen-space tangent, which leaves faint per-triangle bands
+where coordinates really are constant. Item 8 alone draws this model correctly. Clearcoat
+itself works (ClearCoatTest, ClearcoatWicker).</li>
+<li><strong>10</strong> does not depend on the decision in section 2A, but it edits the same lines as
+<code>deck-webgpu-depth-bias</code>. Land it first; rebased onto it, the three 2A patches give the same
+images as before.</li>
 <li><strong>6</strong> is not fixed by the open <a href="https://github.com/visgl/luma.gl/pull/3302" target="_blank" rel="noopener">luma.gl#3302</a> (a
 pipeline cache per attachment format). The case run against that branch gives the same 36
 validation errors per run and the same image as master.</li>
@@ -3306,18 +4596,17 @@ TextureTransformTest and TextureTransformMultiTest draw blank (<code>loaders-tex
 <code>loaders-texture-transform-multi</code>).</li>
 <li>With <code>excludeExtensions: [&#39;KHR_texture_transform&#39;]</code> luma.gl applies the transform in the shader.
 Offset and scale match the screenshot; rotation is drawn in the opposite direction
-(<code>loaders-texture-transform-excluded</code>, <code>-multi-excluded</code>). Both libraries&#39; matrices match the
-sample code in the extension&#39;s README, so where the sign goes wrong is not established.</li>
+(<code>loaders-texture-transform-excluded</code>, <code>-multi-excluded</code>). The cause is now known and fixed:
+item 7 in section 1.</li>
 <li>deck.gl&#39;s <code>ScenegraphLayer</code> shaders set the second texture coordinate to zero, so <code>TEXCOORD_1</code>
-never works whichever library owns the extension.</li>
+never works whichever library owns the extension. Fixed: item 8 in section 1.</li>
 </ul>
 <p>Upstream has already stated the direction: luma.gl&#39;s glTF tracker
 (<a href="https://github.com/visgl/luma.gl/issues/3621" target="_blank" rel="noopener">luma.gl#3621</a>) says per-slot transforms are
 applied at runtime and to &quot;avoid duplicate legacy loader-side baking&quot;. The baking is recent:
 <a href="https://github.com/visgl/loaders.gl/pull/3611" target="_blank" rel="noopener">loaders.gl#3611</a> (merged 2026-08-20, fixing
 <a href="https://github.com/visgl/loaders.gl/issues/2929" target="_blank" rel="noopener">loaders.gl#2929</a>) made it one coordinate set per
-distinct transform. What is left to decide is the default in loaders.gl. What is left to fix is
-the rotation in luma.gl and the second coordinate set in deck.gl.</p>
+distinct transform. What is left to decide is the default in loaders.gl.</p>
 <h4 id="f-skipping-uniform-uploads-that-did-not-change-lumagl">F. Skipping uniform uploads that did not change (luma.gl)</h4>
 <p>Issue draft: <a href="#luma-upload-changed-uniforms">luma-upload-changed-uniforms.md</a>. Every
 <code>Model.draw()</code> flattens and compares every shader module&#39;s uniforms. The patch uploads only the
@@ -3389,6 +4678,19 @@ frame time on its scenes; the figures above are what the skipped uploads add on 
 goes ahead it should be rebased on #3421 (both change <code>shader-inputs.ts</code>), with a unit test that a
 module changed with <code>setProps</code> uploads on the next draw. The branch&#39;s commit message says &quot;on
 WebGPU&quot; but the change applies to both backends.</p>
+<h4 id="g-depth-writes-and-draw-order-for-blend-materials-lumagl-and-deckgl">G. Depth writes and draw order for <code>BLEND</code> materials (luma.gl and deck.gl)</h4>
+<p>Issue draft: <a href="#luma-blend-depth-write">luma-blend-depth-write.md</a>. luma.gl leaves depth writes
+on for plain <code>BLEND</code> materials, and <code>ScenegraphLayer</code> draws in scene order. The glTF
+specification leaves both to the implementation. The Khronos sample renderer and three.js turn
+depth writes off for <code>BLEND</code> and draw blended primitives after opaque ones, sorted back to front.</p>
+<p>A three-line luma.gl patch turns depth writes off, but on AlphaBlendModeTest it is worse on its
+own: in scene order the whole Blend panel disappears under the wall drawn after it (RMSE 0.057 on
+WebGL, 0.052 on WebGPU, with deck.gl&#39;s 2A patches underneath; without them it changes nothing).
+With blended primitives drawn last the result matches the Khronos screenshot with or without the
+patch. With two overlapping blended panels each setting is wrong in a different place, and only a
+back-to-front sort gets both right (<code>luma-blend-depth-write-*-blended-last-overlap</code>). The decision
+is where the ordering lives: in <code>ScenegraphLayer</code>, in luma.gl (its <code>traverseDepthSorted()</code> exists
+and nothing calls it), or not at all, with near-zero alpha discarded instead.</p>
 <h3 id="3-reproduced-with-an-issue-draft-no-fix-yet">3. Reproduced with an issue draft, no fix yet</h3>
 <ul>
 <li>luma.gl: <a href="#luma-draw-cost">where a frame&#39;s CPU time goes after the fix in section 2F</a>. On CarConcept a frame
@@ -3410,20 +4712,21 @@ gstatic. The runner blocks both requests, so whether they would succeed was not 
 worker request blocked, the load sometimes never settles (2 of 5 WebGL runs).</li>
 </ul>
 <h3 id="4-found-while-building-the-cases-not-yet-investigated">4. Found while building the cases, not yet investigated</h3>
+<p>Three earlier entries moved after the second pass: <code>BLEND</code> depth writes and draw order to 2G,
+the shadow-pass state to item 10, ClearCoatCarPaint to item 9.</p>
 <ul>
-<li>luma.gl: plain <code>BLEND</code> materials keep depth writes on. Only transmission materials and
-material-variant mappings turn them off.</li>
-<li>deck.gl: nothing draws blended surfaces last, so with depth writes off a blended surface can
-vanish behind one drawn after it (visible in <code>deck-material-pipeline-parameters</code>, after).</li>
-<li>deck.gl, WebGPU: with <code>ShadowMapEffect</code> on, the shadow pass&#39;s <code>blend: false</code> and
-<code>cullMode: &#39;none&#39;</code> stay on every model for the screen pass (<code>deck-webgpu-depth-bias-shadow-pass</code>).</li>
 <li>deck.gl: <code>ShadowMapEffect</code> draws no proper shadow in an <code>OrbitView</code>, even without the validation
 errors (<code>luma-pipeline-depth-format-orbit-view</code>).</li>
-<li>deck.gl: the <code>OPAQUE</code> material in AlphaBlendModeTest is blended on both backends.</li>
+<li>The <code>OPAQUE</code> material in AlphaBlendModeTest is blended on both backends. Cause read in the
+source, no fix: luma.gl&#39;s PBR shaders output the base colour&#39;s alpha in every alpha mode, and
+deck.gl blends every draw. Turning blending off is not enough; the shader has to write alpha 1
+for <code>OPAQUE</code> (details in <a href="#luma-blend-depth-write">luma-blend-depth-write.md</a>).</li>
 <li>deck.gl, WebGPU: in a map view at coordinates that are not exact in 32-bit floats, the render
 sits a few pixels away from the WebGL render.</li>
 <li>luma.gl: <code>parsePBRMaterial</code> uploads a material&#39;s textures again for every primitive that uses it.</li>
-<li>ClearCoatCarPaint draws as an unshaded disc under default lights on both backends. Cause unknown.</li>
+<li>luma.gl: a clearcoat material without a <code>clearcoatNormalTexture</code> gives the coat the base
+layer&#39;s mapped normal. The extension says the coat gets no normal mapping then
+(ClearCoatCarPaint: the coat&#39;s sharp highlight is broken up by the flake grain).</li>
 <li>luma.gl, WebGPU: building the scene for NodePerformanceTest (10,000 meshes) takes more than
 120 s with the main thread busy. WebGL takes about a minute.</li>
 <li>A WebGL debug message, &quot;uniform block reflection failed for projectUniforms ... wrapLongitude&quot;.</li>
@@ -3436,8 +4739,9 @@ uses partial clones without the test folders.</li>
 <li><code>GlobeView</code>, and the up-axis fixes combined with the view-vector fix at zoom 12 and above.</li>
 <li>Memory cost of the per-node mesh copies in item 1.</li>
 <li>Section 2F&#39;s timings on an idle machine, and on WebGPU at 10,000 draws.</li>
-<li>Why <code>KHR_texture_transform</code> rotation is reversed, and whether loaders.gl&#39;s baked rotation shows
-the same (it was not rendered; luma.gl skips those coordinate sets).</li>
+<li>Items 7 to 10: no library unit tests, lint or type checks. loaders.gl&#39;s baked rotation was
+checked in numbers, not rendered. Item 9&#39;s 0 / 0 is read from the source, not read back from
+the GPU. Item 10&#39;s leak into picking, mask and terrain passes is read from the code only.</li>
 </ul>
 <h3 id="6-existing-upstream-issues-and-pull-requests">6. Existing upstream issues and pull requests</h3>
 <p>Checked on 2026-11-30 in visgl/deck.gl, visgl/luma.gl and visgl/loaders.gl: the titles of every

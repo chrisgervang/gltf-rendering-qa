@@ -39,6 +39,8 @@ const issueIds = readdirSync(resolve(ROOT, 'issues'))
   .map(name => name.replace(/\.md$/, ''));
 const trackerSource = read('issues/TRACKER.md');
 const versions = readJSON('versions.json');
+/** Issue draft id to the URL of the issue filed upstream for it. */
+const filed = exists('issues/filed.json') ? readJSON('issues/filed.json') : {};
 
 /** Where the tracker first links each issue draft: section 1 to 3, and the row number or letter. */
 function readTrackerOrder() {
@@ -315,6 +317,7 @@ const issues = orderedIssueIds.map(id => {
     `<article class="issue" id="${id}" data-repo="${repo}" data-status="${tracker.status}">` +
     `<header><p class="chips"><span class="chip ${tracker.status}">${esc(tracker.label)}</span><span class="chip repo">${repo}</span>` +
     (backendLabel ? `<span class="chip backend">${backendLabel}</span>` : '') +
+    (filed[id] ? `<a class="chip filed" href="${filed[id]}" target="_blank" rel="noopener">${filed[id].replace('https://github.com/', '').replace('/issues/', '#')}</a>` : '') +
     `</p><h3><a href="#${id}">${esc(draft.title)}</a></h3></header>` +
     (draft.summary ? `<div class="summary">${renderDraft(draft.summary)}</div>` : '') +
     cases.map(c => c.html).join('') +
@@ -413,6 +416,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .chip.fix { background: var(--fix-bg); color: var(--fix); }
 .chip.decision { background: var(--decision-bg); color: var(--decision); }
 .chip.repo, .chip.backend { background: none; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+.chip.filed { background: none; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13.5px; color: var(--muted); }
 .filters .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .filters button {
@@ -461,7 +465,7 @@ details.more { border-top: 1px solid var(--line); padding-top: 12px; }
 const body = `<div class="page">
 <header>
   <h1>glTF rendering QA</h1>
-  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. No issue or pull request here is filed upstream yet.</p>
+  <p class="lede">Before and after renders of rendering fixes for deck.gl and luma.gl, on Khronos glTF test models, with deck.gl, luma.gl and loaders.gl run from source at upstream master. Issues filed upstream are linked on each card.</p>
   <p class="facts">
     <span><b>${issues.length - issues.filter(i => !i.caseCount).length}</b> issue drafts</span>
     <span><b>${listCaseIds().length}</b> cases</span>

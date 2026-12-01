@@ -24,12 +24,14 @@ unchanged except one comment in `luma-upload-changed-uniforms`, which lost a tim
 | `deck-wgsl-front-facing` | deck.gl | 1 | 1 file, +5 −1 | Cleanly |
 | `deck-webgpu-model-depth-state` | deck.gl | 2 | 3 files, +32 −13 | Not alone: it composes with the per-model parameter snapshot (`ownModelParameters`) that `deck-webgpu-depth-bias` adds to `layer.ts`. Stacked on `deck-webgpu-depth-bias` (2 commits); both apply cleanly in that order |
 | `deck-scenegraph-texcoord-1` | deck.gl | 1 | 2 files, +18 −2 | Written on master of 2026-11-30 |
+| `deck-webgpu-shadow-pass-parameters` | deck.gl | 1 | 1 file, +16 −1 | Written on master of 2026-11-30. Edits the lines `deck-webgpu-depth-bias` edits; that patch needs rebasing onto it |
 | `luma-upload-changed-uniforms` | luma.gl | 1 | 3 files, +45 −3 | Cleanly |
 | `luma-pbr-map-enabled-flags` | luma.gl | 1 | 2 files, +43 −30 | Cleanly |
 | `luma-webgpu-shared-mesh` | luma.gl | 1 | 1 file, +3 −1 | Written on master of 2026-11-30 |
 | `luma-mirrored-node-front-face` | luma.gl | 2 | 1 file, +54 −5 | Not alone: rewritten on 2026-11-30 to give each winding its own models, it edits the mesh-copy condition that `luma-webgpu-shared-mesh` changes in `parse-gltf.ts`. Stacked on `luma-webgpu-shared-mesh` (2 commits; its own commit is +51 −4); both apply cleanly in that order |
 | `luma-webgpu-msaa` | luma.gl | 1 | 4 files, +57 −4 | Cleanly |
 | `luma-pipeline-depth-format` | luma.gl | 1 | 1 file, +2 −1 | Cleanly |
+| `luma-blend-depth-write` | luma.gl | 1 | 1 file, +3 | Written on master of 2026-11-30. Not for landing alone: see the issue draft |
 | `luma-tbn-zero-uv-derivatives` | luma.gl | 1 | 2 files, +16 −2 | Written on master of 2026-11-30 |
 | `luma-texture-transform-rotation` | luma.gl | 1 | 3 files, +8 −4 | Written on master of 2026-11-30 |
 | `luma-texture-transform-rotation-shared-mesh` | luma.gl | 2 | 4 files, +11 −5 | Not a separate fix: the commit of `luma-texture-transform-rotation` stacked on `luma-webgpu-shared-mesh`, so the TextureTransformTest case draws every marker on WebGPU. Both apply cleanly in that order |

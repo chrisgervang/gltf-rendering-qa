@@ -28,6 +28,10 @@ In suggested order. "Depends on" means the evidence, or the fix itself, needs th
 | 4 | deck.gl | [PBR view vector is wrong on WebGL when the view is offset](deck-pbr-view-vector.md) | WebGL | `deck-pbr-view-vector` (MetalRoughSpheres, map view), `deck-pbr-view-vector-orbit-target` (EnvironmentTest) | 0.018, 0.082 | none |
 | 5 | luma.gl | [PBR shaders ignore the map-enabled flags](luma-pbr-map-enabled-flags.md) | Both | `luma-pbr-map-enabled-flags` (DamagedHelmet), `luma-pbr-map-enabled-flags-normal-map` (CompareNormal) | 0.118, 0.018 | none |
 | 6 | luma.gl | [A pipeline's depth format should follow the attachment](luma-pipeline-depth-format.md) | WebGPU | `luma-pipeline-depth-format` (AlphaBlendModeTest with `ShadowMapEffect`) | 0.055 | none |
+| 7 | luma.gl, loaders.gl | [`KHR_texture_transform` rotation turns the wrong way](luma-texture-transform-rotation.md) | Both | `luma-texture-transform-rotation` (TextureTransformTest), `-multi` (TextureTransformMultiTest) | 0.091, 0.086 | 1, to draw every marker on WebGPU |
+| 8 | deck.gl | [`ScenegraphLayer` never passes `TEXCOORD_1`](deck-scenegraph-texcoord-1.md) | Both | `deck-scenegraph-texcoord-1-multi-uv` (MultiUVTest), `deck-scenegraph-texcoord-1` (TextureTransformMultiTest), `-car-concept` | 0.039, 0.059, 0.010 | 7 for the TextureTransformMultiTest evidence |
+| 9 | luma.gl | [Normal mapping divides by zero when texture coordinates do not vary](luma-tbn-zero-uv-derivatives.md) | Both | `luma-tbn-zero-uv-derivatives` (ClearCoatCarPaint), `-compare-normal` | 0.073, 0.046 | none |
+| 10 | deck.gl | [One pass's pipeline parameters stay on the models for the next pass on WebGPU](deck-webgpu-shadow-pass-parameters.md) | WebGPU | `deck-webgpu-shadow-pass-parameters` (NegativeScaleTest with `ShadowMapEffect`), `-blend` (AlphaBlendModeTest) | 0.038, 0.079 | 6, so the shadow passes run at all |
 
 Filed upstream on 2026-11-30 (also in [filed.json](filed.json)): 1: [visgl/luma.gl#4137](https://github.com/visgl/luma.gl/issues/4137), 2: [visgl/luma.gl#4138](https://github.com/visgl/luma.gl/issues/4138), 3: [visgl/deck.gl#11412](https://github.com/visgl/deck.gl/issues/11412), 4: [visgl/deck.gl#11413](https://github.com/visgl/deck.gl/issues/11413), 5: [visgl/luma.gl#4139](https://github.com/visgl/luma.gl/issues/4139), 6: [visgl/luma.gl#4140](https://github.com/visgl/luma.gl/issues/4140).
 
@@ -48,6 +52,23 @@ Notes a reviewer should have before opening these:
 - **4** affects any view whose target is away from the origin, not only map views.
 - **5** changes behaviour: the flags default to off, so code that binds a texture without setting
   the flag loses the map. The glTF parser and luma's `pbr-material.ts` both set it.
+- **7** to **10** came from the second pass (2026-11-30) and are not filed yet.
+- **7**: luma.gl and loaders.gl both copy the GLSL sample in the extension's README, and that
+  sample has its sines swapped ([KhronosGroup/glTF#1563](https://github.com/KhronosGroup/glTF/issues/1563),
+  open since 2019). The spec's own example, the Khronos sample renderer, three.js and the test
+  model turn the other way. The luma.gl fix also updates two unit tests that held the old matrix;
+  they were not run. The loaders.gl fix (`loaders-texture-transform-rotation`) is checked in
+  numbers only: its baked coordinates cannot be drawn until luma.gl binds more coordinate sets.
+- **8** changes CarConcept: 25 of its 29 materials read occlusion through `TEXCOORD_1` and sample
+  one near-black texel on master. The open deck.gl#11403 still applies on top of it.
+- **9** is why ClearCoatCarPaint draws as a flat disc: loaders.gl bakes its texture transform
+  into `TEXCOORD_1`, deck.gl zeroes that set (item 8), and luma.gl's `getTBN()` then divides
+  0 by 0. The fix falls back to a screen-space tangent, which leaves faint per-triangle bands
+  where coordinates really are constant. Item 8 alone draws this model correctly. Clearcoat
+  itself works (ClearCoatTest, ClearcoatWicker).
+- **10** does not depend on the decision in section 2A, but it edits the same lines as
+  `deck-webgpu-depth-bias`. Land it first; rebased onto it, the three 2A patches give the same
+  images as before.
 - **6** is not fixed by the open [luma.gl#3302](https://github.com/visgl/luma.gl/pull/3302) (a
   pipeline cache per attachment format). The case run against that branch gives the same 36
   validation errors per run and the same image as master.
@@ -108,18 +129,17 @@ the extension and neither result matches the Khronos screenshots, on either back
   `loaders-texture-transform-multi`).
 - With `excludeExtensions: ['KHR_texture_transform']` luma.gl applies the transform in the shader.
   Offset and scale match the screenshot; rotation is drawn in the opposite direction
-  (`loaders-texture-transform-excluded`, `-multi-excluded`). Both libraries' matrices match the
-  sample code in the extension's README, so where the sign goes wrong is not established.
+  (`loaders-texture-transform-excluded`, `-multi-excluded`). The cause is now known and fixed:
+  item 7 in section 1.
 - deck.gl's `ScenegraphLayer` shaders set the second texture coordinate to zero, so `TEXCOORD_1`
-  never works whichever library owns the extension.
+  never works whichever library owns the extension. Fixed: item 8 in section 1.
 
 Upstream has already stated the direction: luma.gl's glTF tracker
 ([luma.gl#3621](https://github.com/visgl/luma.gl/issues/3621)) says per-slot transforms are
 applied at runtime and to "avoid duplicate legacy loader-side baking". The baking is recent:
 [loaders.gl#3611](https://github.com/visgl/loaders.gl/pull/3611) (merged 2026-08-20, fixing
 [loaders.gl#2929](https://github.com/visgl/loaders.gl/issues/2929)) made it one coordinate set per
-distinct transform. What is left to decide is the default in loaders.gl. What is left to fix is
-the rotation in luma.gl and the second coordinate set in deck.gl.
+distinct transform. What is left to decide is the default in loaders.gl.
 
 ### F. Skipping uniform uploads that did not change (luma.gl)
 
@@ -155,6 +175,22 @@ goes ahead it should be rebased on #3421 (both change `shader-inputs.ts`), with 
 module changed with `setProps` uploads on the next draw. The branch's commit message says "on
 WebGPU" but the change applies to both backends.
 
+### G. Depth writes and draw order for `BLEND` materials (luma.gl and deck.gl)
+
+Issue draft: [luma-blend-depth-write.md](luma-blend-depth-write.md). luma.gl leaves depth writes
+on for plain `BLEND` materials, and `ScenegraphLayer` draws in scene order. The glTF
+specification leaves both to the implementation. The Khronos sample renderer and three.js turn
+depth writes off for `BLEND` and draw blended primitives after opaque ones, sorted back to front.
+
+A three-line luma.gl patch turns depth writes off, but on AlphaBlendModeTest it is worse on its
+own: in scene order the whole Blend panel disappears under the wall drawn after it (RMSE 0.057 on
+WebGL, 0.052 on WebGPU, with deck.gl's 2A patches underneath; without them it changes nothing).
+With blended primitives drawn last the result matches the Khronos screenshot with or without the
+patch. With two overlapping blended panels each setting is wrong in a different place, and only a
+back-to-front sort gets both right (`luma-blend-depth-write-*-blended-last-overlap`). The decision
+is where the ordering lives: in `ScenegraphLayer`, in luma.gl (its `traverseDepthSorted()` exists
+and nothing calls it), or not at all, with near-zero alpha discarded instead.
+
 ## 3. Reproduced with an issue draft, no fix yet
 
 - luma.gl: [where a frame's CPU time goes after the fix in section 2F](luma-draw-cost.md). On CarConcept a frame
@@ -177,19 +213,22 @@ WebGPU" but the change applies to both backends.
 
 ## 4. Found while building the cases, not yet investigated
 
-- luma.gl: plain `BLEND` materials keep depth writes on. Only transmission materials and
-  material-variant mappings turn them off.
-- deck.gl: nothing draws blended surfaces last, so with depth writes off a blended surface can
-  vanish behind one drawn after it (visible in `deck-material-pipeline-parameters`, after).
-- deck.gl, WebGPU: with `ShadowMapEffect` on, the shadow pass's `blend: false` and
-  `cullMode: 'none'` stay on every model for the screen pass (`deck-webgpu-depth-bias-shadow-pass`).
+Three earlier entries moved after the second pass: `BLEND` depth writes and draw order to 2G,
+the shadow-pass state to item 10, ClearCoatCarPaint to item 9.
+
+
 - deck.gl: `ShadowMapEffect` draws no proper shadow in an `OrbitView`, even without the validation
   errors (`luma-pipeline-depth-format-orbit-view`).
-- deck.gl: the `OPAQUE` material in AlphaBlendModeTest is blended on both backends.
+- The `OPAQUE` material in AlphaBlendModeTest is blended on both backends. Cause read in the
+  source, no fix: luma.gl's PBR shaders output the base colour's alpha in every alpha mode, and
+  deck.gl blends every draw. Turning blending off is not enough; the shader has to write alpha 1
+  for `OPAQUE` (details in [luma-blend-depth-write.md](luma-blend-depth-write.md)).
 - deck.gl, WebGPU: in a map view at coordinates that are not exact in 32-bit floats, the render
   sits a few pixels away from the WebGL render.
 - luma.gl: `parsePBRMaterial` uploads a material's textures again for every primitive that uses it.
-- ClearCoatCarPaint draws as an unshaded disc under default lights on both backends. Cause unknown.
+- luma.gl: a clearcoat material without a `clearcoatNormalTexture` gives the coat the base
+  layer's mapped normal. The extension says the coat gets no normal mapping then
+  (ClearCoatCarPaint: the coat's sharp highlight is broken up by the flake grain).
 - luma.gl, WebGPU: building the scene for NodePerformanceTest (10,000 meshes) takes more than
   120 s with the main thread busy. WebGL takes about a minute.
 - A WebGL debug message, "uniform block reflection failed for projectUniforms ... wrapLongitude".
@@ -202,8 +241,9 @@ WebGPU" but the change applies to both backends.
 - `GlobeView`, and the up-axis fixes combined with the view-vector fix at zoom 12 and above.
 - Memory cost of the per-node mesh copies in item 1.
 - Section 2F's timings on an idle machine, and on WebGPU at 10,000 draws.
-- Why `KHR_texture_transform` rotation is reversed, and whether loaders.gl's baked rotation shows
-  the same (it was not rendered; luma.gl skips those coordinate sets).
+- Items 7 to 10: no library unit tests, lint or type checks. loaders.gl's baked rotation was
+  checked in numbers, not rendered. Item 9's 0 / 0 is read from the source, not read back from
+  the GPU. Item 10's leak into picking, mask and terrain passes is read from the code only.
 
 ## 6. Existing upstream issues and pull requests
 
