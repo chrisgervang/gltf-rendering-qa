@@ -9,7 +9,7 @@
     "models": "node scripts/models.mjs",
     "serve": "node scripts/serve.mjs",
     "qa": "node scripts/qa.mjs",
-    "aliases": "node scripts/aliases.mjs"
+    "aliases": "node scripts/print-aliases.mjs"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.5",

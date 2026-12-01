@@ -4,7 +4,7 @@
   "repo": "luma.gl",
   "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
   "review": "The same comparison as luma-mirrored-node-front-face, with deck.gl's qa/deck-material-pipeline-parameters under both variants. On deck.gl master, Layer replaces every model's parameters before each WebGL draw, which drops both the glTF cull mode and the clockwise front face the luma.gl fix sets, so on WebGL the luma.gl change alone draws nothing different. Here only luma.gl differs between before and after.",
-  "generatedAt": "2026-12-01T00:28:15.243Z",
+  "generatedAt": "2026-12-01T00:37:26.493Z",
   "browser": {
     "version": "Chrome/158.0.8127.37",
     "mode": "headless",
@@ -20,7 +20,7 @@
       "deck.gl": {
         "path": "upstream/qa/deck-material-pipeline-parameters",
         "branch": "qa/deck-material-pipeline-parameters",
-        "commit": "57788e47e12cea21b9a58ae67234eaeec1161d84",
+        "commit": "f75f01afec557db77b2c0afcdc622beb815ca5dc",
         "dirty": false
       },
       "luma.gl": {
@@ -40,13 +40,13 @@
       "deck.gl": {
         "path": "upstream/qa/deck-material-pipeline-parameters",
         "branch": "qa/deck-material-pipeline-parameters",
-        "commit": "57788e47e12cea21b9a58ae67234eaeec1161d84",
+        "commit": "f75f01afec557db77b2c0afcdc622beb815ca5dc",
         "dirty": false
       },
       "luma.gl": {
         "path": "upstream/qa/luma-mirrored-node-front-face",
         "branch": "qa/luma-mirrored-node-front-face",
-        "commit": "6188118e62e619bd58997d078d63511bc44d1e5a",
+        "commit": "3e7d62a0ec6bda07b4f7cb076917fec5651d17fe",
         "dirty": false
       },
       "loaders.gl": {
@@ -60,7 +60,7 @@
   "backends": {
     "webgl": {
       "before": {
-        "url": "http://127.0.0.1:59355/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=before",
+        "url": "http://127.0.0.1:59937/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -152,7 +152,7 @@
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgl-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59358/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=after",
+        "url": "http://127.0.0.1:59941/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgl&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -256,7 +256,7 @@
     },
     "webgpu": {
       "before": {
-        "url": "http://127.0.0.1:59355/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=before",
+        "url": "http://127.0.0.1:59937/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -351,7 +351,7 @@
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgpu-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59358/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=after",
+        "url": "http://127.0.0.1:59941/?case=luma-mirrored-node-front-face-with-deck-parameters&backend=webgpu&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -454,7 +454,7 @@
         ],
         "png": "results/luma-mirrored-node-front-face-with-deck-parameters/webgpu-after.png"
       },
-      "rmse": 0.0379925
+      "rmse": 0.0379924
     }
   }
 }

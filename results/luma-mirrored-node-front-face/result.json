@@ -4,7 +4,7 @@
   "repo": "luma.gl",
   "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
   "review": "Compare the 'scale -1.0' row with the 'scale 1.0' row, and the right column of spheres (under a node with scale -1) with the left column. In the expected look (screenshot/screenshot-large.jpg in the model folder) both rows show green check marks and both sphere columns are lit the same way. A renderer that ignores the reversed winding under a negative determinant culls the wrong face (a red X in the second row) and lights the mirrored spheres from the inside.",
-  "generatedAt": "2026-12-01T00:28:58.174Z",
+  "generatedAt": "2026-12-01T00:37:09.144Z",
   "browser": {
     "version": "Chrome/158.0.8127.37",
     "mode": "headless",
@@ -46,7 +46,7 @@
       "luma.gl": {
         "path": "upstream/qa/luma-mirrored-node-front-face",
         "branch": "qa/luma-mirrored-node-front-face",
-        "commit": "6188118e62e619bd58997d078d63511bc44d1e5a",
+        "commit": "3e7d62a0ec6bda07b4f7cb076917fec5651d17fe",
         "dirty": false
       },
       "loaders.gl": {
@@ -60,7 +60,7 @@
   "backends": {
     "webgl": {
       "before": {
-        "url": "http://127.0.0.1:59401/?case=luma-mirrored-node-front-face&backend=webgl&variant=before",
+        "url": "http://127.0.0.1:59897/?case=luma-mirrored-node-front-face&backend=webgl&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -151,7 +151,7 @@
         "png": "results/luma-mirrored-node-front-face/webgl-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59405/?case=luma-mirrored-node-front-face&backend=webgl&variant=after",
+        "url": "http://127.0.0.1:59900/?case=luma-mirrored-node-front-face&backend=webgl&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -253,7 +253,7 @@
     },
     "webgpu": {
       "before": {
-        "url": "http://127.0.0.1:59401/?case=luma-mirrored-node-front-face&backend=webgpu&variant=before",
+        "url": "http://127.0.0.1:59897/?case=luma-mirrored-node-front-face&backend=webgpu&variant=before",
         "state": "ready",
         "error": null,
         "info": {
@@ -348,7 +348,7 @@
         "png": "results/luma-mirrored-node-front-face/webgpu-before.png"
       },
       "after": {
-        "url": "http://127.0.0.1:59405/?case=luma-mirrored-node-front-face&backend=webgpu&variant=after",
+        "url": "http://127.0.0.1:59900/?case=luma-mirrored-node-front-face&backend=webgpu&variant=after",
         "state": "ready",
         "error": null,
         "info": {
@@ -451,7 +451,7 @@
         ],
         "png": "results/luma-mirrored-node-front-face/webgpu-after.png"
       },
-      "rmse": 0.0379926
+      "rmse": 0.0379928
     }
   }
 }

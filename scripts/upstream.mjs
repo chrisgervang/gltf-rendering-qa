@@ -26,11 +26,13 @@ const run = (cwd, args, options = {}) =>
 /** Whether applying the patch file to `base` gives the same tree as `branch` (a scratch index, nothing checked out). */
 function branchMatchesPatch(dir, base, branch, patchPath) {
   const index = resolve(dir, '.git', `qa-check-${process.pid}.index`);
-  const env = {...process.env, GIT_INDEX_FILE: index};
+  // A plain write-tree checks that every blob in the index exists, which in a partial clone
+  // downloads the whole tree (website and examples included). The patched files are checked out.
+  const env = {...process.env, GIT_INDEX_FILE: index, GIT_NO_LAZY_FETCH: '1'};
   try {
     run(dir, ['read-tree', base], {env});
     run(dir, ['apply', '--cached', patchPath], {env});
-    return run(dir, ['write-tree'], {env}) === run(dir, ['rev-parse', `${branch}^{tree}`]);
+    return run(dir, ['write-tree', '--missing-ok'], {env}) === run(dir, ['rev-parse', `${branch}^{tree}`]);
   } catch {
     return false;
   } finally {

@@ -1,0 +1,205 @@
+# glTF rendering QA
+
+Before and after renders of glTF rendering fixes in deck.gl and luma.gl, on public
+[Khronos glTF sample models](https://github.com/KhronosGroup/glTF-Sample-Assets), against
+upstream master run from source. Each fix is a branch, `qa/<case-id>`, in a local clone of the
+library it touches; each case renders the same scene with master ("before") and with that branch
+("after") on WebGL2 and WebGPU, and saves the images, a side-by-side sheet and the RMSE between
+them. The images are meant for the issues and pull requests of the "glTF rendering" tracker.
+
+Everything here is local: nothing is pushed or published by these scripts.
+
+## Setup from nothing
+
+Needs Node 24, git 2.44 or newer, ImageMagick 7 (`magick`) and Google Chrome. Tested on macOS
+with Chrome 158 on an Apple M1 Max.
+
+```sh
+npm install          # Vite and puppeteer-core (no browser download), plus the libraries' npm dependencies
+npm run upstream     # upstream/: deck.gl, luma.gl, loaders.gl at versions.json, and the qa/* branches
+npm run models       # models/glTF-Sample-Assets: the Khronos model folders listed in versions.json
+npm run qa -- --case luma-mirrored-node-front-face
+```
+
+Disk: about 220 MB for `upstream/` (partial, shallow, sparse clones of `modules/` without test
+data, plus one worktree per branch), 410 MB for `models/` and 220 MB for `node_modules/`.
+
+`@deck.gl/*`, `@luma.gl/*` and `@loaders.gl/*` are never installed from npm. Vite aliases every
+entry point in their `package.json` exports maps to the TypeScript source in a checkout
+(`scripts/aliases.mjs`; `npm run aliases` prints the table). Their external npm dependencies are
+listed by hand in `package.json`; when master starts importing a new one, the page fails to load
+with Vite's "failed to resolve import" and the package needs adding.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `versions.json` | Library master commits and the Khronos commit and model folders. Tracked |
+| `patches/<repo>/<case-id>.patch` | One fix per file, rebased onto the master commit. `patches/README.md` says how each applied. Tracked |
+| `cases/<case-id>.json` | One case per file (format below). Tracked |
+| `results/<case-id>/` | What the runner wrote last. Tracked, rewritten by each run |
+| `index.html`, `src/` | The test page |
+| `scripts/` | `upstream.mjs`, `models.mjs`, `qa.mjs` (runner), `serve.mjs` (by hand), `server.mjs`, `cases.mjs`, `aliases.mjs` |
+| `upstream/<repo>` | Master clones. Ignored by git; never switch their branch |
+| `upstream/qa/<name>` | Worktree of branch `qa/<name>` in its repo. Ignored by git |
+| `models/glTF-Sample-Assets` | Sparse checkout of the Khronos repository. Ignored by git |
+
+## Running
+
+```sh
+npm run qa                                   # every case in cases/
+npm run qa -- --case <id> [--case <id2>]     # some cases
+npm run qa -- --case <id> --backend webgpu   # one backend
+npm run qa -- --headed                       # a visible Chrome window (not needed on this Mac)
+npm run serve -- --case <id> --variant after # serve the page by hand; prints a URL per backend
+```
+
+The runner exits non-zero when a backend produced no comparison (load error, timeout, or a
+WebGPU request that came back as another device). `QA_TIMEOUT_MS` (default 120000) bounds the
+wait for each page; `QA_CHROME` overrides the Chrome binary.
+
+The page is `/?case=<id>&backend=webgl|webgpu&variant=before|after`. Add `&interactive` to drag the
+camera; the view state shows under the canvas, ready to paste into a case's `camera`. `/` alone
+lists every case.
+
+## How before and after are produced
+
+For each case the runner starts two Vite dev servers, one per variant, as child processes on free
+ports. Each server gets the library roots for its variant through environment variables
+(`QA_DECK_ROOT`, `QA_LUMA_ROOT`, `QA_LOADERS_ROOT`) and builds its alias table from them, with its
+own dependency cache:
+
+- before: every library at its master clone, `upstream/<repo>`;
+- after: the same, except the case's `repo`, which comes from the worktree of the case's branch,
+  `upstream/qa/<case-id>`.
+
+A case can move both variants off master for the other repos (`base`) or move "before" to another
+branch in its own repo (`before`, for a fix stacked on another); only the case's repo ever
+differs between the two. Missing worktrees are created; nothing is checked out in the master clones
+and no branch is switched, so cases can run one at a time or side by side.
+
+The server injects what it serves (variant, case, branch and commit of each library) into the page,
+and the page refuses a URL whose `variant` or `case` does not match, so a capture cannot be filed
+under the wrong name. `result.json` records the same commits.
+
+Chrome is the installed `/Applications/Google Chrome.app`, driven by `puppeteer-core` with a
+throwaway profile, a 1:1 device scale and `--force-color-profile=srgb`. Headless Chrome 158 on this
+Mac exposes WebGPU on the hardware Metal adapter with no extra flags; WebGL2 runs on ANGLE's Metal
+backend. WebGPU needs a secure context, which `http://127.0.0.1` is. Each `result.json` records
+the browser version, mode, WebGL renderer and WebGPU adapter.
+
+### When the page is ready
+
+The page loads the model with loaders.gl's `GLTFLoader` (workers off, Draco decoder files from the
+loaders.gl checkout), builds the environment if the case has one, then adds the `ScenegraphLayer`.
+luma.gl creates the glTF textures synchronously from the decoded images when the scenegraph is built.
+After the layer's `onFirstDraw`, the page forces eight more redraws (`settleFrames`), then reports
+`window.qa.state = 'ready'`. `window.qa.capture()` redraws and reads the canvas in the same task
+(WebGPU discards the canvas texture when the task ends) and composites it over the case background
+at device pixel ratio 1.
+
+`window.qa` also carries diagnostics that land in `result.json`: the device, the model bounds (to
+choose a camera), the number of models under a mirrored node, each model's front face and cull mode
+right after luma.gl built them (`modelsAtCreation`) and after the frames were drawn
+(`modelsAfterDraw`), and every console warning or error and WebGPU validation error (`errors`).
+
+## Case format
+
+One JSON file per case, `cases/<id>.json`; the file name is the id. A minimal case:
+
+```json
+{
+  "id": "luma-mirrored-node-front-face",
+  "title": "gltf: clockwise front faces under mirrored nodes",
+  "repo": "luma.gl",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 0, 0], "zoom": 6.2, "fovy": 30},
+  "review": "What a reviewer should compare, in a sentence or two."
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | Case id; normally the patch id, which names the branch `qa/<id>` |
+| `title` | yes | One line |
+| `repo` | yes | `deck.gl`, `luma.gl` or `loaders.gl`: the library whose branch differs between before and after |
+| `branch` | no | The after branch in `repo`. Default `qa/<id>`; set it when several cases share one fix |
+| `before` | no | The before branch in `repo`. Default `master`; `qa/<other-id>` for a fix stacked on another |
+| `base` | no | `{"<other repo>": "qa/<id>"}`: branches of other repos used by both variants |
+| `model` | yes | Path under `models/glTF-Sample-Assets/Models/`. The folder must be in `versions.json` |
+| `backends` | yes | `["webgl", "webgpu"]` or one of them |
+| `size` | no | Canvas `[width, height]` in pixels. Default `[800, 600]` |
+| `background` | no | CSS colour behind the canvas and in the captures. Default `#d9d9d9` |
+| `camera` | yes | `{"view": "orbit", "target", "zoom", "rotationOrbit", "rotationX", "orbitAxis" (default `"Y"`), "fovy" (default 50)}`, model at the origin in cartesian coordinates; or `{"view": "map", "longitude", "latitude", "zoom", "pitch", "bearing", "fovy"}` |
+| `placement` | no | `{"position", "orientation", "scale", "translation", "sizeScale"}`: the layer's `getPosition` (`[lng, lat, z]` in a map view), `getOrientation` (`[pitch, yaw, roll]` degrees), `getScale`, `getTranslation`, `sizeScale` |
+| `lighting` | no | `{"ambient": {"color", "intensity"}, "directional": [{"color", "intensity", "direction"}]}`. Default: white ambient 1 and one white directional light of intensity 2 travelling `[1, -1, -1]` |
+| `environment` | no | Image-based lighting: `{"type": "sky-ground", "sky": [r, g, b], "ground": [r, g, b]}` (linear colours; default red sky, green ground), `{"type": "uniform", "color": [r, g, b]}`, or none. Optional `intensity`, `rotation` |
+| `layer` | no | Extra `ScenegraphLayer` props, spread last (for example `{"_lighting": "flat"}`) |
+| `deviceProps` | no | Per backend, spread into Deck's `deviceProps`: `{"webgpu": {"createCanvasContext": {"samples": 4}}}` |
+| `loadOptions` | no | loaders.gl options, spread over the defaults: `{"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}` |
+| `settleFrames` | no | Frames drawn after the first draw before capture. Default 8 |
+| `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
+| `review` | yes | What a reviewer should look at, and what the expected look is |
+
+Notes for writing a camera:
+
+- glTF is +Y up. In an orbit view with `"orbitAxis": "Y"` the model stands as authored and
+  `rotationOrbit: 0, rotationX: 0` looks at its front (+Z) from +Z.
+- deck.gl's geospatial frame is +Z up. In a map view, `"orientation": [0, <yaw>, 90]` stands a
+  Y-up model upright. A map view at zoom above 12 puts deck.gl in its offset projection mode.
+- The model bounds after loading are in `result.json` (`info.modelBounds`), and
+  `npm run serve` with `&interactive` shows the view state as you drag.
+
+To add a case: write `cases/<id>.json`, run `npm run qa -- --case <id>`, open
+`results/<id>/<backend>-sheet.png`, adjust the camera, rerun, and commit the case with its results.
+If the fix needs a model folder that is not checked out, add it to `versions.json` and run
+`npm run models`.
+
+## Results
+
+`results/<case-id>/`:
+
+| File | What |
+| --- | --- |
+| `<backend>-before.png`, `<backend>-after.png` | The canvas at device pixel ratio 1, over the background |
+| `<backend>-sheet.png` | Both side by side, each captioned with repo, branch and commit |
+| `<backend>-diff.png` | ImageMagick `compare` highlight of the pixels that differ |
+| `<backend>-{before,after}-crop.png`, `<backend>-sheet-crop.png` | The same, for `crop` |
+| `result.json` | RMSE per backend (`magick compare -metric RMSE`, normalised 0 to 1), commits of every library per variant, browser, GPU, page diagnostics and console messages |
+
+Noise: two runs of the same case give byte-identical WebGL images; WebGPU images differ in about 15
+pixels on sphere edges (RMSE about 0.0001). Treat an RMSE below 0.001 as no change.
+
+## Known limits
+
+- Colours: ScenegraphLayer's stock PBR output has no tone mapping (luma.gl's scene colour
+  management is not enabled by the layer), so renders are lighter than the Khronos screenshots.
+  Compare structure (which faces show, where light falls), not exact colours.
+- `NegativeScaleTest` on WebGPU: the unmirrored spheres in the left column are missing in before
+  and after alike. That model draws one mesh from two nodes; the likely cause is that per-draw
+  uniforms of a shared model are overwritten before the WebGPU pass executes (not confirmed).
+- `NegativeScaleTest` draws three sphere meshes from both a mirrored and an unmirrored node. The
+  luma.gl front-face fix cannot serve both with one pipeline and logs a warning for each; on WebGL
+  (with deck.gl's material-parameter fix) the white sphere's defect moves from the mirrored column
+  to the unmirrored one.
+- On WebGL, deck.gl master's Layer replaces every model's pipeline parameters before each draw, so
+  glTF cull mode and front face never reach the GPU. Cases for luma.gl changes that set pipeline
+  parameters need `"base": {"deck.gl": "qa/deck-material-pipeline-parameters"}` to show anything on
+  WebGL (`modelsAfterDraw` in `result.json` shows what survived).
+- The image-based-lighting up-axis fix in deck.gl converts from +Z up unconditionally. In a Y-up
+  orbit view (the default here) master already samples the environment the right way up and the fix
+  turns it; up-axis cases should use a map view.
+- `KHR_texture_transform`: loaders.gl bakes it into extra texture coordinates that luma.gl does not
+  bind. A case can leave the extension to luma.gl with
+  `"loadOptions": {"gltf": {"excludeExtensions": ["KHR_texture_transform"]}}`.
+- Draco-compressed variants decode on the main thread from the loaders.gl source; the Draco and
+  KTX2 variants of the models have not been tried.
+- Commits are signed when git is set up to sign, so `qa/*` commit ids differ between machines.
+  `npm run upstream -- --check` compares each branch's tree with its patch file.
+- Moving to a newer master: update the commits in `versions.json`, delete `upstream/`, run
+  `npm run upstream`. A patch that no longer applies is reported and its branch left at master;
+  rebase it by hand in its worktree and re-export it with
+  `git -C upstream/<repo> format-patch --stdout master..qa/<id> > patches/<repo>/<id>.patch`.
+- `--headed` exists for machines where headless Chrome has no WebGPU adapter. It has not been
+  needed or tried here.

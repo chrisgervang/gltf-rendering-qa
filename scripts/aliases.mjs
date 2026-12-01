@@ -4,9 +4,7 @@
 // The table is generated from each package.json `exports` map, because subpaths do not
 // always mirror src/ (for example @loaders.gl/scene/gltf). Never install these packages
 // from npm: a second copy of their classes breaks instanceof checks across the libraries.
-//
-//   node scripts/aliases.mjs                 # print the table for the master checkouts
-//   node scripts/aliases.mjs --case <id>     # the same for a case's "after" roots
+// `npm run aliases` prints the table (scripts/print-aliases.mjs).
 
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
@@ -88,14 +86,4 @@ export function libraryAliases(roots = masterRoots()) {
     }
   }
   return {aliases, missing};
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const {rootsForVariant} = await import('./cases.mjs');
-  const caseFlag = process.argv.indexOf('--case');
-  const roots = caseFlag > 0 ? rootsForVariant(process.argv[caseFlag + 1], 'after').roots : masterRoots();
-  const {aliases, missing} = libraryAliases(roots);
-  for (const a of aliases) console.log(String(a.find).padEnd(64), a.replacement.replace(ROOT + '/', ''));
-  console.log(`\n${aliases.length} aliases, ${missing.length} exports without a source file:`);
-  for (const m of missing) console.log('  ' + m);
 }
