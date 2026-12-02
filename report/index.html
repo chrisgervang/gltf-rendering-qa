@@ -3918,8 +3918,9 @@ the prototype. <code>clone()</code> keeps the option.</li>
 <code>parse-gltf.ts</code> and <code>create-gltf-model.ts</code>.</li>
 </ul>
 <p><span class="path" title="patches/luma.gl/luma-upload-changed-uniforms-pr-3421-track-changes-material.patch in the project"><code>luma-upload-changed-uniforms-pr-3421-track-changes-material.patch</code></span>
-holds the squashed #3421 commit, the prototype&#39;s commit and this commit. deck.gl uses the same
-patch as above.</p>
+holds the squashed #3421 commit, the prototype&#39;s commit, this commit and a fourth commit with its
+unit tests. The fourth commit adds only a test file, so the timings below hold for the whole patch.
+deck.gl uses the same patch as above.</p>
 <div class="scroll"><table><thead><tr>
 <th>Scene</th>
 <th align="right">Draws per frame</th>
@@ -3967,7 +3968,18 @@ frame, which the fix re-packs.</li>
 <code>project</code> module of every model each frame, and that case was not timed.</li>
 <li>The ratios were measured on 2026-12-01 in a later session than the table above, as medians of
 five interleaved rounds. The round medians within each variant agree within 7 %.</li>
-<li>No unit test covers the new commit, and the type check of luma.gl was not run on it.</li>
+<li>The fourth commit adds <code>material-uniform-change-tracking.node.spec.ts</code>, with 7 tests on a null
+device. A material with the opt-in writes a module changed through <code>setProps()</code> on the next
+<code>updateShaderInputs()</code> and passes nothing to its store when no value changed. A material shared
+by two models reaches both. <code>clone()</code> keeps the option. Without the option, every module still
+reaches the store and a value changed in place is still written. The glTF loader passes the
+option to the shared materials, to the private material of a primitive with a <code>KHR_lightmap</code>
+override and to private variant materials.</li>
+<li>These tests pass, and so do the prototype&#39;s 5 tests and luma.gl&#39;s whole node suite, with 5,528
+tests passed and 16 skipped. The build type check of all 9 luma.gl modules and the type tests
+pass. They ran on 2026-12-01 with luma.gl&#39;s own commands, in a full luma.gl worktree of the four
+commits that uses the dependencies of another clone at the same lockfile. Of the browser tests,
+only <code>material.spec.ts</code> and <code>model.spec.ts</code> ran, in headless Chrome, and they pass.</li>
 </ul>
 <p>To reproduce, run
 <code>npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes-material --case luma-upload-changed-uniforms-pr-3421-track-changes-material-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-many-draws --measure</code>.</p>

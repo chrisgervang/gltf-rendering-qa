@@ -237,8 +237,9 @@ material. It changes 3 files, +32 −6.
   `parse-gltf.ts` and `create-gltf-model.ts`.
 
 [`luma-upload-changed-uniforms-pr-3421-track-changes-material.patch`](../patches/luma.gl/luma-upload-changed-uniforms-pr-3421-track-changes-material.patch)
-holds the squashed #3421 commit, the prototype's commit and this commit. deck.gl uses the same
-patch as above.
+holds the squashed #3421 commit, the prototype's commit, this commit and a fourth commit with its
+unit tests. The fourth commit adds only a test file, so the timings below hold for the whole patch.
+deck.gl uses the same patch as above.
 
 | Scene | Draws per frame | Backend | whole opt-in / master | whole opt-in / #3421 |
 | --- | ---: | --- | ---: | ---: |
@@ -257,7 +258,18 @@ patch as above.
   `project` module of every model each frame, and that case was not timed.
 - The ratios were measured on 2026-12-01 in a later session than the table above, as medians of
   five interleaved rounds. The round medians within each variant agree within 7 %.
-- No unit test covers the new commit, and the type check of luma.gl was not run on it.
+- The fourth commit adds `material-uniform-change-tracking.node.spec.ts`, with 7 tests on a null
+  device. A material with the opt-in writes a module changed through `setProps()` on the next
+  `updateShaderInputs()` and passes nothing to its store when no value changed. A material shared
+  by two models reaches both. `clone()` keeps the option. Without the option, every module still
+  reaches the store and a value changed in place is still written. The glTF loader passes the
+  option to the shared materials, to the private material of a primitive with a `KHR_lightmap`
+  override and to private variant materials.
+- These tests pass, and so do the prototype's 5 tests and luma.gl's whole node suite, with 5,528
+  tests passed and 16 skipped. The build type check of all 9 luma.gl modules and the type tests
+  pass. They ran on 2026-12-01 with luma.gl's own commands, in a full luma.gl worktree of the four
+  commits that uses the dependencies of another clone at the same lockfile. Of the browser tests,
+  only `material.spec.ts` and `model.spec.ts` ran, in headless Chrome, and they pass.
 
 To reproduce, run
 `npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes-material --case luma-upload-changed-uniforms-pr-3421-track-changes-material-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-many-draws --measure`.
