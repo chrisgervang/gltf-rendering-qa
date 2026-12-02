@@ -1,0 +1,137 @@
+{
+  "id": "luma-upload-changed-uniforms-pr-3421-track-changes-material-moving-camera-many-draws",
+  "title": "engine: the luma.gl#3421 prototype with trackUniformChanges extended to Material, opted in by deck.gl, against master, on nine CarConcept layers with a moving camera, 981 draws per frame",
+  "repo": "luma.gl",
+  "model": "CarConcept/glTF-Binary/CarConcept.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 35,
+    "rotationX": 30,
+    "zoom": 5.6,
+    "fovy": 30
+  },
+  "placement": {
+    "translation": [
+      0.005,
+      -0.495,
+      -0.238
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "measure": {
+    "frames": 60,
+    "warmup": 10,
+    "rounds": 5
+  },
+  "cameraStep": {
+    "rotationOrbit": 0.5
+  },
+  "size": [
+    900,
+    600
+  ],
+  "extraLayers": [
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          -0.238
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          -3.1950000000000003,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          0.005,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          0.005,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          -5.2379999999999995
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          -0.238
+        ]
+      }
+    },
+    {
+      "placement": {
+        "translation": [
+          3.205,
+          -0.495,
+          4.7620000000000005
+        ]
+      }
+    }
+  ],
+  "notes": "The before variant is master. The after variant is the prototype b43cec628 on the luma.gl branch perf/skip-unchanged-uniform-uploads, which is built on luma.gl#3421 and adds the opt-in trackUniformChanges, plus a commit of this project that extends the opt-in to Material and has the glTF loader pass it to the materials it creates, and a commit with its unit tests, applied with #3421 squashed onto the pinned commit. Both variants use the deck.gl patch deck-track-uniform-changes, which passes trackUniformChanges: true to the glTF models of ScenegraphLayer. luma.gl without the option ignores that prop. The case measures what the whole opt-in gives against master with the opt-in. It uses the same scene and timing as luma-upload-changed-uniforms-many-draws. This case is luma-upload-changed-uniforms-pr-3421-track-changes-material-many-draws with a moving camera. cameraStep turns the orbit view by 0.5 degrees before every forced redraw after the first draw, the same in both variants: before each of the 8 settle frames and before each warmup and timed frame. deck.gl then sets new values in the project and pbrProjection modules of every model on every frame. A temporary check in the page on 2026-12-01 counted what reached the uniform stores per frame. With the opt-in, each model passed those 2 modules to its store and wrote both, and the materials passed and wrote nothing. Without the opt-in, each draw passed all 14 modules of the model and all 6 modules of its material, and wrote the same 2 blocks. The picture is taken after the settle frames, so both variants draw the same view state, with rotationOrbit 39. info.cameraAtCapture in result.json records it.",
+  "review": "The picture is the same before and after, at the same moved camera. timing.json holds the main-thread milliseconds per forced redraw for master and for the prototype with the opt-in on models and materials, interleaved, with the camera turning 0.5 degrees before every frame.",
+  "branch": "qa/luma-upload-changed-uniforms-pr-3421-track-changes-material",
+  "base": {
+    "deck.gl": "qa/deck-track-uniform-changes"
+  }
+}

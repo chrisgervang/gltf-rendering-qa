@@ -254,8 +254,8 @@ deck.gl uses the same patch as above.
   blocks, as the fix does. It also skips the modules that deck.gl sets to the same values every
   frame, which the fix re-packs.
 - The picture is the same in every pair. RMSE is 0 on WebGL and at most 0.00027 on WebGPU.
-- The scenes are static, so no module changes between frames. A moving camera changes the
-  `project` module of every model each frame, and that case was not timed.
+- The scenes are static, so no module changes between frames. The next subsection times a moving
+  camera.
 - The ratios were measured on 2026-12-01 in a later session than the table above, as medians of
   five interleaved rounds. The round medians within each variant agree within 7 %.
 - The fourth commit adds `material-uniform-change-tracking.node.spec.ts`, with 7 tests on a null
@@ -273,6 +273,49 @@ deck.gl uses the same patch as above.
 
 To reproduce, run
 `npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes-material --case luma-upload-changed-uniforms-pr-3421-track-changes-material-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421 --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-many-draws --measure`.
+
+### The whole opt-in with a moving camera
+
+Four more cases repeat the four above with a moving camera. The case option `cameraStep` turns the
+orbit view by 0.5 degrees before every forced redraw, in both variants. Each timed frame therefore
+draws a new view state. The table puts the ratios next to the static ones above. Each ratio is the
+median of five round medians, from its own pair of variants interleaved over five rounds.
+
+| Scene | Draws per frame | Backend | opt-in / master, static | opt-in / master, moving | opt-in / #3421, static | opt-in / #3421, moving |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `CarConcept` | 109 | WebGL2 | 0.27 | 0.32 | 0.31 | 0.36 |
+| `CarConcept` | 109 | WebGPU | 0.31 | 0.34 | 0.34 | 0.38 |
+| `CarConcept` ×9 | 981 | WebGL2 | 0.24 | 0.29 | 0.27 | 0.33 |
+| `CarConcept` ×9 | 981 | WebGPU | 0.30 | 0.34 | 0.34 | 0.38 |
+
+- With a moving camera, the whole opt-in takes 66 to 71 % off the frame time against master, and
+  62 to 67 % against #3421. On the static scenes it took 69 to 76 % and 66 to 73 % off.
+- A temporary check in the page showed what reaches the uniform stores. It counted the modules
+  passed to each store and the buffers written, over five redraws with the camera still and five
+  with it moving, and it was removed afterward. With the opt-in and a moving camera, each model
+  passed 2 modules to its store per frame, `project` and `pbrProjection`, and wrote both. The
+  materials passed and wrote nothing. With the camera still, nothing was passed.
+- On master and on #3421, which have no opt-in, each draw passed all 14 modules of the model and
+  all 6 modules of its material to the stores. The material's 6 are `pbrMaterial` and the 5 modules
+  it depends on. With the camera moving, the same 2 blocks per model were written, and nothing else.
+  The buffer writes are therefore the same in both variants. What the opt-in removes is the flatten
+  and compare work of 18 of the 20 module blocks of each draw.
+- The picture is the same in every pair, at the same moved camera. Both variants take their
+  picture after the 8 settle frames, at `rotationOrbit` 39, as `info.cameraAtCapture` in
+  `result.json` records. RMSE is 0 on WebGL and at most 0.00021 on WebGPU.
+- The timer covers `deck.redraw()` alone, as above. The page moves the camera just before it, as
+  deck.gl's own frame does: `deck.setProps()` sets the view state and the layer manager applies the
+  new viewports. That deck.gl work is not timed. It is the same in both variants, so timing it
+  would move every ratio toward 1. deck.gl did no redraw of its own during any measurement.
+- The 1-minute load average was 6.9 to 14.9 on 10 cores during these rounds, lower than for the
+  static pairs. No headless test run of another project was going when each case started, but the
+  machine was not watched during the runs. The round ratios within each pair agree within 6 %. Read
+  the ratios and not the absolute times, and compare static with moving through the ratios only.
+- Only an orbit view turning around one axis was tried. A map view, lights that change, animation
+  and picking were not timed. No CPU profile was taken.
+
+To reproduce, run
+`npm run qa -- --case luma-upload-changed-uniforms-pr-3421-track-changes-material-moving-camera --case luma-upload-changed-uniforms-pr-3421-track-changes-material-moving-camera-many-draws --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-moving-camera --case luma-upload-changed-uniforms-pr-3421-track-changes-material-against-pr-3421-moving-camera-many-draws --measure`.
 
 ## Proposed fix
 

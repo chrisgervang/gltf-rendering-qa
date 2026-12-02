@@ -59,6 +59,8 @@ type CaseFile = {
   changeAfterSettle?: {materialProps?: MaterialPropsRule[]; lighting?: {ambient?: Light; directional?: Light[]}};
   /** For window.qa.measure(): frames timed after `warmup` untimed ones. `rounds` and `profile` are the runner's. */
   measure?: {frames?: number; warmup?: number; rounds?: number; profile?: boolean};
+  /** Added to the view state before each forced redraw after the first draw (settle and measure frames), for a moving camera. */
+  cameraStep?: Record<string, number>;
 };
 
 const SETTLE_FRAMES = 8;
@@ -269,6 +271,20 @@ async function run(c: CaseFile) {
   };
   const gltf = load(MODELS_URL + c.model, GLTFLoader, loadOptions as never);
   const {view, viewState} = viewFor(c);
+  /** The view state drawn now, and how many cameraStep steps led to it. */
+  const camera = {viewState: viewState as Record<string, unknown>, steps: 0};
+  /** cameraStep: moves the camera one step before a forced redraw. Steps depend only on the frame count, so every variant draws the same view states. */
+  const stepCamera = () => {
+    if (!c.cameraStep) return;
+    const next = {...camera.viewState};
+    for (const [key, delta] of Object.entries(c.cameraStep)) next[key] = ((next[key] as number) ?? 0) + delta;
+    camera.viewState = next;
+    camera.steps++;
+    deck.setProps({initialViewState: next} as never);
+    // Apply the new viewports to the layers, as Deck._onRenderFrame does before it redraws.
+    // Otherwise the next animation frame would redraw once more on its own.
+    (deck as unknown as {layerManager: {updateLayers(): void} | null}).layerManager?.updateLayers();
+  };
   /** Layers (main, then extraLayers) whose first draw has not happened yet. */
   const awaitingFirstDraw = new Set<string>();
   const scenegraphRoots = new Map<string, Scene>();
@@ -363,6 +379,7 @@ async function run(c: CaseFile) {
           if (qa.state === 'error') return reject(new Error(qa.error ?? 'error'));
           if (performance.now() - started > 60_000) return reject(new Error('no first draw within 60 s'));
           if (!awaitingFirstDraw.size) {
+            stepCamera();
             deck.redraw('qa-settle');
             settled++;
           }
@@ -391,6 +408,7 @@ async function run(c: CaseFile) {
 
     const canvas = sceneEl.querySelector('canvas')!;
     qa.info.canvas = {width: canvas.width, height: canvas.height, devicePixelRatio: window.devicePixelRatio};
+    if (c.cameraStep) qa.info.cameraAtCapture = {steps: camera.steps, viewState: roundAll(camera.viewState)};
     const mainRoot = scenegraphRoots.get('model');
     if (mainRoot) qa.info.modelsAfterDraw = describeScenegraph(mainRoot, c.modelParameters);
     extraRecords.forEach((record, i) => {
@@ -408,7 +426,7 @@ async function run(c: CaseFile) {
       ctx.drawImage(canvas, 0, 0);
       return out.toDataURL('image/png');
     };
-    qa.measure = options => measureFrames(deck, device, scenegraphRoots, {...c.measure, ...options});
+    qa.measure = options => measureFrames(deck, device, scenegraphRoots, {...c.measure, ...options}, c.cameraStep ? stepCamera : undefined);
     if (qa.state !== 'error') {
       qa.state = 'ready';
       setStatus(interactive ? 'interactive: drag to move the camera; the view state shows here' : '');
@@ -425,6 +443,8 @@ type FrameTimes = {
   ms: {median: number; p25: number; p75: number; min: number; max: number; mean: number};
   /** Redraws deck.gl did on its own during the measurement (expected 0). */
   otherRedraws: number;
+  /** With cameraStep: the camera steps taken during the measurement, one before each frame. */
+  cameraSteps?: number;
   samples: number[];
 };
 
@@ -432,13 +452,15 @@ type FrameTimes = {
  * Times `frames` forced redraws after `warmup` untimed ones. Each frame waits until the GPU has
  * finished the previous one (a fence on WebGL, onSubmittedWorkDone on WebGPU), starts in a new
  * task, and times deck.redraw() alone, so the figure is the main-thread cost of one frame and does
- * not depend on requestAnimationFrame or on GPU back-pressure.
+ * not depend on requestAnimationFrame or on GPU back-pressure. `beforeFrame` (the cameraStep) runs
+ * in the same task just before the timer starts.
  */
 async function measureFrames(
   deck: Deck,
   device: {type: string},
   roots: Map<string, Scene>,
-  {frames = 60, warmup = 10}: {frames?: number; warmup?: number}
+  {frames = 60, warmup = 10}: {frames?: number; warmup?: number},
+  beforeFrame?: () => void
 ): Promise<FrameTimes> {
   let drawsPerFrame = 0;
   for (const root of roots.values()) root.traverse(node => void (node instanceof ModelNode && drawsPerFrame++));
@@ -467,6 +489,7 @@ async function measureFrames(
   for (let i = 0; i < warmup + frames; i++) {
     await gpuIdle();
     await nextTask();
+    beforeFrame?.();
     const t0 = performance.now();
     deck.redraw('qa-measure');
     const t1 = performance.now();
@@ -491,6 +514,7 @@ async function measureFrames(
       mean: round(samples.reduce((a, b) => a + b, 0) / samples.length)
     },
     otherRedraws,
+    ...(beforeFrame ? {cameraSteps: warmup + frames} : {}),
     samples: samples.map(round)
   };
 }

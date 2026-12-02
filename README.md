@@ -168,6 +168,7 @@ Each case is one JSON file, `cases/<id>.json`. The file name is the id. Here is 
 | `recordRequests` | no | A regular expression. The runner blocks every request the page makes to another host and records it, and records this server's requests whose URL matches the expression or that fail or return an error status: `requests` per backend and variant in `result.json`. For seeing what a loader fetches and from where, without fetching anything from off the machine |
 | `changeAfterSettle` | no | Values an application changes on a scene that has already drawn: `{"materialProps": [...], "lighting": {...}}`, same shapes as `materialProps` and `lighting`. Applied after the settle frames, followed by `settleFrames` more frames before capture; `info.changedAfterSettle` in `result.json` records what was set. For fixes that cache uniform uploads: a change the fix fails to upload shows as a difference |
 | `measure` | no | CPU time per frame, taken only with `--measure` (see Timing): `{"frames": 100, "warmup": 20, "rounds": 5, "profile": false}`. `frames` and `warmup` are the page's, `rounds` and `profile` the runner's |
+| `cameraStep` | no | A moving camera: `{"rotationOrbit": 0.5}` adds these amounts to the view state before every forced redraw after the first draw. That is before each settle frame, and with `--measure` before each warmup and timed frame. The steps depend only on the frame count, so both variants draw the same view states. The picture is taken after the settle frames, and `info.cameraAtCapture` in `result.json` records its view state. For timing what a moving camera costs |
 | `crop` | no | `[x, y, width, height]` in canvas pixels: also writes cropped images, a cropped sheet and `rmseCrop` |
 | `cropScale` | no | Integer: the cropped images are enlarged this many times without smoothing, so single pixels (edges, speckle) are visible. Default 1. `rmseCrop` is unchanged by it |
 | `reference` | no | An image in the model's folder, for example `"screenshot/screenshot_large.jpg"` (a Khronos screenshot): also writes `<backend>-reference-sheet.png`, before \| after \| reference, each scaled to the canvas height. The screenshot's camera and lighting are the Khronos viewer's, not the case's |
@@ -216,7 +217,11 @@ WebGL calls or WebGPU encoding and submission. The first `warmup` frames are not
 the median, quartiles, minimum, maximum and mean, the samples, `drawsPerFrame` and
 `otherRedraws`. `drawsPerFrame` counts the ModelNode visits in one traversal of every layer's
 scene, which are the draws ScenegraphLayer issues. `otherRedraws` counts the redraws deck.gl did
-on its own while measuring. It is 0 when nothing else invalidated the scene.
+on its own while measuring. It is 0 when nothing else invalidated the scene. With `cameraStep`,
+the page moves the camera in the same task just before it starts the timer, so each timed
+`deck.redraw()` draws a new view state. It moves the camera as deck.gl's own frame does before a
+redraw: `deck.setProps()` sets the view state, and the layer manager applies the new viewports.
+Neither of these is timed. `cameraSteps` in the result counts the steps.
 
 With `--measure`, the runner first draws the case as usual. Then, for each backend, it runs
 `rounds` rounds of before then after, in the order A, B, A, B and so on, each in a fresh page. It
