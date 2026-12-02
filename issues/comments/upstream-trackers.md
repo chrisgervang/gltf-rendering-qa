@@ -32,7 +32,7 @@ Other findings from the same runs are not about glTF extensions:
 
 - A glTF pipeline keeps `depth24plus` in a `depth32float` pass. The issue is #4140 and the fix is #4146.
 - The prefiltered environment is blotchy with small bright lights at the default sample count. The write-up is [luma-prefilter-sample-count.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-prefilter-sample-count.md).
-- A `ScenegraphLayer` frame costs about 0.1 ms of main-thread time per draw at master, and most of that is uniform handling. The write-up is [luma-draw-cost.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-draw-cost.md). The opt-in `trackUniformChanges` prototype on #3421, extended to `Material`, takes 66 to 73 % off that frame time on CarConcept. The numbers are in [this comment](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7327461153).
+- A `ScenegraphLayer` frame costs about 0.1 ms of main-thread time per draw at master, and most of that is uniform handling. The write-up is [luma-draw-cost.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-draw-cost.md). The opt-in `trackUniformChanges` prototype on #3421, extended to `Material`, takes 66 to 73 % off that frame time on CarConcept. The numbers are in [this comment](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7327461153). With the camera moving it takes 62 to 67 %, as [this follow-up](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7356352405) shows.
 - In deck.gl, `ScenegraphLayer` never passes `TEXCOORD_1`. The issue is visgl/deck.gl#11415 and the fix is visgl/deck.gl#11435.
 
 ## 2. visgl/deck.gl#11146, the HDR color support tracker
