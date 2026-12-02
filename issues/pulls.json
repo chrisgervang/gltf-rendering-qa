@@ -6,5 +6,7 @@
  "luma-pbr-map-enabled-flags": "https://github.com/visgl/luma.gl/pull/4145",
  "luma-pipeline-depth-format": "https://github.com/visgl/luma.gl/pull/4146",
  "luma-texture-transform-rotation": "https://github.com/visgl/luma.gl/pull/4156",
- "luma-tbn-zero-uv-derivatives": "https://github.com/visgl/luma.gl/pull/4157"
+ "luma-tbn-zero-uv-derivatives": "https://github.com/visgl/luma.gl/pull/4157",
+ "deck-scenegraph-texcoord-1": "https://github.com/visgl/deck.gl/pull/11435",
+ "deck-webgpu-shadow-pass-parameters": "https://github.com/visgl/deck.gl/pull/11436"
 }

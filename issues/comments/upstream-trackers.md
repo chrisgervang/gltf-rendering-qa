@@ -33,7 +33,7 @@ Other findings from the same runs are not about glTF extensions:
 - A glTF pipeline keeps `depth24plus` in a `depth32float` pass. The issue is #4140 and the fix is #4146.
 - The prefiltered environment is blotchy with small bright lights at the default sample count. The write-up is [luma-prefilter-sample-count.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-prefilter-sample-count.md).
 - A `ScenegraphLayer` frame costs about 0.1 ms of main-thread time per draw at master, and most of that is uniform handling. The write-up is [luma-draw-cost.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/luma-draw-cost.md). The opt-in `trackUniformChanges` prototype on #3421, extended to `Material`, takes 66 to 73 % off that frame time on CarConcept. The numbers are in [this comment](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7327461153).
-- In deck.gl, `ScenegraphLayer` never passes `TEXCOORD_1`. The issue is visgl/deck.gl#11415.
+- In deck.gl, `ScenegraphLayer` never passes `TEXCOORD_1`. The issue is visgl/deck.gl#11415 and the fix is visgl/deck.gl#11435.
 
 ## 2. visgl/deck.gl#11146, the HDR color support tracker
 
@@ -43,10 +43,10 @@ I would rather the output transform tracked here solve this than a new default o
 
 ## 3. visgl/deck.gl#9504, the WebGPU tracker
 
-I found these WebGPU-only bugs while comparing glTF renders on WebGL and WebGPU. The renders draw Khronos sample assets through `ScenegraphLayer` at deck.gl master `52a139b`. The write-ups and images are in [chrisgervang/gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa). I am listing them here so the tracker has them, and I last updated the list on 2026-11-30.
+I found these WebGPU-only bugs while comparing glTF renders on WebGL and WebGPU. The renders draw Khronos sample assets through `ScenegraphLayer` at deck.gl master `52a139b`. The write-ups and images are in [chrisgervang/gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa). I am listing them here so the tracker has them, and I last updated the list on 2026-12-01.
 
 - In `ScenegraphLayer`'s WGSL shader, back faces of double-sided materials are lit as if facing away. TwoSidedPlane shows it. The issue is #11412 and the fix is #11418.
-- In core, with `ShadowMapEffect`, the shadow pass's `blend: false` and `cullMode: 'none'` stay on the models for the screen pass. The issue is #11416. A patch exists and no pull request is open yet.
+- In core, with `ShadowMapEffect`, the shadow pass's `blend: false` and `cullMode: 'none'` stay on the models for the screen pass. The issue is #11416 and the fix is #11436.
 - In core, the layer's polygon offset replaces a model's own depth bias. A patch exists. The write-up is [deck-webgpu-depth-bias.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/deck-webgpu-depth-bias.md).
 - In core, deck.gl forces depth writes on over a model's own setting, so blended glTF materials write depth. A patch exists. The write-up is [deck-webgpu-model-depth-state.md](https://github.com/chrisgervang/gltf-rendering-qa/blob/main/issues/deck-webgpu-model-depth-state.md).
 - `ShadowMapEffect` with a glTF model fails validation, because the model's pipeline keeps `depth24plus` in the `depth32float` shadow pass. The issue is visgl/luma.gl#4140 and the fix is visgl/luma.gl#4146.
