@@ -1,0 +1,20 @@
+{
+  "id": "deck-webgpu-shadow-pass-parameters-pick",
+  "title": "core: on WebGPU, a depth pick's blend: false stays on the picked layer's models for the frames after it (a BLEND panel drawn unblended)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgpu-shadow-pass-parameters",
+  "base": {"luma.gl": "qa/luma-pipeline-depth-format"},
+  "model": "Box/glTF-Binary/Box.glb",
+  "backends": ["webgpu"],
+  "size": [440, 330],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [-1.5, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 7, "fovy": 30},
+  "placement": {"scale": [1.3, 2.0, 0.04], "translation": [-1.5, 1.035, -0.3]},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "extraLayers": [{"model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb", "placement": {"scale": [1, 1, 1], "translation": [0, 0, 0]}, "layer": {"pickable": true}}],
+  "settleFrames": 16,
+  "changeAfterSettle": {"pick": {"x": 220, "y": 120, "unproject3D": true}},
+  "recordFrames": 1,
+  "crop": [150, 54, 141, 240],
+  "review": "The scene of deck-webgpu-shadow-pass-parameters-blend without ShadowMapEffect, closer on the 'Blend' panel. Khronos Box is flattened into a red slab behind AlphaBlendModeTest's BLEND panel, and only the AlphaBlendModeTest layer is pickable. After 16 frames the page calls deck.pickObjectAsync({x: 220, y: 120, unproject3D: true}) on the panel, then draws 16 more. The color pick finds the layer, and the depth pass draws it with blend false. Before, on deck.gl master, that blend false stays on every model of the layer, and modelsAfterDraw reads blend false for all 9. From the first frame after the pick the panel overwrites the slab. Red shows only around it, and its transparent parts cut through the slab to the page background. After, the models keep their own parameters, with blend true for the two MatBlend models, and every frame matches the frames before the pick.",
+  "notes": "luma.gl's qa/luma-pipeline-depth-format is needed in both variants for the pick to happen at all. On luma.gl master the glTF pipelines are built for depth24plus and the picking framebuffer is depth16unorm. WebGPU rejects the picking command buffer, pickObjectAsync returns nothing, and the depth pass never runs. recordFrames keeps all 32 frames for the animation in issues/deck-webgpu-shadow-pass-parameters-check/."
+}

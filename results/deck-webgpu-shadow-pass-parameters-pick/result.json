@@ -1,0 +1,531 @@
+{
+  "case": "deck-webgpu-shadow-pass-parameters-pick",
+  "title": "core: on WebGPU, a depth pick's blend: false stays on the picked layer's models for the frames after it (a BLEND panel drawn unblended)",
+  "repo": "deck.gl",
+  "model": "Box/glTF-Binary/Box.glb",
+  "review": "The scene of deck-webgpu-shadow-pass-parameters-blend without ShadowMapEffect, closer on the 'Blend' panel. Khronos Box is flattened into a red slab behind AlphaBlendModeTest's BLEND panel, and only the AlphaBlendModeTest layer is pickable. After 16 frames the page calls deck.pickObjectAsync({x: 220, y: 120, unproject3D: true}) on the panel, then draws 16 more. The color pick finds the layer, and the depth pass draws it with blend false. Before, on deck.gl master, that blend false stays on every model of the layer, and modelsAfterDraw reads blend false for all 9. From the first frame after the pick the panel overwrites the slab. Red shows only around it, and its transparent parts cut through the slab to the page background. After, the models keep their own parameters, with blend true for the two MatBlend models, and every frame matches the frames before the pick.",
+  "generatedAt": "2026-12-03T20:15:12.007Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.89",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-pipeline-depth-format",
+        "branch": "qa/luma-pipeline-depth-format",
+        "commit": "bfeddbccbfbcfd271cfb5ef71c1f095b78e2ea13",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-webgpu-shadow-pass-parameters",
+        "branch": "qa/deck-webgpu-shadow-pass-parameters",
+        "commit": "d73dc626c3a6b69f5a15c4fb6501a44051f4a502",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/qa/luma-pipeline-depth-format",
+        "branch": "qa/luma-pipeline-depth-format",
+        "commit": "bfeddbccbfbcfd271cfb5ef71c1f095b78e2ea13",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:53723/?case=deck-webgpu-shadow-pass-parameters-pick&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "extraLayers": [
+            {
+              "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+              "modelBounds": {
+                "bounds": [
+                  [
+                    -4.300000190734863,
+                    -0.10000002384185791,
+                    -0.75
+                  ],
+                  [
+                    4.300000190734863,
+                    2.2995333671569824,
+                    0.550000011920929
+                  ]
+                ],
+                "center": [
+                  0,
+                  1.0997666716575623,
+                  -0.09999999403953552
+                ],
+                "size": [
+                  8.600000381469727,
+                  2.3995333909988403,
+                  1.300000011920929
+                ],
+                "radius": 4.511312643976037,
+                "recommendedOrbitDistance": 8.564991623344943
+              },
+              "extensionSupport": {},
+              "modelsAtCreation": {
+                "total": 9,
+                "mirrored": 0,
+                "frontFace": {
+                  "(default)": 9
+                },
+                "cullMode": {
+                  "none": 8,
+                  "back": 1
+                },
+                "depthWriteEnabled": {
+                  "true": 9
+                },
+                "depthCompare": {
+                  "less-equal": 9
+                },
+                "depthBias": {
+                  "(default)": 9
+                },
+                "depthBiasSlopeScale": {
+                  "(default)": 9
+                },
+                "blend": {
+                  "(default)": 7,
+                  "true": 2
+                }
+              },
+              "modelsAfterDraw": {
+                "total": 9,
+                "mirrored": 0,
+                "frontFace": {
+                  "(default)": 9
+                },
+                "cullMode": {
+                  "none": 8,
+                  "back": 1
+                },
+                "depthWriteEnabled": {
+                  "true": 9
+                },
+                "depthCompare": {
+                  "less-equal": 9
+                },
+                "depthBias": {
+                  "-100": 9
+                },
+                "depthBiasSlopeScale": {
+                  "0": 9
+                },
+                "blend": {
+                  "false": 9
+                }
+              }
+            }
+          ],
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5,
+                -0.5,
+                -0.5
+              ],
+              [
+                0.5,
+                0.5,
+                0.5
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "radius": 0.8660254037844386,
+            "recommendedOrbitDistance": 0.9959292143521045
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "changedAfterSettle": {
+            "afterSettleFrames": 16,
+            "pick": {
+              "x": 220,
+              "y": 120,
+              "unproject3D": true,
+              "layer": "extra-0",
+              "coordinate": [
+                -1.5,
+                1.1378,
+                4.2932
+              ]
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 330,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 32,
+            "kept": 32
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/deck-webgpu-shadow-pass-parameters-pick/webgpu-before.png",
+        "frames": "results/deck-webgpu-shadow-pass-parameters-pick/frames/webgpu-before"
+      },
+      "after": {
+        "url": "http://127.0.0.1:53727/?case=deck-webgpu-shadow-pass-parameters-pick&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "extraLayers": [
+            {
+              "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+              "modelBounds": {
+                "bounds": [
+                  [
+                    -4.300000190734863,
+                    -0.10000002384185791,
+                    -0.75
+                  ],
+                  [
+                    4.300000190734863,
+                    2.2995333671569824,
+                    0.550000011920929
+                  ]
+                ],
+                "center": [
+                  0,
+                  1.0997666716575623,
+                  -0.09999999403953552
+                ],
+                "size": [
+                  8.600000381469727,
+                  2.3995333909988403,
+                  1.300000011920929
+                ],
+                "radius": 4.511312643976037,
+                "recommendedOrbitDistance": 8.564991623344943
+              },
+              "extensionSupport": {},
+              "modelsAtCreation": {
+                "total": 9,
+                "mirrored": 0,
+                "frontFace": {
+                  "(default)": 9
+                },
+                "cullMode": {
+                  "none": 8,
+                  "back": 1
+                },
+                "depthWriteEnabled": {
+                  "true": 9
+                },
+                "depthCompare": {
+                  "less-equal": 9
+                },
+                "depthBias": {
+                  "(default)": 9
+                },
+                "depthBiasSlopeScale": {
+                  "(default)": 9
+                },
+                "blend": {
+                  "(default)": 7,
+                  "true": 2
+                }
+              },
+              "modelsAfterDraw": {
+                "total": 9,
+                "mirrored": 0,
+                "frontFace": {
+                  "(default)": 9
+                },
+                "cullMode": {
+                  "none": 8,
+                  "back": 1
+                },
+                "depthWriteEnabled": {
+                  "true": 9
+                },
+                "depthCompare": {
+                  "less-equal": 9
+                },
+                "depthBias": {
+                  "-100": 9
+                },
+                "depthBiasSlopeScale": {
+                  "0": 9
+                },
+                "blend": {
+                  "(default)": 7,
+                  "true": 2
+                }
+              }
+            }
+          ],
+          "modelBounds": {
+            "bounds": [
+              [
+                -0.5,
+                -0.5,
+                -0.5
+              ],
+              [
+                0.5,
+                0.5,
+                0.5
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "radius": 0.8660254037844386,
+            "recommendedOrbitDistance": 0.9959292143521045
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "(default)": 1
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "changedAfterSettle": {
+            "afterSettleFrames": 16,
+            "pick": {
+              "x": 220,
+              "y": 120,
+              "unproject3D": true,
+              "layer": "extra-0",
+              "coordinate": [
+                -1.5,
+                1.1378,
+                4.2932
+              ]
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 330,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 1,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 1
+            },
+            "cullMode": {
+              "back": 1
+            },
+            "depthWriteEnabled": {
+              "true": 1
+            },
+            "depthCompare": {
+              "less-equal": 1
+            },
+            "depthBias": {
+              "0": 1
+            },
+            "depthBiasSlopeScale": {
+              "0": 1
+            },
+            "blend": {
+              "(default)": 1
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 32,
+            "kept": 32
+          }
+        },
+        "errors": [
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting"
+        ],
+        "png": "results/deck-webgpu-shadow-pass-parameters-pick/webgpu-after.png",
+        "frames": "results/deck-webgpu-shadow-pass-parameters-pick/frames/webgpu-after"
+      },
+      "rmse": 0.163871,
+      "rmseCrop": 0.337869
+    }
+  }
+}

@@ -1,0 +1,18 @@
+case deck-webgpu-shadow-pass-parameters-pick, webgpu, 32 frames per variant, the pick ran before frame 17 of 32
+pick at (220, 120): layer extra-0 in both variants, coordinate [-1.5,1.1378,4.2932]
+before: deck.gl master 52a139b49, luma.gl qa/luma-pipeline-depth-format bfeddbccb, loaders.gl master e21cb590f
+after: deck.gl qa/deck-webgpu-shadow-pass-parameters d73dc626c, luma.gl qa/luma-pipeline-depth-format bfeddbccb, loaders.gl master e21cb590f
+before: blend of the AlphaBlendModeTest models at creation {"(default)":7,"true":2}, after the last frame {"false":9}
+after: blend of the AlphaBlendModeTest models at creation {"(default)":7,"true":2}, after the last frame {"(default)":7,"true":2}
+changed pixel: a channel moved by more than 2 of 255
+Blend panel [150, 54, 141, 240], 33840 pixels:
+  frames 1 to 16, before against after: RMSE 0 to 0, changed pixels 0 to 0
+  frames 17 to 32 against frame 16, before: RMSE 0.3379 to 0.3379, changed pixels 28067 to 28067
+  frames 17 to 32 against frame 16, after: RMSE 0 to 0, changed pixels 0 to 0
+  frames 17 to 32, before against after: RMSE 0.3379 to 0.3379
+whole frame [0, 0, 440, 330], 145200 pixels:
+  frames 1 to 16, before against after: RMSE 0 to 0, changed pixels 0 to 0
+  frames 17 to 32 against frame 16, before: RMSE 0.1639 to 0.1639, changed pixels 28751 to 28751
+  frames 17 to 32 against frame 16, after: RMSE 0 to 0, changed pixels 0 to 0
+  frames 17 to 32, before against after: RMSE 0.1639 to 0.1639
+issues/deck-webgpu-shadow-pass-parameters-check/animation-before-after.gif: 900 x 404, 32 frames at 10 fps, 3.2 s, looping, 112156 bytes
