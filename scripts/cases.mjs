@@ -45,6 +45,9 @@ export function loadCase(id) {
   }
   if (c.crop && !(Array.isArray(c.crop) && c.crop.length === 4)) problems.push('crop must be [x, y, width, height]');
   if (c.cropScale !== undefined && !(Number.isInteger(c.cropScale) && c.cropScale >= 1)) problems.push('cropScale must be an integer of 1 or more');
+  if (c.recordFrames !== undefined && !(Number.isInteger(c.recordFrames) && c.recordFrames >= 1)) problems.push('recordFrames must be an integer of 1 or more');
+  const pick = c.changeAfterSettle?.pick;
+  if (pick && !(Number.isFinite(pick.x) && Number.isFinite(pick.y))) problems.push('changeAfterSettle.pick needs numbers x and y');
   if (c.reference !== undefined && !(c.model && existsSync(resolve(ROOT, 'models/glTF-Sample-Assets/Models', c.model.split('/')[0], c.reference)))) {
     problems.push(`reference ${c.reference} is not in the model's folder`);
   }

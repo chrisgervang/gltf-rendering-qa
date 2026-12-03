@@ -2,3 +2,4 @@ node_modules/
 upstream/
 models/glTF-Sample-Assets/
 .DS_Store
+results/*/frames/

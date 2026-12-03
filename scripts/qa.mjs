@@ -8,6 +8,7 @@
 //   <backend>-reference-sheet.png               before | after | the case's `reference` image
 //   backends-<variant>-sheet.png                webgl | webgpu, with `compareBackends`
 //   result.json                                RMSE, commits, browser, GPU, page diagnostics
+//   frames/<backend>-<variant>/NNN.png         the settle frames `recordFrames` kept, not tracked
 //
 //   npm run qa                                  every case
 //   npm run qa -- --case <id> [--case <id2>]    some cases
@@ -96,6 +97,7 @@ async function capture(browser, url, size, recordRequests) {
     const state = await page.evaluate(() => ({state: window.qa.state, error: window.qa.error, info: window.qa.info, errors: window.qa.errors}));
     if (state.state !== 'ready') return withRequests({...state, console: consoleLines});
     const dataUrl = await page.evaluate(() => window.qa.capture());
+    const frames = (await page.evaluate(() => window.qa.frames)).map(pngOf);
     const environment = await page.evaluate(async () => {
       const gl = document.createElement('canvas').getContext('webgl2');
       const ext = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -106,11 +108,13 @@ async function capture(browser, url, size, recordRequests) {
         userAgent: navigator.userAgent
       };
     });
-    return withRequests({...state, png: Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'), environment, console: consoleLines});
+    return withRequests({...state, png: pngOf(dataUrl), frames, environment, console: consoleLines});
   } finally {
     await page.close();
   }
 }
+
+const pngOf = dataUrl => Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64');
 
 /**
  * recordRequests: blocks and records every request the page makes to another host (so nothing
@@ -384,7 +388,7 @@ async function runCase(browser, c) {
       for (const variant of variants) {
         const url = `${servers[variant].url}?case=${encodeURIComponent(c.id)}&backend=${backend}&variant=${variant}`;
         const shot = await capture(browser, url, c.size, c.recordRequests);
-        const {png, ...record} = shot;
+        const {png, frames, ...record} = shot;
         entry[variant] = {url, ...record};
         if (shot.state !== 'ready') {
           console.error(`  ${backend} ${variant}: ${shot.state}: ${shot.error}`);
@@ -399,6 +403,14 @@ async function runCase(browser, c) {
         files[variant] = join(outDir, `${backend}-${variant}.png`);
         writeFileSync(files[variant], png);
         entry[variant].png = files[variant].replace(ROOT + '/', '');
+        if (frames.length) {
+          // recordFrames: the kept settle frames, numbered in drawing order. Not tracked by git.
+          const dir = join(outDir, 'frames', `${backend}-${variant}`);
+          rmSync(dir, {recursive: true, force: true});
+          mkdirSync(dir, {recursive: true});
+          frames.forEach((frame, i) => writeFileSync(join(dir, `${String(i).padStart(3, '0')}.png`), frame));
+          entry[variant].frames = dir.replace(ROOT + '/', '');
+        }
         if (record.errors?.length) console.warn(`  ${backend} ${variant}: ${record.errors.length} console/WebGPU message(s), see result.json`);
       }
       if (c.reference && files.before) {

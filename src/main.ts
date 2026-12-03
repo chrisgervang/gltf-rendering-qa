@@ -55,8 +55,10 @@ type CaseFile = {
   deviceProps?: Record<string, Record<string, unknown>>;
   loadOptions?: Record<string, unknown>;
   settleFrames?: number;
-  /** Applied once the scene has settled, followed by settleFrames more frames before capture. */
-  changeAfterSettle?: {materialProps?: MaterialPropsRule[]; lighting?: {ambient?: Light; directional?: Light[]}};
+  /** Applied once the scene has settled, followed by settleFrames more frames before capture. `pick` calls deck.pickObjectAsync at a canvas point. */
+  changeAfterSettle?: {materialProps?: MaterialPropsRule[]; lighting?: {ambient?: Light; directional?: Light[]}; pick?: {x: number; y: number; radius?: number; unproject3D?: boolean}};
+  /** Keeps every Nth settle frame in window.qa.frames, counted over every settle, for animations. */
+  recordFrames?: number;
   /** For window.qa.measure(): frames timed after `warmup` untimed ones. `rounds` and `profile` are the runner's. */
   measure?: {frames?: number; warmup?: number; rounds?: number; profile?: boolean};
   /** Added to the view state before each forced redraw after the first draw (settle and measure frames), for a moving camera. */
@@ -92,6 +94,8 @@ const qa = {
   variant,
   build: __QA_BUILD__,
   info: {} as Record<string, unknown>,
+  /** With the case's recordFrames: the kept settle frames, as PNG data URLs. */
+  frames: [] as string[],
   capture: (): string => {
     throw new Error('not ready');
   },
@@ -370,6 +374,20 @@ async function run(c: CaseFile) {
     if (extraRecords.length) qa.info.extraLayers = extraRecords;
     deck.setProps({layers});
 
+    /** The canvas over the background, as a PNG data URL. WebGPU discards the canvas texture when the task ends, so call it in the task that drew. */
+    const snapshot = () => {
+      const canvas = sceneEl.querySelector('canvas')!;
+      const out = document.createElement('canvas');
+      [out.width, out.height] = [canvas.width, canvas.height];
+      const ctx = out.getContext('2d')!;
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(canvas, 0, 0);
+      return out.toDataURL('image/png');
+    };
+    /** Settle frames drawn so far, over every settle; recordFrames keeps every Nth. */
+    let settleFramesDrawn = 0;
+
     // Wait for the first draw, then draw a few more frames so every pipeline and texture is in use.
     const settle = () =>
       new Promise<void>((resolve, reject) => {
@@ -381,6 +399,8 @@ async function run(c: CaseFile) {
           if (!awaitingFirstDraw.size) {
             stepCamera();
             deck.redraw('qa-settle');
+            if (c.recordFrames && settleFramesDrawn % c.recordFrames === 0) qa.frames.push(snapshot());
+            settleFramesDrawn++;
             settled++;
           }
           if (settled >= (c.settleFrames ?? SETTLE_FRAMES)) return resolve();
@@ -393,7 +413,7 @@ async function run(c: CaseFile) {
     // changeAfterSettle: values an application changes on a scene that has already drawn.
     const change = c.changeAfterSettle;
     if (change) {
-      const record: Record<string, unknown> = {};
+      const record: Record<string, unknown> = {afterSettleFrames: settleFramesDrawn};
       if (change.materialProps?.length) {
         record.materialProps = [...scenegraphRoots.values()].map(root => applyMaterialProps(root, change.materialProps!));
       }
@@ -401,6 +421,11 @@ async function run(c: CaseFile) {
         effects[0] = lightingEffect({...c, lighting: change.lighting});
         deck.setProps({effects: [...effects]});
         record.lighting = change.lighting;
+      }
+      if (change.pick) {
+        const {x, y, radius = 0, unproject3D = false} = change.pick;
+        const picked = await deck.pickObjectAsync({x, y, radius, unproject3D});
+        record.pick = {...change.pick, layer: picked?.layer?.id ?? null, coordinate: picked?.coordinate ? roundAll(picked.coordinate) : null};
       }
       qa.info.changedAfterSettle = record;
       await settle();
@@ -415,16 +440,10 @@ async function run(c: CaseFile) {
       const root = scenegraphRoots.get(`extra-${i}`);
       if (root) record.modelsAfterDraw = describeScenegraph(root, c.extraLayers![i].modelParameters);
     });
+    if (c.recordFrames) qa.info.recordedFrames = {every: c.recordFrames, settleFrames: settleFramesDrawn, kept: qa.frames.length};
     qa.capture = () => {
-      // WebGPU discards the canvas texture when the task ends: redraw and read in the same task.
       deck.redraw('qa-capture');
-      const out = document.createElement('canvas');
-      [out.width, out.height] = [canvas.width, canvas.height];
-      const ctx = out.getContext('2d')!;
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(canvas, 0, 0);
-      return out.toDataURL('image/png');
+      return snapshot();
     };
     qa.measure = options => measureFrames(deck, device, scenegraphRoots, {...c.measure, ...options}, c.cameraStep ? stepCamera : undefined);
     if (qa.state !== 'error') {
