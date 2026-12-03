@@ -1,0 +1,634 @@
+{
+  "case": "deck-pbr-view-vector-moving-camera",
+  "title": "ScenegraphLayer: PBR view vector on WebGL in an OrbitView whose target is not the origin, with the camera swinging about the target",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "review": "The scene of deck-pbr-view-vector-orbit-target, closer on the left three columns of EnvironmentTest. The camera turns 2 degrees about the target before each of 31 frames, from rotationOrbit -30 to +30. Only the sky-ground environment lights the model, red above the horizon and green below. Expected, on WebGPU and on WebGL after the fix: from every angle the mirror spheres of the top row show red above a level horizon through their middle and green below it, and the white and black spheres shade from red at the top to green at the bottom. Before, on WebGL with deck.gl master, the horizon on every sphere is tilted and broken, with crescents on one side, and it shifts and turns as the camera moves. The view vector there runs from the absolute camera position to positions relative to the target. WebGPU does not change.",
+  "generatedAt": "2026-12-03T20:15:18.855Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.89",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-pbr-view-vector",
+        "branch": "qa/deck-pbr-view-vector",
+        "commit": "77c23e92794512433f8023820e87530945affe02",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:53759/?case=deck-pbr-view-vector-moving-camera&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 370,
+            "devicePixelRatio": 1
+          },
+          "cameraAtCapture": {
+            "steps": 31,
+            "viewState": {
+              "target": [
+                -8.49,
+                3.78,
+                -1.1
+              ],
+              "rotationOrbit": 30,
+              "rotationX": 0,
+              "zoom": 5.8
+            }
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "(default)": 3
+            },
+            "depthWriteEnabled": {
+              "(default)": 3
+            },
+            "depthCompare": {
+              "(default)": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 31,
+            "kept": 31
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-pbr-view-vector-moving-camera/webgl-before.png",
+        "frames": "results/deck-pbr-view-vector-moving-camera/frames/webgl-before"
+      },
+      "after": {
+        "url": "http://127.0.0.1:53763/?case=deck-pbr-view-vector-moving-camera&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 370,
+            "devicePixelRatio": 1
+          },
+          "cameraAtCapture": {
+            "steps": 31,
+            "viewState": {
+              "target": [
+                -8.49,
+                3.78,
+                -1.1
+              ],
+              "rotationOrbit": 30,
+              "rotationX": 0,
+              "zoom": 5.8
+            }
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "(default)": 3
+            },
+            "depthWriteEnabled": {
+              "(default)": 3
+            },
+            "depthCompare": {
+              "(default)": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 31,
+            "kept": 31
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-pbr-view-vector-moving-camera/webgl-after.png",
+        "frames": "results/deck-pbr-view-vector-moving-camera/frames/webgl-after"
+      },
+      "rmse": 0.071117
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:53759/?case=deck-pbr-view-vector-moving-camera&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 370,
+            "devicePixelRatio": 1
+          },
+          "cameraAtCapture": {
+            "steps": 31,
+            "viewState": {
+              "target": [
+                -8.49,
+                3.78,
+                -1.1
+              ],
+              "rotationOrbit": 30,
+              "rotationX": 0,
+              "zoom": 5.8
+            }
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "0": 3
+            },
+            "depthBiasSlopeScale": {
+              "0": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 31,
+            "kept": 31
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-pbr-view-vector-moving-camera/webgpu-before.png",
+        "frames": "results/deck-pbr-view-vector-moving-camera/frames/webgpu-before"
+      },
+      "after": {
+        "url": "http://127.0.0.1:53763/?case=deck-pbr-view-vector-moving-camera&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 440,
+            "height": 370,
+            "devicePixelRatio": 1
+          },
+          "cameraAtCapture": {
+            "steps": 31,
+            "viewState": {
+              "target": [
+                -8.49,
+                3.78,
+                -1.1
+              ],
+              "rotationOrbit": 30,
+              "rotationX": 0,
+              "zoom": 5.8
+            }
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "0": 3
+            },
+            "depthBiasSlopeScale": {
+              "0": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "recordedFrames": {
+            "every": 1,
+            "settleFrames": 31,
+            "kept": 31
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-pbr-view-vector-moving-camera/webgpu-after.png",
+        "frames": "results/deck-pbr-view-vector-moving-camera/frames/webgpu-after"
+      },
+      "rmse": 0
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0744979,
+    "after": 0.0220744
+  }
+}
