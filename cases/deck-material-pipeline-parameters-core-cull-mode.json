@@ -1,0 +1,44 @@
+{
+  "id": "deck-material-pipeline-parameters-core-cull-mode",
+  "title": "core: on WebGL, single-sided glTF materials keep back-face culling (NegativeScaleTest)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgl-model-parameters",
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "compareBackends": true,
+  "crop": [
+    320,
+    55,
+    450,
+    235
+  ],
+  "review": "The proposed WebGL fix in Layer, on a model that tests back-face culling. luma.gl gives single-sided glTF materials cullMode 'back'. Before (WebGL, deck.gl master): Layer drops it before the draw (modelsAfterDraw: cullMode '(default)'), so the 'back' column shows red X marks in both rows, the README's 'No Back-Face Culling' failure. After: culling is kept and the 'scale 1.0' row passes. In the 'scale -1.0' row the front face is now culled instead, the README's 'Negative Scale with Back-Face Culling' failure, because luma.gl master does not reverse the winding under a mirrored node (luma.gl#4138; with its fix see deck-material-pipeline-parameters-core-cull-mode-mirrored). WebGPU already keeps the cull mode and is unchanged; its left sphere column is missing for another reason (luma-webgpu-shared-mesh)."
+}

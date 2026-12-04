@@ -97,6 +97,13 @@ This is one of several places where deck.gl overwrites parameters that a model's
 
 ## Proposed fix
 
+The proposed fix is now in `Layer`, in `../patches/deck.gl/deck-webgl-model-parameters.patch` on
+branch `chr/webgl-model-parameters`. It is written on deck.gl master of 2026-12-03 and stacked on
+deck.gl#11436. The cases `deck-material-pipeline-parameters-core-slab`, `-core-cull-mode`,
+`-core-cull-mode-mirrored` and `-core-depth-bias` render it, and `model-parameter-ownership.md`
+describes the design. The workaround in `ScenegraphLayer` below came first and is kept for
+comparison.
+
 The patch is `../patches/deck.gl/deck-material-pipeline-parameters.patch`, on branch
 `qa/deck-material-pipeline-parameters`. It changes 1 file, +7. With the fix, ScenegraphLayer
 records each model's parameters when it creates the scenegraph. In `draw()`, after `Layer` has

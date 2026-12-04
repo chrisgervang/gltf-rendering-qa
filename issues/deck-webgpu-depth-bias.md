@@ -81,6 +81,14 @@ This is one of several places where deck.gl overwrites parameters that a model's
 
 ## Proposed fix
 
+The proposed fix is now `../patches/deck.gl/deck-webgpu-model-depth-parameters.patch`, on branch
+`chr/webgpu-model-depth-parameters`. It is written on deck.gl master of 2026-12-03, stacked on
+deck.gl#11436, and also fixes `deck-webgpu-model-depth-state.md`. The case
+`deck-webgpu-depth-bias-core` renders it, and `model-parameter-ownership.md` describes the design.
+It takes the depth-bias rule of the patch below and drops that patch's snapshot, because
+deck.gl#11436 keeps a record that does not go stale. The patch below came first and is kept for
+comparison.
+
 The patch is `../patches/deck.gl/deck-webgpu-depth-bias.patch`, on branch
 `qa/deck-webgpu-depth-bias`. It changes 1 file, +18 −6. The fix records each model's parameters the
 first time a layer draws it, in a module-level `WeakMap` in `layer.ts`. It composes from that record

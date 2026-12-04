@@ -99,6 +99,9 @@ Notes a reviewer should have before opening these:
 The design note is [model-parameter-ownership.md](model-parameter-ownership.md). `Layer` and the
 passes overwrite parameters that a model owns: depth write, cull mode, front face and depth bias.
 Three working patches exist, one per symptom. Each is a workaround, not the design.
+A proposed design now exists as two branches stacked on deck.gl#11436, `chr/webgl-model-parameters`
+for WebGL and `chr/webgpu-model-depth-parameters` for WebGPU. The section "The proposed fix" of the
+design note describes it, and the cases `*-core-*` and `model-parameter-ownership-*` render it.
 
 | Issue draft | Backend | Evidence case | RMSE |
 | --- | --- | --- | --- |

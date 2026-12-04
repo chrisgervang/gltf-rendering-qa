@@ -1,0 +1,73 @@
+{
+  "id": "deck-material-pipeline-parameters-core-depth-bias",
+  "title": "core: on WebGL, a model keeps the depth bias its application set",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgl-model-parameters",
+  "model": "TextureTransformTest/glTF/TextureTransformTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    600
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 20,
+    "rotationX": 25,
+    "zoom": 7.5,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "loadOptions": {
+    "gltf": {
+      "excludeExtensions": [
+        "KHR_texture_transform"
+      ]
+    }
+  },
+  "layer": {
+    "getPolygonOffset": null
+  },
+  "extraLayers": [
+    {
+      "placement": {
+        "orientation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0.01,
+          0,
+          0
+        ]
+      },
+      "modelParameters": [
+        {
+          "parameters": {
+            "depthBias": -8,
+            "depthBiasSlopeScale": -1
+          }
+        }
+      ]
+    }
+  ],
+  "compareBackends": true,
+  "review": "The proposed WebGL fix in Layer. Expected: the second copy wins everywhere, upright arrows on the top row and upside-down check marks on the bottom row. Before (WebGL, deck.gl master): Layer replaces the models' parameters (extraLayers[0].modelsAfterDraw: depthBias '(default)') and the copies z-fight. After: the bias stays on the models and luma.gl applies it as polygon offset over the layer's. WebGPU loses the bias for another reason and is unchanged by this branch (deck-webgpu-depth-bias-core).",
+  "notes": "The scene of deck-webgpu-depth-bias and deck-material-pipeline-parameters-depth-bias. Two copies of the model lie in the same plane; the second is turned 180 degrees in that plane and moved 0.01 sideways, and the application gives each of its models depthBias -8, depthBiasSlopeScale -1. Layer polygon offsets are off, as for two meshes of one layer, which share the layer's offset."
+}

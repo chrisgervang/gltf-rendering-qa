@@ -1,0 +1,83 @@
+{
+  "id": "deck-material-pipeline-parameters-core-slab",
+  "title": "core: on WebGL, a blended material keeps the depthWriteEnabled: false its application set (AlphaBlendModeTest with a slab)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgl-model-parameters",
+  "model": "Box/glTF-Binary/Box.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    400
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      1.1,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.5,
+    "fovy": 30
+  },
+  "placement": {
+    "scale": [
+      1.3,
+      2.0,
+      0.04
+    ],
+    "translation": [
+      -1.5,
+      1.035,
+      -0.3
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "extraLayers": [
+    {
+      "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+      "placement": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "modelParameters": [
+        {
+          "material": "MatBlend",
+          "parameters": {
+            "depthWriteEnabled": false
+          }
+        }
+      ]
+    }
+  ],
+  "compareBackends": true,
+  "crop": [
+    190,
+    100,
+    170,
+    230
+  ],
+  "cropScale": 2,
+  "review": "The proposed WebGL fix in Layer (qa/deck-webgl-model-parameters, stacked on the pass-parameters fix of deck.gl#11436). The application turns depth writes off for the BLEND material MatBlend: the 'Blend' panel and the alpha-0 red X drawn over the green check mark under it. Before (WebGL, deck.gl master): Layer replaces each model's parameters with the layer's before the draw (extraLayers[0].modelsAfterDraw: every parameter '(default)'), so the X writes depth and hides the check drawn after it, and a grey square shows next to 'Blend'. After: the model's own parameters stay under the layer's (modelsAfterDraw: depthWriteEnabled false for MatBlend), the check shows as in the Khronos screenshot, and the panel still blends over the slab. WebGPU loses the same setting for another reason and is unchanged by this branch (deck-webgpu-model-depth-state-core-slab).",
+  "notes": "The scene of deck-webgpu-shadow-pass-parameters-blend without ShadowMapEffect: Khronos Box flattened into a red slab a little larger than the 'Blend' test panel, drawn first in its own layer, between that panel and the wall. Without the slab the wall, drawn after the panel, would cover a panel that writes no depth, because neither library sorts blended primitives last. With it, the slab's depth hides the wall there, so the after image shows the panel blended over the slab as intended. The application rule sets depthWriteEnabled false on the MatBlend models in the AlphaBlendModeTest layer (extraLayers[0])."
+}

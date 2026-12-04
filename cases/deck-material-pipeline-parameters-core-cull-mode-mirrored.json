@@ -1,0 +1,47 @@
+{
+  "id": "deck-material-pipeline-parameters-core-cull-mode-mirrored",
+  "title": "core: on WebGL, single-sided glTF materials keep back-face culling, with luma.gl's mirrored-node fix (NegativeScaleTest)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-webgl-model-parameters",
+  "base": {
+    "luma.gl": "qa/luma-mirrored-node-front-face"
+  },
+  "model": "NegativeScaleTest/glTF-Binary/NegativeScaleTest.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    700
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.2,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "compareBackends": true,
+  "crop": [
+    320,
+    55,
+    450,
+    235
+  ],
+  "review": "deck-material-pipeline-parameters-core-cull-mode with luma.gl's qa/luma-mirrored-node-front-face (luma.gl#4147, stacked on luma.gl#4144) under both variants. Before (WebGL, deck.gl master): the 'back' column shows red X marks in both rows, because Layer drops the cull mode and the clockwise front face. After: every cell passes, as on WebGPU, where the cull mode already survives (backends-after-sheet.png)."
+}

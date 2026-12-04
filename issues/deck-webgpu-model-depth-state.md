@@ -71,6 +71,13 @@ parameters.
 
 ## Proposed fix
 
+The proposed fix is now `../patches/deck.gl/deck-webgpu-model-depth-parameters.patch`, on branch
+`chr/webgpu-model-depth-parameters`. It is written on deck.gl master of 2026-12-03, stacked on
+deck.gl#11436, and also fixes `deck-webgpu-depth-bias.md`. The case
+`deck-webgpu-model-depth-state-core-slab` renders it, and `model-parameter-ownership.md` describes
+the design. It makes the two changes of the patch below on top of the record of deck.gl#11436
+instead of the snapshot. The patch below came first and is kept for comparison.
+
 The patch is `../patches/deck.gl/deck-webgpu-model-depth-state.patch`, on branch
 `qa/deck-webgpu-model-depth-state`. The fix is the second of the branch's two commits and changes 3
 files, +14 −7. The first commit is `deck-webgpu-depth-bias`. The fix makes two changes:

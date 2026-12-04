@@ -1,0 +1,83 @@
+{
+  "id": "model-parameter-ownership-slab",
+  "title": "core: both proposed fixes together, AlphaBlendModeTest with a slab on WebGL and WebGPU",
+  "repo": "deck.gl",
+  "branch": "qa/deck-model-parameters",
+  "model": "Box/glTF-Binary/Box.glb",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    800,
+    400
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      1.1,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.5,
+    "fovy": 30
+  },
+  "placement": {
+    "scale": [
+      1.3,
+      2.0,
+      0.04
+    ],
+    "translation": [
+      -1.5,
+      1.035,
+      -0.3
+    ]
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "extraLayers": [
+    {
+      "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+      "placement": {
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "modelParameters": [
+        {
+          "material": "MatBlend",
+          "parameters": {
+            "depthWriteEnabled": false
+          }
+        }
+      ]
+    }
+  ],
+  "compareBackends": true,
+  "crop": [
+    190,
+    100,
+    170,
+    230
+  ],
+  "cropScale": 2,
+  "review": "qa/deck-model-parameters is deck.gl#11436 with the WebGL fix and the WebGPU fix on top, the two branches combined. The application turns depth writes off for MatBlend. Before (deck.gl master): the alpha-0 red X hides the green check next to 'Blend' on both backends, each for its own reason. After: the check shows on both, and backends-after-sheet.png compares WebGL with WebGPU.",
+  "notes": "The scene of deck-webgpu-shadow-pass-parameters-blend without ShadowMapEffect: Khronos Box flattened into a red slab a little larger than the 'Blend' test panel, drawn first in its own layer, between that panel and the wall. Without the slab the wall, drawn after the panel, would cover a panel that writes no depth, because neither library sorts blended primitives last. With it, the slab's depth hides the wall there, so the after image shows the panel blended over the slab as intended. The application rule sets depthWriteEnabled false on the MatBlend models in the AlphaBlendModeTest layer (extraLayers[0])."
+}

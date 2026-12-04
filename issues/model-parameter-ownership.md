@@ -7,7 +7,8 @@ mode, front face, depth state and blending from each material. Applications set 
 depth bias for a decal or depth writes turned off for glass. deck.gl's `Layer` treats every model's
 parameters as its own and overwrites them before each draw, differently on each backend. The cases
 below are the same loss seen from different sides. This note lists where the loss happens on
-current master and the shapes a single fix could take. It does not pick one.
+current master and the shapes a single fix could take. The section "The proposed fix" describes
+the option chosen, which is option 1, in two branches stacked on deck.gl#11436.
 
 | Case | Parameter lost | Backend | Where |
 | --- | --- | --- | --- |
@@ -92,6 +93,46 @@ The three deck.gl branches work around the loss per backend and do not settle ow
   default depth state goes under the model's own parameters, and ScenegraphLayer no longer passes
   `depthWriteEnabled` as a model option. Blend factors stay over the model's own, because the
   WebGPU layer shaders write premultiplied color.
+
+## The proposed fix
+
+Option 1 below is implemented in `Layer` in two branches on deck.gl master of 2026-12-03, both
+stacked on deck.gl#11436. That pull request keeps, per model, the parameters a draw composed from
+and the parameters it set. Each draw composes from the former, unless the model's owner has
+replaced the parameters since, and then those are the base. So the record holds the model's own
+parameters without going stale, and the two branches use it as `own`:
+
+- `deck-webgl-model-parameters`, branch `chr/webgl-model-parameters`, composes WebGL draws as
+  `{...own, ...layerParameters}`. `ScenegraphLayer` passes `depthCompare: 'less-equal'` as a model
+  option on both backends, so that its models keep deck.gl's depth test instead of luma.gl's
+  `'less'`.
+- `deck-webgpu-model-depth-parameters`, branch `chr/webgpu-model-depth-parameters`, composes WebGPU
+  draws as `{...defaultDepthState, ...own, ...polygonOffsetUnlessOwnBias, ...pipelineParameters}`.
+  The default depth state moves out of `WEBGPU_DEFAULT_DRAW_PARAMETERS`, and `ScenegraphLayer`
+  passes only `depthCompare` as a model option. The premultiplied blend factors stay in the pass
+  defaults, over the model's own.
+- `deck-model-parameters` is the two branches combined, for the cases below. The second branch
+  applies on the first without conflicts.
+
+Options 2 and 3 were not taken, because they let a model's own parameters win over picking. On
+WebGL, a glTF `BLEND` material's own blend factors would replace the blending that picking uses to
+encode colors. Option 4 needs an API change in luma.gl, and option 5 has to be repeated in every
+layer. Option 4 remains the root fix, because it would remove the record.
+
+| Case | Branch | Backend fixed | RMSE before to after | RMSE between backends, before and after |
+| --- | --- | --- | --- | --- |
+| `deck-material-pipeline-parameters-core-slab` | WebGL | WebGL | 0.0156, crop 0.0445 | |
+| `deck-material-pipeline-parameters-core-cull-mode` | WebGL | WebGL | 0.0382, crop 0.0879 | |
+| `deck-material-pipeline-parameters-core-cull-mode-mirrored` | WebGL, with luma.gl#4147 | WebGL | 0.0386, crop 0.0867 | 0.041, 0.015 |
+| `deck-material-pipeline-parameters-core-depth-bias` | WebGL | WebGL | 0.130 | |
+| `deck-webgpu-model-depth-state-core-slab` | WebGPU | WebGPU | 0.0175, crop 0.0501 | |
+| `deck-webgpu-depth-bias-core` | WebGPU | WebGPU | 0.141 | |
+| `model-parameter-ownership-slab` | both | both | 0.0156 and 0.0175 | 0.039, 0.039 |
+| `model-parameter-ownership-depth-bias` | both, with luma.gl#4144 | both | 0.130 and 0.141 | 0.108, 0.009 |
+
+Each branch leaves the other backend unchanged, with an RMSE of 0.0001 or less. In the slab scene
+the backends differ by 0.039 before and after, which is what they differ by on this model anyway.
+In the depth-bias scene they draw the same after both fixes.
 
 ## Options for one fix
 
