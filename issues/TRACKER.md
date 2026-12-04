@@ -96,6 +96,8 @@ Notes a reviewer should have before opening these:
 
 On 2026-12-04, sections A and B were filed with proposed fixes. A is [visgl/deck.gl#11452](https://github.com/visgl/deck.gl/issues/11452), [#11453](https://github.com/visgl/deck.gl/issues/11453) and [#11454](https://github.com/visgl/deck.gl/issues/11454), with the fixes in [#11455](https://github.com/visgl/deck.gl/pull/11455) and [#11456](https://github.com/visgl/deck.gl/pull/11456), both stacked on #11436. B is [visgl/deck.gl#11450](https://github.com/visgl/deck.gl/issues/11450), with the fix in [#11451](https://github.com/visgl/deck.gl/pull/11451). Each pull request states its open design question.
 
+The fix of B was then rendered in the other views. A first-person view is fixed. A globe view is wrong before and after, filed as [visgl/deck.gl#11457](https://github.com/visgl/deck.gl/issues/11457): the local up is the radial direction at the model. An orthographic view cannot be judged, because the PBR view vector comes from a camera point next to the target plane, filed as [visgl/deck.gl#11458](https://github.com/visgl/deck.gl/issues/11458). Neither has a fix yet. The cases are `deck-ibl-up-axis-from-view-globe`, `-globe-equator`, `-first-person` and `-orthographic`.
+
 ### A. Who owns a model's pipeline parameters (deck.gl)
 
 The design note is [model-parameter-ownership.md](model-parameter-ownership.md). `Layer` and the
