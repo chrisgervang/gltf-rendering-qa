@@ -39,7 +39,7 @@ export function loadCase(id) {
   if (c.backends && (!Array.isArray(c.backends) || !c.backends.length || c.backends.some(b => !BACKENDS.includes(b)))) {
     problems.push(`backends must be a non-empty list of ${BACKENDS.join(', ')}`);
   }
-  if (c.camera && !['orbit', 'map'].includes(c.camera.view)) problems.push('camera.view must be "orbit" or "map"');
+  if (c.camera && !['orbit', 'map', 'globe', 'first-person', 'orthographic'].includes(c.camera.view)) problems.push('camera.view must be "orbit", "map", "globe", "first-person" or "orthographic"');
   if (c.model && !existsSync(resolve(ROOT, 'models/glTF-Sample-Assets/Models', c.model))) {
     problems.push(`model ${c.model} is not under models/glTF-Sample-Assets/Models (run npm run models, or add its folder to versions.json)`);
   }

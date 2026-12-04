@@ -1,0 +1,65 @@
+{
+  "id": "deck-ibl-up-axis-from-view-globe",
+  "title": "ScenegraphLayer: image-based lighting with the up axis of the view, in a globe view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "globe",
+    "viewState": {
+      "longitude": -122.375,
+      "latitude": 37.75,
+      "zoom": 11.5,
+      "pitch": 60,
+      "bearing": 0
+    }
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "sky-ground",
+    "sky": [
+      1,
+      0,
+      0
+    ],
+    "ground": [
+      0,
+      1,
+      0
+    ]
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The scene of deck-ibl-up-axis-from-view in a GlobeView with the same view state. A right result is the map view's after image: red on top and green underneath. Observed on both backends: neither variant is right. Before, the sky is to one side, because common +Y depends on the longitude. After, the sky is tilted toward the north, because the branch takes common +Z, the polar axis, which is 52 degrees from the local up at latitude 37.75.",
+  "notes": "The local up on a globe is the radial direction at the model, so the axis has to come from the position and not from the view alone. The spheres are also wider than tall here and round on the equator, which is not looked into.",
+  "branch": "qa/deck-ibl-up-axis-from-view"
+}

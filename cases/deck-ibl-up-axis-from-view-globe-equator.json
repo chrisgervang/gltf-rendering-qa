@@ -1,0 +1,65 @@
+{
+  "id": "deck-ibl-up-axis-from-view-globe-equator",
+  "title": "ScenegraphLayer: image-based lighting with the up axis of the view, in a globe view on the equator (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "globe",
+    "viewState": {
+      "longitude": 0,
+      "latitude": 0,
+      "zoom": 11.5,
+      "pitch": 60,
+      "bearing": 0
+    }
+  },
+  "placement": {
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "sky-ground",
+    "sky": [
+      1,
+      0,
+      0
+    ],
+    "ground": [
+      0,
+      1,
+      0
+    ]
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The globe case moved to longitude 0, latitude 0, where the polar axis lies in the ground plane and points north. A right result is the map view's after image. Observed on both backends: before, the sky is underneath, because common +Y points down into the globe at longitude 0. After, the camera-facing side is green and the rims red, because the sky is north, as in the map view on master.",
+  "notes": "The worst case for taking the polar axis as up.",
+  "branch": "qa/deck-ibl-up-axis-from-view"
+}

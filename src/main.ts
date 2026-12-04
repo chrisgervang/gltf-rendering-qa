@@ -13,7 +13,7 @@
 // composited over the background colour, as a PNG data URL.
 
 import {consoleMessages} from './console-hook';
-import {AmbientLight, Deck, DirectionalLight, LightingEffect, MapView, OrbitView, ShadowMapEffect} from '@deck.gl/core';
+import {AmbientLight, Deck, DirectionalLight, FirstPersonView, LightingEffect, MapView, OrbitView, OrthographicView, ShadowMapEffect, _GlobeView as GlobeView} from '@deck.gl/core';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {ModelNode} from '@luma.gl/engine';
@@ -43,7 +43,9 @@ type CaseFile = {
   background?: string;
   camera:
     | {view: 'orbit'; target?: number[]; rotationOrbit?: number; rotationX?: number; zoom: number; orbitAxis?: 'Y' | 'Z'; fovy?: number}
-    | {view: 'map'; longitude: number; latitude: number; zoom: number; pitch?: number; bearing?: number; fovy?: number};
+    | {view: 'map'; longitude: number; latitude: number; zoom: number; pitch?: number; bearing?: number; fovy?: number}
+    /** The other deck.gl views: `viewProps` go to the view's constructor and `viewState` is passed as is. */
+    | {view: 'globe' | 'first-person' | 'orthographic'; viewState: Record<string, unknown>; viewProps?: Record<string, unknown>};
   placement?: Placement;
   lighting?: {ambient?: Light; directional?: Light[]};
   environment?: EnvironmentSpec;
@@ -141,6 +143,10 @@ function viewFor(c: CaseFile) {
       view: new MapView({id: 'main', fovy: camera.fovy, controller: interactive} as never),
       viewState: {longitude: camera.longitude, latitude: camera.latitude, zoom: camera.zoom, pitch: camera.pitch ?? 0, bearing: camera.bearing ?? 0}
     };
+  }
+  if (camera.view === 'globe' || camera.view === 'first-person' || camera.view === 'orthographic') {
+    const View = {globe: GlobeView, 'first-person': FirstPersonView, orthographic: OrthographicView}[camera.view];
+    return {view: new View({id: 'main', controller: interactive, ...camera.viewProps} as never), viewState: camera.viewState};
   }
   return {
     view: new OrbitView({id: 'main', orbitAxis: camera.orbitAxis ?? 'Y', fovy: camera.fovy ?? 50, controller: interactive} as never),
