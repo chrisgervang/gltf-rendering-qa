@@ -1,0 +1,57 @@
+{
+  "id": "deck-ibl-up-axis-from-view-orbit-view",
+  "title": "ScenegraphLayer: image-based lighting with the up axis of the view, in a Y-up orbit view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "branch": "qa/deck-ibl-up-axis-from-view",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 30,
+    "zoom": 5,
+    "fovy": 30
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "sky-ground",
+    "sky": [
+      1,
+      0,
+      0
+    ],
+    "ground": [
+      0,
+      1,
+      0
+    ]
+  },
+  "placement": {
+    "translation": [
+      0.56,
+      -3.78,
+      1.1
+    ]
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The scene of deck-ibl-up-axis-orbit-view: an OrbitView with orbitAxis Y, the model centred on the origin and the camera 30 degrees above. Master is already right here: red on top, green underneath, the horizon below the middle of the mirror spheres. Expected: after looks the same as before on both backends, with an RMSE at the noise floor. The earlier patches, which convert from Z up unconditionally, turned this view the wrong way (deck-ibl-up-axis-orbit-view).",
+  "notes": "Target at the origin on purpose: with an off-origin orbit target, WebGL master's view vector is wrong as well (deck-pbr-view-vector-orbit-target)."
+}

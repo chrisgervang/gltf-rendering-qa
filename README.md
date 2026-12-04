@@ -289,9 +289,11 @@ each issue, for example "Fix 2", "Decision A" or "No fix yet".
   glTF cull mode and front face never reach the GPU. Cases for luma.gl changes that set pipeline
   parameters need `"base": {"deck.gl": "qa/deck-material-pipeline-parameters"}` to show anything on
   WebGL. `modelsAfterDraw` in `result.json` shows what survived.
-- The image-based-lighting up-axis fix in deck.gl converts from +Z up unconditionally. In a Y-up
-  orbit view, which is the default here, master already samples the environment the right way up,
-  and the fix turns it. Up-axis cases should use a map view.
+- The first image-based-lighting up-axis fixes in deck.gl, `deck-ibl-up-axis` and
+  `deck-ibl-up-axis-wgsl`, convert from +Z up unconditionally. In a Y-up orbit view, which is the
+  default here, master already samples the environment the right way up, and those fixes turn it.
+  Their cases use a map view. The fix `deck-ibl-up-axis-from-view` takes the axis from the view and
+  is right in map views and in orbit views about Y and Z.
 - loaders.gl bakes `KHR_texture_transform` into extra texture coordinates, `TEXCOORD_2` and up,
   that luma.gl does not bind. The page's default loader options leave the extension to loaders.gl.
   A case can leave the extension to luma.gl with

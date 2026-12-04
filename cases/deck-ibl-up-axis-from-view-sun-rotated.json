@@ -1,0 +1,75 @@
+{
+  "id": "deck-ibl-up-axis-from-view-sun-rotated",
+  "title": "ScenegraphLayer: the eastern sun turned a quarter turn by the environment rotation, in a map view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "map",
+    "longitude": -122.375,
+    "latitude": 37.75,
+    "zoom": 11.5,
+    "pitch": 60,
+    "bearing": 0
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "lights",
+    "background": [
+      0.03,
+      0.03,
+      0.03
+    ],
+    "lights": [
+      {
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "radius": 20,
+        "color": [
+          6,
+          6,
+          6
+        ]
+      }
+    ],
+    "sampleCount": 64,
+    "rotation": 1.5708
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The environment of deck-ibl-up-axis-from-view-sun with its rotation set to a quarter turn, 1.5708 radians. luma.gl's PBR shader turns the environment about its +Y axis. Expected (after), on both backends: the turn is about the vertical, so the sun moves along the horizon from east to north or south and the spheres are lit from the side or the front, never from above or below. Before: master looks the environment up with +Z-up directions, so the turn about +Y is a turn about the north axis, which takes the eastern sun to the zenith or the nadir.",
+  "notes": "The QA page passes the rotation as the rotation of a PBRLightingEnvironment, which luma.gl's glTF parser already sends as pbrScene.environmentRotation on master. deck.gl pull request 11367 sends the same uniform from the layer and documents it as a turn about the vertical axis. A sky-ground environment cannot show this, because it looks the same after any turn about its +Y axis.",
+  "branch": "qa/deck-ibl-up-axis-from-view"
+}

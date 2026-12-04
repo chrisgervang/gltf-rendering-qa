@@ -1,0 +1,62 @@
+{
+  "id": "deck-ibl-up-axis-from-view",
+  "title": "ScenegraphLayer: image-based lighting with the up axis of the view, in a map view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "map",
+    "longitude": -122.375,
+    "latitude": 37.75,
+    "zoom": 11.5,
+    "pitch": 60,
+    "bearing": 0
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "sky-ground",
+    "sky": [
+      1,
+      0,
+      0
+    ],
+    "ground": [
+      0,
+      1,
+      0
+    ]
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The scene of deck-ibl-up-axis: a MapView at zoom 11.5 and pitch 60, EnvironmentTest standing upright and facing south toward the camera, lit only by an environment that is red above the horizon and green below. After is the branch that takes the up axis from the view, one commit for both shader languages. Expected (after), on WebGL and on WebGPU: every sphere red on top and green underneath, and the mirror spheres of the top row show a red sky over green ground with the horizon a little below their middle. Before, on both backends: the camera-facing side of every sphere is green and red appears only at the rims, because master samples the +Y-up environment with +Z-up common-space directions, so the sky lands on north-facing surfaces.",
+  "notes": "Same view and placement as deck-ibl-up-axis, so the two after images can be compared. Zoom 11.5 keeps deck.gl out of its offset projection mode, where WebGL master's PBR view vector is also wrong (deck-pbr-view-vector)."
+}

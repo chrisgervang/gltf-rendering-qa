@@ -1,0 +1,75 @@
+{
+  "id": "deck-ibl-up-axis-from-view-sun",
+  "title": "ScenegraphLayer: a sun on the eastern horizon of the environment, in a map view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "camera": {
+    "view": "map",
+    "longitude": -122.375,
+    "latitude": 37.75,
+    "zoom": 11.5,
+    "pitch": 60,
+    "bearing": 0
+  },
+  "placement": {
+    "position": [
+      -122.375,
+      37.75,
+      0
+    ],
+    "orientation": [
+      0,
+      0,
+      90
+    ],
+    "translation": [
+      392,
+      0,
+      -2646
+    ],
+    "sizeScale": 700
+  },
+  "lighting": {
+    "ambient": {
+      "intensity": 0
+    },
+    "directional": []
+  },
+  "environment": {
+    "type": "lights",
+    "background": [
+      0.03,
+      0.03,
+      0.03
+    ],
+    "lights": [
+      {
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "radius": 20,
+        "color": [
+          6,
+          6,
+          6
+        ]
+      }
+    ],
+    "sampleCount": 64,
+    "rotation": 0
+  },
+  "size": [
+    880,
+    360
+  ],
+  "compareBackends": true,
+  "review": "The scene of deck-ibl-up-axis-from-view, lit only by an environment with one bright disc of radius 20 degrees on its horizon at +X, which is east in both frames, on a dim background. The up-axis conversion keeps +X, so the sun is east before and after. Expected: before and after the same on both backends, with the spheres lit from the right. This is the reference for deck-ibl-up-axis-from-view-sun-rotated.",
+  "notes": "Large disc and 64 samples, as in luma-prefilter-sample-count, to keep the prefiltered maps smooth.",
+  "branch": "qa/deck-ibl-up-axis-from-view"
+}

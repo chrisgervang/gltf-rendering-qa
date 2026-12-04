@@ -1,0 +1,565 @@
+{
+  "case": "deck-ibl-up-axis-from-view",
+  "title": "ScenegraphLayer: image-based lighting with the up axis of the view, in a map view (GLSL and WGSL)",
+  "repo": "deck.gl",
+  "model": "EnvironmentTest/glTF/EnvironmentTest.gltf",
+  "review": "The scene of deck-ibl-up-axis: a MapView at zoom 11.5 and pitch 60, EnvironmentTest standing upright and facing south toward the camera, lit only by an environment that is red above the horizon and green below. After is the branch that takes the up axis from the view, one commit for both shader languages. Expected (after), on WebGL and on WebGPU: every sphere red on top and green underneath, and the mirror spheres of the top row show a red sky over green ground with the horizon a little below their middle. Before, on both backends: the camera-facing side of every sphere is green and red appears only at the rims, because master samples the +Y-up environment with +Z-up common-space directions, so the sky lands on north-facing surfaces.",
+  "generatedAt": "2026-12-04T07:52:11.199Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.108",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    },
+    "after": {
+      "deck.gl": {
+        "path": "upstream/qa/deck-ibl-up-axis-from-view",
+        "branch": "qa/deck-ibl-up-axis-from-view",
+        "commit": "8b7e879e2e37d1196336829d0fd7a803ff77e6aa",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:51322/?case=deck-ibl-up-axis-from-view&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 880,
+            "height": 360,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "(default)": 3
+            },
+            "depthWriteEnabled": {
+              "(default)": 3
+            },
+            "depthCompare": {
+              "(default)": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-ibl-up-axis-from-view/webgl-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:51326/?case=deck-ibl-up-axis-from-view&backend=webgl&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 880,
+            "height": 360,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "(default)": 3
+            },
+            "depthWriteEnabled": {
+              "(default)": 3
+            },
+            "depthCompare": {
+              "(default)": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/deck-ibl-up-axis-from-view/webgl-after.png"
+      },
+      "rmse": 0.0934709
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:51322/?case=deck-ibl-up-axis-from-view&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 880,
+            "height": 360,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "0": 3
+            },
+            "depthBiasSlopeScale": {
+              "0": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-ibl-up-axis-from-view/webgpu-before.png"
+      },
+      "after": {
+        "url": "http://127.0.0.1:51326/?case=deck-ibl-up-axis-from-view&backend=webgpu&variant=after",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -11.203449249267578,
+                1.1416758298873901,
+                -1.743308663368225
+              ],
+              [
+                10.090633392333984,
+                6.421625733375549,
+                -0.4492267370223999
+              ]
+            ],
+            "center": [
+              -0.5564079284667969,
+              3.7816507816314697,
+              -1.0962677001953125
+            ],
+            "size": [
+              21.294082641601562,
+              5.279949903488159,
+              1.2940819263458252
+            ],
+            "radius": 10.988522131783652,
+            "recommendedOrbitDistance": 21.20739899559903
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "(default)": 3
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          },
+          "canvas": {
+            "width": 880,
+            "height": 360,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 3,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 3
+            },
+            "cullMode": {
+              "none": 3
+            },
+            "depthWriteEnabled": {
+              "true": 3
+            },
+            "depthCompare": {
+              "less-equal": 3
+            },
+            "depthBias": {
+              "0": 3
+            },
+            "depthBiasSlopeScale": {
+              "0": 3
+            },
+            "blend": {
+              "(default)": 3
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected."
+        ],
+        "png": "results/deck-ibl-up-axis-from-view/webgpu-after.png"
+      },
+      "rmse": 0.0940228
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0200441,
+    "after": 0.0195924
+  }
+}

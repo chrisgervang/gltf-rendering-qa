@@ -1,0 +1,18 @@
+case deck-ibl-up-axis-from-view-moving-camera, 45 frames per variant and backend, bearing 0 to 352 in steps of 8, 440 x 320 pixels
+before: deck.gl master 52a139b49, luma.gl master aa7dd8148, loaders.gl master e21cb590f
+after: deck.gl qa/deck-ibl-up-axis-from-view 8b7e879e2, luma.gl master aa7dd8148, loaders.gl master e21cb590f
+Each figure is the min, median and max over the frames.
+WebGL before against WebGL after: RMSE min 0.1777, median 0.2022, max 0.2290
+WebGPU before against WebGPU after: RMSE min 0.1782, median 0.2023, max 0.2290
+WebGL after against WebGPU after: RMSE min 0.0112, median 0.0140, max 0.0201
+WebGL before against WebGPU before: RMSE min 0.0104, median 0.0145, max 0.0204
+Mirror sphere on the camera target, share of its pixels where red is brighter than green:
+  webgl-before: 36 of 45 frames with an unobstructed disc of radius 61 px: upper half min 0.3887, median 0.5015, max 0.6113, lower half min 0.2442, median 0.5624, max 0.7573
+  webgl-after: 36 of 45 frames with an unobstructed disc of radius 61 px: upper half min 0.9117, median 0.9157, max 0.9184, lower half min 0.1892, median 0.1900, max 0.1914
+  webgpu-before: 36 of 45 frames with an unobstructed disc of radius 61 px: upper half min 0.3887, median 0.5015, max 0.6113, lower half min 0.2442, median 0.5624, max 0.7573
+  webgpu-after: 36 of 45 frames with an unobstructed disc of radius 61 px: upper half min 0.9117, median 0.9157, max 0.9184, lower half min 0.1894, median 0.1900, max 0.1914
+  bearing 0: webgl-before upper 0.6113, lower 0.2442; webgl-after upper 0.9117, lower 0.1914
+  bearing 88: webgl-before upper 0.5015, lower 0.4912; webgl-after upper 0.9120, lower 0.1909
+  bearing 176: webgl-before upper 0.3891, lower 0.7571; webgl-after upper 0.9130, lower 0.1905
+  bearing 352: webgl-before upper 0.6104, lower 0.2473; webgl-after upper 0.9131, lower 0.1898
+issues/deck-ibl-up-axis-check/animation-before-after.gif: 900 x 394, 45 frames at 15 fps, 3.0 s, looping, 1281369 bytes

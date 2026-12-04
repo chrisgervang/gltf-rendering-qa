@@ -122,6 +122,18 @@ open pull request [deck.gl#11367](https://github.com/visgl/deck.gl/pull/11367) g
 `ScenegraphLayer` a `PBRLightingEnvironment` with a `rotation`, in the same file as these
 patches. Decide the up axis together with it.
 
+The fix [`deck-ibl-up-axis-from-view`](../patches/deck.gl/deck-ibl-up-axis-from-view.patch) takes
+the up axis from the view: Y in an `OrbitView` with `orbitAxis: 'Y'` and Z in every other view, for
+GLSL and WGSL in one commit. Before against after, the RMSE is 0.0935 on WebGL and 0.0940 on WebGPU
+in the map view, 0 on both in the Y-up orbit view, and 0.0951 and 0.0957 in a Z-up orbit view. It
+converts the directions before #11367's `rotation` is applied, so that rotation turns the
+environment about the vertical in every view. With a sun on the eastern horizon and a quarter turn,
+master moves the sun to the nadir and the fix moves it to the northern horizon, in
+`deck-ibl-up-axis-from-view-sun-rotated`. The two branches merge with no conflict in the source and
+a conflict in the test file that keeping both sides resolves, and the mesh-layers tests pass on the
+merge. The animation in [deck-ibl-up-axis-check](deck-ibl-up-axis-check/) shows a full turn of the
+bearing.
+
 ### C. Antialiasing for WebGPU canvases (luma.gl)
 
 The issue draft is [luma-webgpu-msaa.md](luma-webgpu-msaa.md). A WebGPU canvas context has no

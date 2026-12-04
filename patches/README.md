@@ -22,6 +22,7 @@ were rewritten to describe the change only. The code is unchanged except for one
 | `deck-material-pipeline-parameters` | deck.gl | 1 | 1 file, +7 | Cleanly |
 | `deck-webgpu-depth-bias` | deck.gl | 1 | 1 file, +18 −6 | Cleanly |
 | `deck-ibl-up-axis-wgsl` | deck.gl | 2 | 2 files, +47 −8 | Not alone: it edits the GLSL conversion that `deck-ibl-up-axis` adds to `scenegraph-pbr-material.ts`. Stacked on `deck-ibl-up-axis` as 2 commits. Both apply cleanly in that order |
+| `deck-ibl-up-axis-from-view` | deck.gl | 1 | 3 files, +78 −10 | Written on deck.gl master of 2026-12-03, `ddee1a4`, whose `modules/mesh-layers` and `modules/core/src/shaderlib` match `52a139b`. It replaces `deck-ibl-up-axis` and `deck-ibl-up-axis-wgsl` and takes the up axis from the view. The branch's unit tests are left out, because the clone has no `test/`. Cleanly |
 | `deck-wgsl-front-facing` | deck.gl | 1 | 1 file, +5 −1 | Cleanly |
 | `deck-webgpu-model-depth-state` | deck.gl | 2 | 3 files, +32 −13 | Not alone: it composes with the per-model parameter snapshot (`ownModelParameters`) that `deck-webgpu-depth-bias` adds to `layer.ts`. Stacked on `deck-webgpu-depth-bias` as 2 commits. Both apply cleanly in that order |
 | `deck-scenegraph-texcoord-1` | deck.gl | 1 | 2 files, +18 −2 | Written on master of 2026-11-30 |
