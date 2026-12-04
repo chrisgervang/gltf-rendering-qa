@@ -8,5 +8,9 @@
  "luma-texture-transform-rotation": "https://github.com/visgl/luma.gl/pull/4156",
  "luma-tbn-zero-uv-derivatives": "https://github.com/visgl/luma.gl/pull/4157",
  "deck-scenegraph-texcoord-1": "https://github.com/visgl/deck.gl/pull/11435",
- "deck-webgpu-shadow-pass-parameters": "https://github.com/visgl/deck.gl/pull/11436"
+ "deck-webgpu-shadow-pass-parameters": "https://github.com/visgl/deck.gl/pull/11436",
+ "deck-ibl-up-axis": "https://github.com/visgl/deck.gl/pull/11451",
+ "deck-material-pipeline-parameters": "https://github.com/visgl/deck.gl/pull/11455",
+ "deck-webgpu-depth-bias": "https://github.com/visgl/deck.gl/pull/11456",
+ "deck-webgpu-model-depth-state": "https://github.com/visgl/deck.gl/pull/11456"
 }

@@ -94,6 +94,8 @@ Notes a reviewer should have before opening these:
   and the same image as master.
 ## 2. Needs a decision before a fix can be reviewed
 
+On 2026-12-04, sections A and B were filed with proposed fixes. A is [visgl/deck.gl#11452](https://github.com/visgl/deck.gl/issues/11452), [#11453](https://github.com/visgl/deck.gl/issues/11453) and [#11454](https://github.com/visgl/deck.gl/issues/11454), with the fixes in [#11455](https://github.com/visgl/deck.gl/pull/11455) and [#11456](https://github.com/visgl/deck.gl/pull/11456), both stacked on #11436. B is [visgl/deck.gl#11450](https://github.com/visgl/deck.gl/issues/11450), with the fix in [#11451](https://github.com/visgl/deck.gl/pull/11451). Each pull request states its open design question.
+
 ### A. Who owns a model's pipeline parameters (deck.gl)
 
 The design note is [model-parameter-ownership.md](model-parameter-ownership.md). `Layer` and the

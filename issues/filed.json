@@ -9,5 +9,9 @@
  "deck-scenegraph-texcoord-1": "https://github.com/visgl/deck.gl/issues/11415",
  "luma-tbn-zero-uv-derivatives": "https://github.com/visgl/luma.gl/issues/4142",
  "deck-webgpu-shadow-pass-parameters": "https://github.com/visgl/deck.gl/issues/11416",
- "luma-blend-depth-write": "https://github.com/visgl/luma.gl/issues/4143"
+ "luma-blend-depth-write": "https://github.com/visgl/luma.gl/issues/4143",
+ "deck-ibl-up-axis": "https://github.com/visgl/deck.gl/issues/11450",
+ "deck-material-pipeline-parameters": "https://github.com/visgl/deck.gl/issues/11452",
+ "deck-webgpu-depth-bias": "https://github.com/visgl/deck.gl/issues/11453",
+ "deck-webgpu-model-depth-state": "https://github.com/visgl/deck.gl/issues/11454"
 }
