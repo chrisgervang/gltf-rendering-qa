@@ -1,8 +1,18 @@
 # Outdoor scene figures
 
 Annotated figures for sky, haze and cloud issues found while building an outdoor scene with
-deck.gl 10. Each shows the sky layers over Google Photorealistic 3D Tiles. There is no runnable
-case for these in this repository yet.
+deck.gl 10. Each shows the sky layers over Google Photorealistic 3D Tiles. The scene is
+`scene.html` in this repository, and the figures are rebuilt from it:
+
+```sh
+npm run scene:stills     # scene-stills/*.jpg, ignored by git
+npm run scene:figures    # the four PNG files here, laid out by figures.json
+```
+
+The figures linked from the issues are the first ones, at commit `2055d49`. Those came from an
+earlier copy of the same scene, so the camera and the sun differ slightly from today's.
+
+`GAPS.md` lists every gap found, filed or not, and how each could be filled.
 
 | Figure | Issue |
 | --- | --- |

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Outdoor scene</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #101114;
+        color: #fff;
+        font: 12px/1.4 system-ui, sans-serif;
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #status {
+        position: absolute;
+        left: 8px;
+        top: 8px;
+        white-space: pre-wrap;
+        text-shadow: 0 1px 2px #000;
+      }
+      #credits {
+        position: absolute;
+        left: 8px;
+        bottom: 6px;
+        font-size: 11px;
+        text-shadow: 0 1px 2px #000;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="status"></div>
+    <div id="credits">Google</div>
+    <script type="module" src="/src/scene/main.ts"></script>
+  </body>
+</html>

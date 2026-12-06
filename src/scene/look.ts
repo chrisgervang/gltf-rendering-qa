@@ -1,0 +1,146 @@
+// An outdoor look built from vis.gl parts: @math.gl/earth/sun for the sun, luma.gl's `atmosphere`
+// and `clouds` shader modules, and deck.gl-community's AtmosphereLayer and CloudLayer. The two
+// layers and their helpers are copied into this folder, because the published package asks for a
+// published deck.gl and this project runs deck.gl from source.
+// Every part is a switch, read from `&look=sky,sun,haze,clouds` or `&look=all`.
+
+import {LayerExtension} from '@deck.gl/core';
+import {atmosphere} from '@luma.gl/shaders';
+import {getSkyDirection, getSunLight, getSunPosition} from '@math.gl/earth/sun';
+import {AtmosphereLayer} from './atmosphere-layer';
+import {CloudLayer} from './cloud-layer';
+
+export type SceneLook = {
+  sky: boolean;
+  /** Accepted in `look=`, and unused here: the sun always comes from the scene time. */
+  sun: boolean;
+  haze: boolean;
+  clouds: boolean;
+  /** Hours added to the scene's time for the sun, to try other times of day. */
+  sunHourOffset: number;
+  /** Aerosol multiplier for the sky and the haze. 1 is a clear day. */
+  hazeAmount: number;
+  /** Cloud cover from 0 to 1. */
+  cloudCover: number;
+  /** Exposure of the sky and the haze. The module's default is 1. */
+  skyExposure: number;
+};
+
+export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3};
+
+export function parseLook(params: URLSearchParams): SceneLook {
+  const parts = new Set((params.get('look') ?? '').split(',').filter(Boolean));
+  const on = (name: string) => parts.has('all') || parts.has(name);
+  const number = (name: string, fallback: number) => (params.has(name) && Number.isFinite(Number(params.get(name))) ? Number(params.get(name)) : fallback);
+  return {
+    sky: on('sky'),
+    sun: on('sun'),
+    haze: on('haze'),
+    clouds: on('clouds'),
+    sunHourOffset: number('sunHour', 0),
+    hazeAmount: number('haze', DEFAULT_LOOK.hazeAmount),
+    cloudCover: number('cover', DEFAULT_LOOK.cloudCover),
+    skyExposure: number('skyExposure', DEFAULT_LOOK.skyExposure)
+  };
+}
+
+export type Sun = {
+  /** Unit vector toward the sun in east, north, up. */
+  toSun: [number, number, number];
+  /** Elevation above the horizon in radians. */
+  altitude: number;
+  /** Direct light, 0 to 255, softened toward white. */
+  color: [number, number, number];
+};
+
+/** The sun over a place at a time, plus `hourOffset` hours. */
+export function sunFor(iso: string, latitude: number, longitude: number, hourOffset: number): Sun {
+  const timestamp = Date.parse(iso) + hourOffset * 3_600_000;
+  const position = getSunPosition(timestamp, latitude, longitude);
+  const light = getSunLight(position.altitude);
+  const soften = (c: number) => Math.round(255 * (0.55 + 0.45 * c));
+  return {
+    toSun: getSkyDirection(position.altitude, position.azimuth),
+    altitude: position.altitude,
+    color: [soften(light.color[0]), soften(light.color[1]), soften(light.color[2])]
+  };
+}
+
+export function atmosphereProps(sun: Sun, look: SceneLook) {
+  return {enabled: 1, sunDirection: sun.toSun, sunIntensity: 20, haze: look.hazeAmount, rayleigh: 1, planetRadius: 6371000, exposure: look.skyExposure, groundColor: [0.18, 0.17, 0.14]};
+}
+
+export function skyLayers(sun: Sun, look: SceneLook, origin: {longitude: number; latitude: number}, timeS: number): unknown[] {
+  const coordinateOrigin = [origin.longitude, origin.latitude, 0];
+  const layers: unknown[] = [];
+  if (look.sky) layers.push(new (AtmosphereLayer as any)({id: 'sky-atmosphere', coordinateOrigin, ...atmosphereProps(sun, look)}));
+  if (look.clouds) {
+    layers.push(
+      new (CloudLayer as any)({
+        id: 'sky-clouds',
+        coordinateOrigin,
+        cover: look.cloudCover,
+        altitude: 1600,
+        thickness: 900,
+        scale: 2600,
+        density: 0.0022,
+        time: timeS,
+        velocity: [9, 3],
+        sunDirection: sun.toSun,
+        // The module returns display color. This lifts the sun so lit cloud is not storm grey.
+        sunColor: sun.color.map(c => (c / 255) * 2.6)
+      })
+    );
+  }
+  return layers;
+}
+
+const hazePlugin = {
+  name: 'atmosphere-haze',
+  module: atmosphere,
+  injections: [
+    {stage: 'vertex', target: '#decl', glsl: 'out vec3 hazePosition;\nflat out vec3 hazeCamera;'},
+    {
+      stage: 'vertex',
+      target: 'DECKGL_FILTER_GL_POSITION',
+      // Common space to meters. The fragment shader has no project uniforms, so the camera rides along.
+      glsl: `
+  vec3 hazeUnits = max(project_size(vec3(1.0)), vec3(1e-12));
+  hazePosition = geometry.position.xyz / hazeUnits;
+  hazeCamera = project.cameraPosition / hazeUnits;
+`
+    },
+    {stage: 'fragment', target: '#decl', glsl: 'in vec3 hazePosition;\nflat in vec3 hazeCamera;'},
+    {
+      stage: 'fragment',
+      target: 'DECKGL_FILTER_COLOR',
+      order: 50,
+      glsl: `
+#ifdef MODULE_PICKING
+  if (picking.isActive < 0.5)
+#endif
+  color = atmosphere_getColor(color, hazePosition, hazeCamera);
+`
+    }
+  ]
+};
+
+/**
+ * Aerial perspective from the same atmosphere as the sky: distant ground fades and takes the
+ * sky's color. WebGL only, like deck.gl-community's FogExtension, which it is modeled on.
+ */
+export class HazeExtension extends LayerExtension {
+  static extensionName = 'HazeExtension';
+  static defaultProps = {hazeAtmosphere: {type: 'object', value: null}};
+
+  getShaders(this: any) {
+    return this.context.device.type === 'webgl' ? {plugins: [hazePlugin]} : {};
+  }
+
+  draw(this: any) {
+    if (this.context.device.type !== 'webgl' || !this.props.hazeAtmosphere) return;
+    this.setShaderModuleProps({atmosphere: this.props.hazeAtmosphere});
+  }
+}
+
+export const HAZE_EXTENSION = new HazeExtension();

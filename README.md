@@ -32,6 +32,41 @@ aliases are in `scripts/aliases.mjs`, and `npm run aliases` prints the table. Th
 dependencies are listed by hand in `package.json`. When master starts importing a new one, the
 page fails to load with Vite's "failed to resolve import", and the package has to be added.
 
+## Outdoor scene
+
+`scene.html` is a second page, apart from the glTF cases. It draws Google Photorealistic 3D Tiles
+under luma.gl's `atmosphere` sky, with haze and clouds, on the same library checkouts. It is the
+reproduction for the sky, haze and cloud issues in `issues/scene-atmosphere/`, and the place to
+prototype their fixes.
+
+```sh
+cp .env.example .env     # then add a Google Maps key with the Map Tiles API enabled
+npm run scene            # then open http://127.0.0.1:5190/scene.html?look=sky,sun,haze
+npm run scene:stills     # six looks on two cameras, into scene-stills/
+npm run scene:figures    # the annotated figures in issues/scene-atmosphere/
+```
+
+Without a key the sky draws alone. `.env` is ignored by git, the key travels only as a request
+header, and the scripts print page errors without URLs.
+
+| Parameter | Values |
+| --- | --- |
+| `view` | `low` (default) or `high`, two cameras over a small coastal airport |
+| `backend` | `webgl` (default) or `webgpu`. Haze is WebGL only, see deck.gl-community#1166 |
+| `look` | Any of `sky`, `sun`, `haze`, `clouds`, comma separated, or `all` |
+| `sunHour` | Hours added to noon, for other times of day |
+| `haze`, `cover`, `skyExposure` | Aerosol amount (1), cloud cover (0.35), sky exposure (3) |
+
+The code is in `src/scene/`. `look.ts` holds the sun, the sky layers and the haze extension. The
+other four files are deck.gl-community's `AtmosphereLayer`, `CloudLayer` and their helpers,
+copied because the published package pins a published deck.gl. To try a fix in luma.gl or
+deck.gl, edit the checkout under `upstream/` and restart the server, or point `QA_LUMA_ROOT` or
+`QA_DECK_ROOT` at a worktree. `issues/scene-atmosphere/GAPS.md` lists the gaps and where each
+fix would land.
+
+The tiles layer needed six npm packages that the glTF cases do not: `geotiff`, `long`,
+`@maplibre/mlt`, `pbf`, `pmtiles` and `compress-utils`.
+
 ## Layout
 
 | Path | What |
@@ -43,6 +78,7 @@ page fails to load with Vite's "failed to resolve import", and the package has t
 | `issues/` | `TRACKER.md` (the tracker draft) and one issue draft per fix or finding. Tracked |
 | `report/` | The report page, built by `npm run report`. Tracked, rewritten by each build |
 | `index.html`, `src/` | The test page |
+| `scene.html`, `src/scene/` | The outdoor scene (above) |
 | `scripts/` | `upstream.mjs`, `models.mjs`, `qa.mjs` (runner), `report.mjs` (report page), `serve.mjs` (by hand), `server.mjs`, `cases.mjs`, `aliases.mjs` |
 | `upstream/<repo>` | Master clones. Ignored by git; never switch their branch |
 | `upstream/qa/<name>` | Worktree of branch `qa/<name>` in its repo. Ignored by git |

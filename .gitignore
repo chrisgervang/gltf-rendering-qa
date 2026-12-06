@@ -3,3 +3,7 @@ upstream/
 models/glTF-Sample-Assets/
 .DS_Store
 results/*/frames/
+.env
+.env.*
+!.env.example
+scene-stills/

@@ -1,0 +1,228 @@
+{
+  "atmosphere-horizon": {
+    "panels": [
+      {
+        "image": "default-low",
+        "title": "atmosphere module, default exposure 1",
+        "callouts": [
+          {
+            "at": [
+              480,
+              60
+            ],
+            "label": [
+              560,
+              22
+            ],
+            "text": "Midday sky renders dark"
+          },
+          {
+            "at": [
+              300,
+              160
+            ],
+            "label": [
+              60,
+              215
+            ],
+            "text": "Brown and green band\nalong the horizon",
+            "box": [
+              0,
+              138,
+              960,
+              36
+            ]
+          }
+        ]
+      },
+      {
+        "image": "tuned-low",
+        "title": "atmosphere module, exposure 3",
+        "callouts": [
+          {
+            "at": [
+              480,
+              166
+            ],
+            "label": [
+              520,
+              215
+            ],
+            "text": "Flat tan band below the horizon,\nlikely the constant groundColor",
+            "box": [
+              0,
+              154,
+              960,
+              24
+            ]
+          },
+          {
+            "at": [
+              300,
+              70
+            ],
+            "label": [
+              40,
+              22
+            ],
+            "text": "Raising exposure fixes brightness, not the band"
+          }
+        ]
+      }
+    ]
+  },
+  "haze-exposure": {
+    "panels": [
+      {
+        "image": "tuned-high",
+        "title": "Aerial perspective, midday sun, exposure 3",
+        "callouts": [
+          {
+            "at": [
+              420,
+              150
+            ],
+            "label": [
+              470,
+              40
+            ],
+            "text": "Distance haze reads correctly\nat the tuned exposure"
+          }
+        ]
+      },
+      {
+        "image": "late-high",
+        "title": "Same view and exposure, sun 3.5 hours later",
+        "callouts": [
+          {
+            "at": [
+              480,
+              110
+            ],
+            "label": [
+              560,
+              250
+            ],
+            "text": "Sky and haze clip to white\nlooking toward the sun",
+            "box": [
+              150,
+              4,
+              760,
+              190
+            ]
+          },
+          {
+            "at": [
+              300,
+              330
+            ],
+            "label": [
+              40,
+              440
+            ],
+            "text": "Near ground is unchanged: the tiles\ndo not share the sky's exposure"
+          }
+        ]
+      }
+    ]
+  },
+  "haze-webgpu": {
+    "panels": [
+      {
+        "image": "tuned-high",
+        "title": "WebGL: haze from the fog extension pattern",
+        "callouts": [
+          {
+            "at": [
+              330,
+              150
+            ],
+            "label": [
+              420,
+              30
+            ],
+            "text": "Distant terrain fades\ninto the sky color",
+            "box": [
+              0,
+              100,
+              960,
+              110
+            ]
+          }
+        ]
+      },
+      {
+        "image": "webgpu-high",
+        "title": "WebGPU: same scene, same props",
+        "callouts": [
+          {
+            "at": [
+              330,
+              150
+            ],
+            "label": [
+              420,
+              30
+            ],
+            "text": "No haze: terrain keeps full\ncontrast to the horizon",
+            "box": [
+              0,
+              100,
+              960,
+              110
+            ]
+          },
+          {
+            "at": [
+              820,
+              118
+            ],
+            "label": [
+              600,
+              250
+            ],
+            "text": "Hard edge between\nterrain and sky"
+          }
+        ]
+      }
+    ]
+  },
+  "clouds": {
+    "panels": [
+      {
+        "image": "clouds-low",
+        "title": "clouds module through CloudLayer, cover 0.35, midday sun",
+        "callouts": [
+          {
+            "at": [
+              330,
+              45
+            ],
+            "label": [
+              80,
+              110
+            ],
+            "text": "Sunlit cloud renders storm grey",
+            "box": [
+              0,
+              2,
+              960,
+              76
+            ]
+          },
+          {
+            "at": [
+              700,
+              60
+            ],
+            "label": [
+              600,
+              150
+            ],
+            "text": "Slab is drawn at far depth:\nnothing can pass behind or into it"
+          }
+        ]
+      }
+    ]
+  }
+}
