@@ -1,0 +1,17 @@
+{
+  "id": "deck-scenegraph-blended-draw-order",
+  "title": "mesh-layers: ScenegraphLayer draws blended glTF models after opaque models",
+  "repo": "deck.gl",
+  "before": "qa/deck-model-parameters",
+  "base": {"luma.gl": "qa/luma-blend-depth-write"},
+  "model": "AlphaBlendModeTest/glTF-Binary/AlphaBlendModeTest.glb",
+  "backends": ["webgl", "webgpu"],
+  "size": [800, 400],
+  "camera": {"view": "orbit", "orbitAxis": "Y", "target": [0, 1.1, 0], "rotationOrbit": 0, "rotationX": 0, "zoom": 6.5, "fovy": 30},
+  "environment": {"type": "uniform", "color": [0.6, 0.6, 0.6]},
+  "reference": "screenshot/screenshot_large.jpg",
+  "crop": [80, 140, 260, 210],
+  "cropScale": 2,
+  "review": "Before, the Blend panel is missing on both backends: the asset lists the blended panel before the wall, the panel writes no depth, and the wall is then drawn over it. After, blended models draw last and the panel shows over the wall with its alpha gradient, as in the Khronos screenshot. The masked and opaque cells do not change. The red X under Opaque is a separate problem.",
+  "notes": "Both variants run on deck.gl#11436, #11455 and #11456 (qa/deck-model-parameters), which keep the glTF material's depth-write state, and on luma.gl's qa/luma-blend-depth-write, which turns depth writes off for BLEND materials. The after branch adds the draw order."
+}

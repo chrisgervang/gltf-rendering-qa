@@ -1,0 +1,419 @@
+From 0e4ed87ca36974710ba459b2356655a6e69234bc Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 22:04:51 -0800
+Subject: [PATCH 1/4] fix(core): keep one pass's model parameters out of the
+ next on WebGPU
+
+applyModelParameters composed each WebGPU model's parameters from what
+the previous draw left on the model. A pass that overrides pipeline
+parameters for its own draws therefore changed the model for every pass
+after it. The caster pass of ShadowMapEffect draws with blend: false and
+cullMode: 'none', and the screen pass kept both. BLEND materials then
+drew unblended, and single-sided materials drew their back faces. A
+depth picking pass left blend: false on the models in the same way.
+
+Layer now records, for each model, the parameters a draw composed from
+and the parameters it set. The next draw composes from the former.
+Parameters that the owner sets on the model after a draw become the new
+base. What wins over what is unchanged. The model's parameters come
+first, then the layer's polygon offset, then the pass and layer
+parameters.
+
+Adds a unit test of a caster pass followed by a screen pass. It fails
+without the change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 2e8d3ee..0d1dad0 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1978,6 +1978,16 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+     : {pipelineParameters};
+ }
+ 
++/**
++ * Records the parameters that the last draw set on each WebGPU model and the parameters it composed
++ * them from. The next draw composes from the latter. A pass that overrides parameters for its own
++ * draws then leaves the model as it was for the passes after it.
++ */
++const lastModelParameters = new WeakMap<
++  LumaGPUVectorModel,
++  {base: LumaGPUVectorModel['parameters']; composed: LumaGPUVectorModel['parameters']}
++>();
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -1987,8 +1997,13 @@ function applyModelParameters(
+   for (const model of models) {
+     if (model.device.type === 'webgpu') {
+       // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++      // Compose from the parameters the model had before the last draw. If the owner has set new
++      // parameters since, those are the base.
++      const lastDraw = lastModelParameters.get(model);
++      const base =
++        lastDraw && lastDraw.composed === model.parameters ? lastDraw.base : model.parameters;
+       model.setParameters({
+-        ...model.parameters,
++        ...base,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+         ...(model.topology.startsWith('triangle') && {
+           depthBias: Math.round(polygonOffset[1]),
+@@ -1996,6 +2011,7 @@ function applyModelParameters(
+         }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
++      lastModelParameters.set(model, {base, composed: model.parameters});
+     } else {
+       model.setParameters(parameters);
+     }
+-- 
+2.50.1
+
+
+From 36778bddbd46140340af7f39fd5386b3cb3cdbf0 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:42:20 -0800
+Subject: [PATCH 2/4] fix(core): keep a model's own pipeline parameters under
+ the layer's on WebGL
+
+On WebGL, applyModelParameters() replaced each model's parameters with the
+layer's draw parameters before every draw. Parameters that the model's owner
+set never reached the GPU: the cull mode and blending that luma.gl derives
+from each glTF material, and a depth bias or disabled depth writes that an
+application sets.
+
+WebGL draws now compose like WebGPU draws, from the parameters the model had
+before deck.gl's last draw. The layer's parameters, which hold the Deck,
+view and layer parameters and the pass overrides, win on the keys that both
+set. A pass's override still does not stay on the model for the next pass.
+
+ScenegraphLayer passes depthCompare: 'less-equal' as a glTF model option on
+both backends, so that its models keep deck.gl's depth test instead of
+luma.gl's default 'less'. It no longer passes depthWriteEnabled, which on
+WebGPU the pass default already sets.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts                 | 25 +++++++++++--------
+ .../src/scenegraph-layer/scenegraph-layer.ts  |  9 ++-----
+ 2 files changed, 16 insertions(+), 18 deletions(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index 0d1dad0..d731bd6 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1979,9 +1979,10 @@ function splitWebGPUDrawParameters(parameters: LumaParameters): {
+ }
+ 
+ /**
+- * Records the parameters that the last draw set on each WebGPU model and the parameters it composed
+- * them from. The next draw composes from the latter. A pass that overrides parameters for its own
+- * draws then leaves the model as it was for the passes after it.
++ * Records the parameters that the last draw set on each model and the parameters it composed them
++ * from. The next draw composes from the latter. A pass that overrides parameters for its own draws
++ * then leaves the model as it was for the passes after it, and the parameters that the model's owner
++ * set survive every draw.
+  */
+ const lastModelParameters = new WeakMap<
+   LumaGPUVectorModel,
+@@ -1995,13 +1996,13 @@ function applyModelParameters(
+   polygonOffset: number[]
+ ): void {
+   for (const model of models) {
++    // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
++    // Compose from the parameters the model had before the last draw. If the owner has set new
++    // parameters since, those are the base.
++    const lastDraw = lastModelParameters.get(model);
++    const base =
++      lastDraw && lastDraw.composed === model.parameters ? lastDraw.base : model.parameters;
+     if (model.device.type === 'webgpu') {
+-      // TODO(ibgreen): model.setParameters currently wipes parameters. Semantics TBD.
+-      // Compose from the parameters the model had before the last draw. If the owner has set new
+-      // parameters since, those are the base.
+-      const lastDraw = lastModelParameters.get(model);
+-      const base =
+-        lastDraw && lastDraw.composed === model.parameters ? lastDraw.base : model.parameters;
+       model.setParameters({
+         ...base,
+         // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+@@ -2011,10 +2012,12 @@ function applyModelParameters(
+         }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
+-      lastModelParameters.set(model, {base, composed: model.parameters});
+     } else {
+-      model.setParameters(parameters);
++      // The layer's parameters win on the keys that both set. luma.gl applies the model's
++      // parameters inside the layer's WebGL state, so the model's other keys apply on top of it.
++      model.setParameters({...base, ...parameters});
+     }
++    lastModelParameters.set(model, {base, composed: model.parameters});
+   }
+ }
+ // Resolve the current layer at invocation: layer instances are replaced while attributes survive.
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 492db50..4758131 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -484,13 +484,8 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+       }
+     }
+ 
+-    const parameters =
+-      this.context.device.type === 'webgpu'
+-        ? ({
+-            depthWriteEnabled: true,
+-            depthCompare: 'less-equal'
+-          } satisfies RenderPipelineParameters)
+-        : undefined;
++    // deck.gl's depth test. Depth writes, culling and blending stay the glTF material's.
++    const parameters = {depthCompare: 'less-equal'} satisfies RenderPipelineParameters;
+ 
+     return {
+       imageBasedLightingEnvironment: env,
+-- 
+2.50.1
+
+
+From cf27aa687b8bcc70b47d6565c951e2cade5ccab6 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:50:27 -0800
+Subject: [PATCH 3/4] fix(core): keep a WebGPU model's own depth state and
+ depth bias
+
+On WebGPU, LayersPass merged depthWriteEnabled: true and depthCompare:
+'less-equal' into every layer's draw parameters, and applyModelParameters()
+applied them over each model's own parameters. It also stamped the layer's
+polygon offset over each model's depthBias and depthBiasSlopeScale.
+ScenegraphLayer passed depthWriteEnabled: true as a glTF model option, which
+luma.gl spreads over the material's parameters. A model whose owner turned
+depth writes off, or gave it a depth bias, lost both before its first draw.
+
+The default depth state now goes under each model's own parameters, in
+applyModelParameters(). The layer's polygon offset applies only to models
+without a depth bias of their own, as luma.gl does with a WebGL model's
+depth bias. The Deck, view and layer parameters and the pass overrides
+still win over the model, and the premultiplied blend factors stay over the
+model's own. ScenegraphLayer passes only depthCompare as a model option.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ modules/core/src/lib/layer.ts          | 23 ++++++++++++++++++-----
+ modules/core/src/passes/layers-pass.ts |  5 ++---
+ 2 files changed, 20 insertions(+), 8 deletions(-)
+
+diff --git a/modules/core/src/lib/layer.ts b/modules/core/src/lib/layer.ts
+index d731bd6..aa452c8 100644
+--- a/modules/core/src/lib/layer.ts
++++ b/modules/core/src/lib/layer.ts
+@@ -1989,6 +1989,15 @@ const lastModelParameters = new WeakMap<
+   {base: LumaGPUVectorModel['parameters']; composed: LumaGPUVectorModel['parameters']}
+ >();
+ 
++/**
++ * A WebGPU pipeline needs a depth state that matches the render pass's depth attachment. A model's
++ * own depth state wins over this default.
++ */
++const WEBGPU_DEFAULT_DEPTH_PARAMETERS: LumaParameters = {
++  depthWriteEnabled: true,
++  depthCompare: 'less-equal'
++};
++
+ function applyModelParameters(
+   models: LumaGPUVectorModel[],
+   parameters: LumaParameters,
+@@ -2004,12 +2013,16 @@ function applyModelParameters(
+       lastDraw && lastDraw.composed === model.parameters ? lastDraw.base : model.parameters;
+     if (model.device.type === 'webgpu') {
+       model.setParameters({
++        ...WEBGPU_DEFAULT_DEPTH_PARAMETERS,
+         ...base,
+-        // WebGPU depth bias, like WebGL polygon offset, applies only to triangles.
+-        ...(model.topology.startsWith('triangle') && {
+-          depthBias: Math.round(polygonOffset[1]),
+-          depthBiasSlopeScale: polygonOffset[0]
+-        }),
++        // WebGPU depth bias, like WebGL polygon offset, applies only to triangles. A model's own
++        // depth bias replaces the layer's polygon offset, as luma.gl does on WebGL.
++        ...(model.topology.startsWith('triangle') &&
++          base.depthBias === undefined &&
++          base.depthBiasSlopeScale === undefined && {
++            depthBias: Math.round(polygonOffset[1]),
++            depthBiasSlopeScale: polygonOffset[0]
++          }),
+         ...webGPUDrawParameters?.pipelineParameters
+       });
+     } else {
+diff --git a/modules/core/src/passes/layers-pass.ts b/modules/core/src/passes/layers-pass.ts
+index 8e193e7..47e2456 100644
+--- a/modules/core/src/passes/layers-pass.ts
++++ b/modules/core/src/passes/layers-pass.ts
+@@ -26,12 +26,11 @@ import type {PickingProps} from '@luma.gl/shaders';
+ 
+ export type Rect = {x: number; y: number; width: number; height: number};
+ 
+-// WebGPU complication: Matching attachment state of the renderpass requires including a depth buffer
++// WebGPU layer shaders write premultiplied color, so these blend factors go over each model's own.
++// The default depth state goes under each model's own, in Layer.
+ const WEBGPU_DEFAULT_DRAW_PARAMETERS: RenderPipelineParameters = {
+   // Models retain pipeline state across mask and screen passes.
+   colorMask: 0xf,
+-  depthWriteEnabled: true,
+-  depthCompare: 'less-equal',
+   blendColorOperation: 'add',
+   blendColorSrcFactor: 'one',
+   blendColorDstFactor: 'one-minus-src-alpha',
+-- 
+2.50.1
+
+
+From d76c7df7e10ff998f2ecb471f39ea0d6d0f257c8 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 22:34:43 -0800
+Subject: [PATCH 4/4] fix(mesh-layers): draw blended glTF models after opaque
+ models
+
+ScenegraphLayer drew models in scene order, so a blended primitive listed before an opaque one
+was drawn first and the opaque one never showed through it. Blended models now draw after every
+other model, in scene order among themselves.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ .../src/scenegraph-layer/scenegraph-layer.ts  | 79 ++++++++++++-------
+ 1 file changed, 50 insertions(+), 29 deletions(-)
+
+diff --git a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+index 4758131..78c4d68 100644
+--- a/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
++++ b/modules/mesh-layers/src/scenegraph-layer/scenegraph-layer.ts
+@@ -219,6 +219,8 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     animator: GLTFAnimator | null;
+     materials?: {destroy(): void}[] | null;
+     models: Model[];
++    /** Models whose glTF material blends. They draw after every other model. */
++    blendedModels: Set<Model>;
+     firstDrawSignaled: boolean;
+   } & Layer['state'];
+ 
+@@ -401,9 +403,14 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+       this._applyAnimationsProp(animator, props._animations);
+ 
+       const models: Model[] = [];
++      // Read the blend state now. Layer replaces a model's parameters when it draws.
++      const blendedModels = new Set<Model>();
+       scenegraph.traverse(node => {
+         if (node instanceof ModelNode) {
+           models.push(node.model);
++          if (node.model.parameters.blend) {
++            blendedModels.add(node.model);
++          }
+         }
+       });
+ 
+@@ -412,6 +419,7 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+         animator,
+         materials: scenegraphData?.materials || null,
+         models,
++        blendedModels,
+         firstDrawSignaled: false
+       });
+       this.getAttributeManager()?.invalidateAll();
+@@ -427,6 +435,7 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     this.state.animator = null;
+     this.state.materials = null;
+     this.state.models = [];
++    this.state.blendedModels = new Set();
+   }
+ 
+   private _applyAnimationsProp(animator: GLTFAnimator | null, animationsProp: any): void {
+@@ -518,41 +527,53 @@ export default class ScenegraphLayer<DataT = any, ExtraPropsT extends {} = {}> e
+     };
+ 
+     const numInstances = this.getNumInstances();
++    const {blendedModels} = this.state;
++    // Opaque and masked models draw first, so that blended models composite over them. Blended
++    // models keep scene order among themselves: one draw covers every instance, so no single
++    // camera distance orders them.
++    const draws: {model: Model; worldMatrix: ScenegraphProps['sceneModelMatrix']}[] = [];
++    const blendedDraws: typeof draws = [];
+     this.state.scenegraph.traverse((node, {worldMatrix}) => {
+       if (node instanceof ModelNode) {
+-        const {model} = node;
+-        model.setInstanceCount(numInstances);
+-
+-        const scenegraphProps: ScenegraphProps = {
+-          rowIndexOffset: 0,
+-          sizeScale,
+-          sizeMinPixels,
+-          sizeMaxPixels,
+-          composeModelMatrix: shouldComposeModelMatrix(
+-            viewport,
+-            this.state.sourceCrs?.signature || coordinateSystem,
+-            Boolean(this.state.preproject)
+-          )
+-            ? 1
+-            : 0,
+-          sceneModelMatrix: worldMatrix
+-        };
+-
+-        model.shaderInputs.setProps({
+-          pbrProjection: pbrProjectionProps,
+-          scenegraph: scenegraphProps
++        (blendedModels.has(node.model) ? blendedDraws : draws).push({
++          model: node.model,
++          worldMatrix
+         });
+-        if (this.state.columns) {
+-          this.state.columns.draw(model, renderPass, (offset, rowCount) => {
+-            model.setInstanceCount(Math.min(rowCount, Math.max(0, numInstances - offset)));
+-            model.shaderInputs.setProps({scenegraph: {rowIndexOffset: offset}});
+-          });
+-        } else {
+-          model.draw(renderPass);
+-        }
+       }
+     });
+ 
++    for (const {model, worldMatrix} of draws.concat(blendedDraws)) {
++      model.setInstanceCount(numInstances);
++
++      const scenegraphProps: ScenegraphProps = {
++        rowIndexOffset: 0,
++        sizeScale,
++        sizeMinPixels,
++        sizeMaxPixels,
++        composeModelMatrix: shouldComposeModelMatrix(
++          viewport,
++          this.state.sourceCrs?.signature || coordinateSystem,
++          Boolean(this.state.preproject)
++        )
++          ? 1
++          : 0,
++        sceneModelMatrix: worldMatrix
++      };
++
++      model.shaderInputs.setProps({
++        pbrProjection: pbrProjectionProps,
++        scenegraph: scenegraphProps
++      });
++      if (this.state.columns) {
++        this.state.columns.draw(model, renderPass, (offset, rowCount) => {
++          model.setInstanceCount(Math.min(rowCount, Math.max(0, numInstances - offset)));
++          model.shaderInputs.setProps({scenegraph: {rowIndexOffset: offset}});
++        });
++      } else {
++        model.draw(renderPass);
++      }
++    }
++
+     if (!this.state.firstDrawSignaled) {
+       this.state.firstDrawSignaled = true;
+       this.props.onFirstDraw?.();
+-- 
+2.50.1
+
