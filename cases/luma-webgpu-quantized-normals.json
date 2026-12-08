@@ -1,0 +1,38 @@
+{
+  "id": "luma-webgpu-quantized-normals",
+  "title": "gltf: normalized 8-bit and 16-bit three-component attributes on WebGPU (observation, no fix)",
+  "repo": "luma.gl",
+  "branch": null,
+  "model": "MeshoptCubeTest/glTF/MeshoptCubeTest.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    900,
+    800
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      5.75,
+      9.5,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 5.1,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "compareBackends": true,
+  "review": "MeshoptCubeTest stores NORMAL as normalized BYTE VEC3 and normalized SHORT VEC3 in some meshes. On WebGL the cubes draw. On WebGPU the layer fails to initialize with \"WebGPU does not support vertex format snorm8x3-webgl\", so nothing draws."
+}

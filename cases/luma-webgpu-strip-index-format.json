@@ -1,0 +1,38 @@
+{
+  "id": "luma-webgpu-strip-index-format",
+  "title": "gltf: indexed line-strip and triangle-strip primitives on WebGPU (observation, no fix)",
+  "repo": "luma.gl",
+  "branch": null,
+  "model": "MeshPrimitiveModes/glTF/MeshPrimitiveModes.gltf",
+  "backends": [
+    "webgl",
+    "webgpu"
+  ],
+  "size": [
+    600,
+    800
+  ],
+  "camera": {
+    "view": "orbit",
+    "orbitAxis": "Y",
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "rotationOrbit": 0,
+    "rotationX": 0,
+    "zoom": 6.3,
+    "fovy": 30
+  },
+  "environment": {
+    "type": "uniform",
+    "color": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "compareBackends": true,
+  "review": "MeshPrimitiveModes has seven indexed primitives, one for each glTF mode from 0 to 6. On WebGL all seven draw. On WebGPU the canvas is empty: the pipeline of an indexed strip has no stripIndexFormat, so the command buffer of the frame is invalid."
+}

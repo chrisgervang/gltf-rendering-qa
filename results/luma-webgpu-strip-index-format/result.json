@@ -1,0 +1,352 @@
+{
+  "case": "luma-webgpu-strip-index-format",
+  "title": "gltf: indexed line-strip and triangle-strip primitives on WebGPU (observation, no fix)",
+  "repo": "luma.gl",
+  "model": "MeshPrimitiveModes/glTF/MeshPrimitiveModes.gltf",
+  "review": "MeshPrimitiveModes has seven indexed primitives, one for each glTF mode from 0 to 6. On WebGL all seven draw. On WebGPU the canvas is empty: the pipeline of an indexed strip has no stripIndexFormat, so the command buffer of the frame is invalid.",
+  "generatedAt": "2026-12-08T04:56:20.966Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.108",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:57211/?case=luma-webgpu-strip-index-format&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -2.866,
+                -4,
+                0
+              ],
+              [
+                2.866,
+                4,
+                0
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              5.732,
+              8,
+              0
+            ],
+            "radius": 4.920767826264515,
+            "recommendedOrbitDistance": 7.967433714816836
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 7,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 7
+            },
+            "cullMode": {
+              "back": 7
+            },
+            "depthWriteEnabled": {
+              "true": 7
+            },
+            "depthCompare": {
+              "less": 7
+            },
+            "depthBias": {
+              "(default)": 7
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 7
+            },
+            "blend": {
+              "(default)": 7
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 7,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 7
+            },
+            "cullMode": {
+              "(default)": 7
+            },
+            "depthWriteEnabled": {
+              "(default)": 7
+            },
+            "depthCompare": {
+              "(default)": 7
+            },
+            "depthBias": {
+              "(default)": 7
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 7
+            },
+            "blend": {
+              "(default)": 7
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-strip-index-format/webgl-before.png"
+      }
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:57211/?case=luma-webgpu-strip-index-format&backend=webgpu&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -2.866,
+                -4,
+                0
+              ],
+              [
+                2.866,
+                4,
+                0
+              ]
+            ],
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              5.732,
+              8,
+              0
+            ],
+            "radius": 4.920767826264515,
+            "recommendedOrbitDistance": 7.967433714816836
+          },
+          "extensionSupport": {},
+          "modelsAtCreation": {
+            "total": 7,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 7
+            },
+            "cullMode": {
+              "back": 7
+            },
+            "depthWriteEnabled": {
+              "true": 7
+            },
+            "depthCompare": {
+              "less-equal": 7
+            },
+            "depthBias": {
+              "(default)": 7
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 7
+            },
+            "blend": {
+              "(default)": 7
+            }
+          },
+          "canvas": {
+            "width": 600,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 7,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 7
+            },
+            "cullMode": {
+              "back": 7
+            },
+            "depthWriteEnabled": {
+              "true": 7
+            },
+            "depthCompare": {
+              "less-equal": 7
+            },
+            "depthBias": {
+              "0": 3,
+              "(default)": 4
+            },
+            "depthBiasSlopeScale": {
+              "0": 3,
+              "(default)": 4
+            },
+            "blend": {
+              "(default)": 7
+            }
+          }
+        },
+        "errors": [
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-3\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-3\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-3\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-3\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-4\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-4\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-4\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-4\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-5\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-5\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-5\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-5\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-6\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-6\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-6\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-6\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-7\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-7\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-7\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-7\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-8\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-8\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-8\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-8\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-9\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-9\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-9\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-9\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-10\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-10\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-10\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-10\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-11\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-11\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "webgpu: [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-11\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-11\")\u0000\"\n",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "webgpu: [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n"
+        ],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-3\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-3\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "debug: luma.gl: 'Type luma.log.set({debug: true}) in console to enable debug breakpoints',\nor create a device with the 'debug: true' prop.",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-4\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-4\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-5\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-5\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-6\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-6\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-7\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-7\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-8\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-8\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-9\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-9\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-10\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-10\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-11\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-11\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [RenderPipeline \"model-cached\"] has a strip primitive topology (PrimitiveTopology::LineStrip) but a strip index format of IndexFormat::Undefined, which prevents it for being used for indexed draw calls.\n - While encoding [RenderPassEncoder \"RenderPass-12\"].DrawIndexed(7, 1, 0, 0, 0).\n - While finishing [CommandEncoder \"CommandEncoder-1\"].\n\nDebug group stack:\n > \"Model(model).draw(RenderPass:\"RenderPass-12\")\u0000\"\n WebGPUDevice(webgpu-device)",
+          "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; [Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer \"CommandEncoder-1\" from CommandEncoder \"CommandEncoder-1\"]])\n WebGPUDevice(webgpu-device)"
+        ],
+        "png": "results/luma-webgpu-strip-index-format/webgpu-before.png"
+      }
+    }
+  },
+  "rmseBackends": {
+    "before": 0.0556155
+  }
+}

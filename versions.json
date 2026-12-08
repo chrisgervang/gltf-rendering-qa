@@ -42,7 +42,9 @@
       "DamagedHelmet",
       "Box",
       "ClearCoatTest",
-      "ClearcoatWicker"
+      "ClearcoatWicker",
+      "MeshPrimitiveModes",
+      "MeshoptCubeTest"
     ]
   }
 }

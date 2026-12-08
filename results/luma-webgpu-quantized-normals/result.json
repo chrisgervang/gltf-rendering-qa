@@ -1,0 +1,217 @@
+{
+  "case": "luma-webgpu-quantized-normals",
+  "title": "gltf: normalized 8-bit and 16-bit three-component attributes on WebGPU (observation, no fix)",
+  "repo": "luma.gl",
+  "model": "MeshoptCubeTest/glTF/MeshoptCubeTest.gltf",
+  "review": "MeshoptCubeTest stores NORMAL as normalized BYTE VEC3 and normalized SHORT VEC3 in some meshes. On WebGL the cubes draw. On WebGPU the layer fails to initialize with \"WebGPU does not support vertex format snorm8x3-webgl\", so nothing draws.",
+  "generatedAt": "2026-12-08T04:56:29.113Z",
+  "browser": {
+    "version": "Chrome/158.0.8127.108",
+    "mode": "headless",
+    "args": [
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--force-color-profile=srgb",
+      "--hide-scrollbars"
+    ]
+  },
+  "variants": {
+    "before": {
+      "deck.gl": {
+        "path": "upstream/deck.gl",
+        "branch": "master",
+        "commit": "52a139b494f200326dc125b179d5fc006ea8dd2c",
+        "dirty": false
+      },
+      "luma.gl": {
+        "path": "upstream/luma.gl",
+        "branch": "master",
+        "commit": "aa7dd814892f9bd2f1128e128e12defa290cb064",
+        "dirty": false
+      },
+      "loaders.gl": {
+        "path": "upstream/loaders.gl",
+        "branch": "master",
+        "commit": "e21cb590f5deaa4d64d31e767f659aa09ba8e3b4",
+        "dirty": false
+      }
+    }
+  },
+  "backends": {
+    "webgl": {
+      "before": {
+        "url": "http://127.0.0.1:57228/?case=luma-webgpu-quantized-normals&backend=webgl&variant=before",
+        "state": "ready",
+        "error": null,
+        "info": {
+          "device": {
+            "type": "webgl",
+            "info": {
+              "type": "webgl",
+              "gpu": "apple",
+              "gpuType": "integrated",
+              "gpuBackend": "metal",
+              "vendor": "Google Inc. (Apple)",
+              "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+              "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+              "shadingLanguage": "glsl",
+              "shadingLanguageVersion": 300
+            }
+          },
+          "modelBounds": {
+            "bounds": [
+              [
+                -6.1,
+                -0.8,
+                -0.5
+              ],
+              [
+                17.6,
+                19.8,
+                0.5
+              ]
+            ],
+            "center": [
+              5.750000000000002,
+              9.5,
+              0
+            ],
+            "size": [
+              23.700000000000003,
+              20.6,
+              1
+            ],
+            "radius": 15.708675946749938,
+            "recommendedOrbitDistance": 23.603522380144877
+          },
+          "extensionSupport": {
+            "KHR_mesh_quantization": {
+              "extensionName": "KHR_mesh_quantization",
+              "required": true,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "ratified",
+              "comment": "Loader-materialized quantized accessors retain their typed values and normalization."
+            },
+            "KHR_meshopt_compression": {
+              "extensionName": "KHR_meshopt_compression",
+              "required": false,
+              "supported": true,
+              "supportLevel": "built-in",
+              "standardStatus": "release-candidate",
+              "comment": "Decoded by loaders.gl v5 before luma.gl builds the scenegraph."
+            }
+          },
+          "modelsAtCreation": {
+            "total": 35,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 35
+            },
+            "cullMode": {
+              "none": 10,
+              "back": 25
+            },
+            "depthWriteEnabled": {
+              "true": 35
+            },
+            "depthCompare": {
+              "less": 35
+            },
+            "depthBias": {
+              "(default)": 35
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 35
+            },
+            "blend": {
+              "(default)": 35
+            }
+          },
+          "canvas": {
+            "width": 900,
+            "height": 800,
+            "devicePixelRatio": 1
+          },
+          "modelsAfterDraw": {
+            "total": 35,
+            "mirrored": 0,
+            "frontFace": {
+              "(default)": 35
+            },
+            "cullMode": {
+              "(default)": 35
+            },
+            "depthWriteEnabled": {
+              "(default)": 35
+            },
+            "depthCompare": {
+              "(default)": 35
+            },
+            "depthBias": {
+              "(default)": 35
+            },
+            "depthBiasSlopeScale": {
+              "(default)": 35
+            },
+            "blend": {
+              "(default)": 35
+            }
+          }
+        },
+        "errors": [],
+        "environment": {
+          "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "webgpuAdapter": {
+            "vendor": "apple",
+            "architecture": "metal-3",
+            "isFallbackAdapter": false
+          },
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "debug: luma.gl: WebGL uniform block reflection failed for \"projectUniforms\"; using supplied std140 metadata. Failed to validate WebGL uniform block \"projectUniforms\": reflected layout for \"projectUniforms.wrapLongitude\" does not match supplied std140 metadata"
+        ],
+        "png": "results/luma-webgpu-quantized-normals/webgl-before.png"
+      }
+    },
+    "webgpu": {
+      "before": {
+        "url": "http://127.0.0.1:57228/?case=luma-webgpu-quantized-normals&backend=webgpu&variant=before",
+        "state": "error",
+        "error": "initialization of ScenegraphLayer({id: 'model'}): WebGPU does not support vertex format snorm8x3-webgl\nError: initialization of ScenegraphLayer({id: 'model'}): WebGPU does not support vertex format snorm8x3-webgl\n    at ScenegraphLayer.raiseError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer.ts:672:15)\n    at LayerManager._handleError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:244:11)\n    at LayerManager._initializeLayer (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:375:12)\n    at LayerManager._updateSublayersRecursively (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:298:18)\n    at LayerManager._updateLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:266:10)\n    at LayerManager.setLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:164:10)\n    at LayerManager.updateLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:172:12)\n    at Deck._onRenderFrame (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/deck.ts:1282:23)\n    at AnimationLoop._renderFrame (http://127.0.0.1:57228/upstream/luma.gl/modules/engine/src/animation-loop/animation-loop.ts:270:37)\n    at AnimationLoop.redraw (http://127.0.0.1:57228/upstream/luma.gl/modules/engine/src/animation-loop/animation-loop.ts:179:10)",
+        "info": {
+          "device": {
+            "type": "webgpu",
+            "info": {
+              "type": "webgpu",
+              "vendor": "apple",
+              "renderer": "",
+              "version": "",
+              "gpu": "apple",
+              "gpuType": "unknown",
+              "gpuBackend": "unknown",
+              "gpuArchitecture": "metal-3",
+              "fallback": false,
+              "featureLevel": "core",
+              "subgroupMinSize": 32,
+              "subgroupMaxSize": 32,
+              "shadingLanguage": "wgsl",
+              "shadingLanguageVersion": 100
+            }
+          }
+        },
+        "errors": [],
+        "console": [
+          "debug: [vite] connecting...",
+          "debug: [vite] connected.",
+          "pageerror: initialization of ScenegraphLayer({id: 'model'}): WebGPU does not support vertex format snorm8x3-webgl\nError: initialization of ScenegraphLayer({id: 'model'}): WebGPU does not support vertex format snorm8x3-webgl\nScenegraphLayer.raiseError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer.ts:672:15)\nLayerManager._handleError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:244:11)\nLayerManager._initializeLayer (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:375:12)\nLayerManager._updateSublayersRecursively (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:298:18)\nLayerManager._updateLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:266:10)\nLayerManager.setLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:164:10)\nLayerManager.updateLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:172:12)\nDeck._onRenderFrame (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/deck.ts:1282:23)\nAnimationLoop._renderFrame (http://127.0.0.1:57228/upstream/luma.gl/modules/engine/src/animation-loop/animation-loop.ts:270:37)\nAnimationLoop.redraw (http://127.0.0.1:57228/upstream/luma.gl/modules/engine/src/animation-loop/animation-loop.ts:179:10)\nScenegraphLayer.raiseError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer.ts:672:15)\nLayerManager._handleError (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:244:11)\nLayerManager._initializeLayer (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:375:12)\nLayerManager._updateSublayersRecursively (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:298:18)\nLayerManager._updateLayers (http://127.0.0.1:57228/upstream/deck.gl/modules/core/src/lib/layer-manager.ts:266:10)\nLayerManager.setLayers (http://127.0.0.1:57228/u"
+        ]
+      }
+    }
+  },
+  "rmseBackends": {}
+}
