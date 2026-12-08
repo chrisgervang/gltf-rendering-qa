@@ -9,6 +9,7 @@
     "models": "node scripts/models.mjs",
     "serve": "node scripts/serve.mjs",
     "qa": "node scripts/qa.mjs",
+    "verify": "node scripts/verify-upstream.mjs",
     "aliases": "node scripts/print-aliases.mjs",
     "report": "node scripts/report.mjs",
     "scene": "vite --config vite.config.mjs",

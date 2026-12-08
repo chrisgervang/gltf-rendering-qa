@@ -109,6 +109,16 @@ watcher polled the checkouts at about two cores per server, and an edit under `s
 reloaded open pages in the middle of a run. A server keeps serving what it first served, so restart
 `npm run serve` after editing.
 
+## Checking newer upstream commits
+
+`npm run verify -- --out <dir>` renders every case once on the checkouts under `upstream/verify/`
+and prints the RMSE of each picture against the stored before and after renders. It writes
+nothing to `results/`. Use it after upstream moves, to see which fixes have landed and whether
+anything else changed. Clone or add a worktree of each library under `upstream/verify/` at the
+commits to test, or point `--deck`, `--luma` and `--loaders` at other checkouts. `--against <dir>`
+also compares with the pictures of an earlier run. Case ids after the flags limit the run. The
+timing cases are skipped.
+
 ## How before and after are produced
 
 For each case the runner starts two Vite dev servers, one per variant, as child processes on free
