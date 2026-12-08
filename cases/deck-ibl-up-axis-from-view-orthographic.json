@@ -45,7 +45,7 @@
     "translation": [
       0.56,
       -3.78,
-      1.1
+      -3.9
     ]
   },
   "size": [
@@ -53,6 +53,6 @@
     360
   ],
   "compareBackends": true,
-  "review": "EnvironmentTest as authored, with no orientation, in an OrthographicView with flipY false, so the model's +Y is up the screen and the view looks down -Z. Observed: the case cannot judge the up axis. The reflections are bands that turn from sphere to sphere in both variants, and WebGL and WebGPU disagree in both. The orthographic viewport's camera position is a point next to the target plane, so the PBR view vector runs along the plane toward the middle of the view and not toward the viewer.",
+  "review": "EnvironmentTest as authored, with no orientation, in an OrthographicView with flipY false, so the model's +Y is up the screen and the view looks down -Z. The model sits 5 units behind the target plane. An OrthographicViewport places its camera 1 / 2^zoom units from the target, so a model centered on the target loses its near half to the near plane and the render shows the inside of the far half.",
   "notes": "A separate finding: PBR in an OrthographicView needs a constant view direction. The branch treats +Z as up here, which is toward the viewer."
 }
