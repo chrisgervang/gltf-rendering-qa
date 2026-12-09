@@ -20,7 +20,7 @@ Sources read: deck.gl `ec398c7` (10.0.0-alpha.3), luma.gl `67dc397` (10.0.0), de
 
 The three luma.gl issues are linked from the v10.1 tracker in a comment on visgl/luma.gl#4224.
 
-Gaps 2, 5, 7, 8 and 9 are not filed.
+Gaps 2, 5, 7, 8, 9 and 10 are not filed.
 
 ## What works today
 
@@ -151,6 +151,28 @@ Ordered by how much each one limits the picture.
 - **Fill:** not a bug. A tint is the practical answer: multiply tile color by the sun's color and
   intensity in the same extension that adds haze. That is one more line in the haze injection.
 - **Lands in:** the application, or the community extension as an option. Small.
+
+### 10. The haze turns distant surfaces white toward the sun
+
+- **Seen:** with the haze on at midday, hills and far fields toward the sun come back white, as if
+  snow covered. `haze-toward-sun.png` shows it. Measured over the ground area of that still, the
+  share of pixels brighter than 80 percent is 1.7 percent with no haze and 22.4 percent with the
+  module's haze. Lowering the exposure to 1 leaves 4.1 percent and a dark sky. Lowering `haze` to
+  0.3 leaves 10.9 percent.
+- **Where:** luma.gl `modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts`.
+  `atmosphere_getColor` returns `color * transmittance + (1 - exp(-radiance * exposure))`. The two
+  terms are tone mapped apart and then added, so nothing bounds the sum. From 285 m up at this
+  sun, a level path of 15 km toward the sun has a transmittance of 0.72, 0.64, 0.48 and the added
+  term is 0.97 in every channel at exposure 3. At exposure 1 it is still 0.68. Away from the sun
+  the same path adds 0.39, 0.60, 0.79.
+- **Fill:** treat the scattered light as a veil. For a uniform path, the light scattered in is the
+  light of an endless path in that direction times the share of the surface the path hides:
+  `sky = 1 - exp(-(radiance / (1 - transmittance)) * exposure)` and
+  `color * transmittance + sky * (1 - transmittance)`. The result is a blend of two colors, so it
+  cannot pass white. `scene.html?hazeModel=veil` runs it, from `haze_veil` in `src/scene/look.ts`.
+  The ground share above falls to 1.8 percent, and the frame time is unchanged at 42 ms.
+- **Lands in:** luma.gl, in the GLSL and WGSL copies of `atmosphere_getColor`. Small. Gap 4 would
+  remove the cause, because one tone map after the sum needs no bound.
 
 ## Suggested order
 

@@ -224,5 +224,55 @@
         ]
       }
     ]
+  },
+  "haze-toward-sun": {
+    "panels": [
+      {
+        "image": "module-sun-high",
+        "title": "atmosphere_getColor, midday, looking toward the sun",
+        "callouts": [
+          {
+            "at": [
+              300,
+              105
+            ],
+            "label": [
+              330,
+              215
+            ],
+            "text": "Hills and far fields\ncome back white",
+            "box": [
+              0,
+              66,
+              960,
+              96
+            ]
+          }
+        ]
+      },
+      {
+        "image": "veil-sun-high",
+        "title": "Same view, scattered light bounded by the path transmittance",
+        "callouts": [
+          {
+            "at": [
+              300,
+              105
+            ],
+            "label": [
+              330,
+              215
+            ],
+            "text": "Terrain keeps its color\nunder a light haze",
+            "box": [
+              0,
+              66,
+              960,
+              96
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

@@ -24,9 +24,14 @@ export type SceneLook = {
   cloudCover: number;
   /** Exposure of the sky and the haze. The module's default is 1. */
   skyExposure: number;
+  /**
+   * How the haze is put over a surface. `module` is luma.gl's `atmosphere_getColor`. `veil` bounds
+   * the scattered light by how much of the surface the path hides (see `hazePlugin`).
+   */
+  hazeModel: 'module' | 'veil';
 };
 
-export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3};
+export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3, hazeModel: 'module'};
 
 export function parseLook(params: URLSearchParams): SceneLook {
   const parts = new Set((params.get('look') ?? '').split(',').filter(Boolean));
@@ -40,7 +45,8 @@ export function parseLook(params: URLSearchParams): SceneLook {
     sunHourOffset: number('sunHour', 0),
     hazeAmount: number('haze', DEFAULT_LOOK.hazeAmount),
     cloudCover: number('cover', DEFAULT_LOOK.cloudCover),
-    skyExposure: number('skyExposure', DEFAULT_LOOK.skyExposure)
+    skyExposure: number('skyExposure', DEFAULT_LOOK.skyExposure),
+    hazeModel: params.get('hazeModel') === 'veil' ? 'veil' : 'module'
   };
 }
 
@@ -95,7 +101,28 @@ export function skyLayers(sun: Sun, look: SceneLook, origin: {longitude: number;
   return layers;
 }
 
-const hazePlugin = {
+/**
+ * `atmosphere_getColor` adds the scattered light on top of the surface color with nothing to bound
+ * the sum. Toward the sun the module's forward scattering is about 390 times stronger than away
+ * from it, so surfaces a few kilometers away come back white. `haze_veil` treats the scattered
+ * light as a veil instead: it hides the share of the surface that the path's transmittance says it
+ * hides, and shows the sky of an endless path in that direction in its place. The result is a
+ * blend of two colors, so it cannot pass white.
+ */
+const HAZE_VEIL = `
+vec3 haze_veil(vec3 surface, vec3 position, vec3 camera) {
+  vec3 toSurface = position - camera;
+  float distanceM = length(toSurface);
+  if (distanceM < 0.001 || atmosphere.enabled < 0.5) return surface;
+  AtmosphereSample path = atmosphere_getScattering(camera, toSurface / distanceM, distanceM);
+  vec3 veil = vec3(1.0) - path.transmittance;
+  // Light scattered along a uniform path is the endless path's light times the veil.
+  vec3 endless = path.radiance / max(veil, vec3(1e-6));
+  vec3 sky = vec3(1.0) - exp(-endless * atmosphere.exposure);
+  return surface * path.transmittance + sky * veil;
+}`;
+
+const hazePlugin = (model: SceneLook['hazeModel']) => ({
   name: 'atmosphere-haze',
   module: atmosphere,
   injections: [
@@ -110,7 +137,7 @@ const hazePlugin = {
   hazeCamera = project.cameraPosition / hazeUnits;
 `
     },
-    {stage: 'fragment', target: '#decl', glsl: 'in vec3 hazePosition;\nflat in vec3 hazeCamera;'},
+    {stage: 'fragment', target: '#decl', glsl: `in vec3 hazePosition;\nflat in vec3 hazeCamera;${model === 'veil' ? HAZE_VEIL : ''}`},
     {
       stage: 'fragment',
       target: 'DECKGL_FILTER_COLOR',
@@ -119,11 +146,11 @@ const hazePlugin = {
 #ifdef MODULE_PICKING
   if (picking.isActive < 0.5)
 #endif
-  color = atmosphere_getColor(color, hazePosition, hazeCamera);
+  ${model === 'veil' ? 'color.rgb = haze_veil(color.rgb, hazePosition, hazeCamera);' : 'color = atmosphere_getColor(color, hazePosition, hazeCamera);'}
 `
     }
   ]
-};
+});
 
 /**
  * Aerial perspective from the same atmosphere as the sky: distant ground fades and takes the
@@ -133,8 +160,13 @@ export class HazeExtension extends LayerExtension {
   static extensionName = 'HazeExtension';
   static defaultProps = {hazeAtmosphere: {type: 'object', value: null}};
 
-  getShaders(this: any) {
-    return this.context.device.type === 'webgl' ? {plugins: [hazePlugin]} : {};
+  constructor(model: SceneLook['hazeModel'] = 'module') {
+    super({model});
+  }
+
+  // deck.gl calls this with the layer as `this` and the extension as the argument.
+  getShaders(this: any, extension: HazeExtension) {
+    return this.context.device.type === 'webgl' ? {plugins: [hazePlugin(extension.opts.model)]} : {};
   }
 
   draw(this: any) {
@@ -143,4 +175,3 @@ export class HazeExtension extends LayerExtension {
   }
 }
 
-export const HAZE_EXTENSION = new HazeExtension();

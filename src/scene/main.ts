@@ -1,5 +1,6 @@
 // The outdoor scene: Google Photorealistic 3D Tiles under a physical sky, with haze and clouds.
 // /scene.html?view=low|high&backend=webgl|webgpu&look=sky,sun,haze,clouds&sunHour=&haze=&cover=&skyExposure=
+//   &hazeModel=veil bounds the haze (see look.ts). &bearing=sun|away|<degrees> turns the camera.
 // The tiles need a key in a git-ignored .env, VITE_GOOGLE_MAPS_API_KEY. It travels only as the
 // X-GOOG-API-KEY request header. `window.__scene` is for the capture script.
 
@@ -8,7 +9,7 @@ import {Tile3DLayer} from '@deck.gl/geo-layers';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import dracoWrapperUrl from 'qa-loaders-root/modules/scene/src/draco/libs/draco_wasm_wrapper_gltf.js?url';
 import dracoWasmUrl from 'qa-loaders-root/modules/scene/src/draco/libs/draco_decoder_gltf.wasm?url';
-import {atmosphereProps, HAZE_EXTENSION, parseLook, skyLayers, sunFor} from './look';
+import {atmosphereProps, HazeExtension, parseLook, skyLayers, sunFor} from './look';
 
 const GOOGLE_3D_TILES_URL = 'https://tile.googleapis.com/v1/3dtiles/root.json';
 /** Noon on a clear winter day at the place below. */
@@ -22,11 +23,19 @@ const VIEWS: Record<string, {longitude: number; latitude: number; altitude: numb
 const params = new URLSearchParams(location.search);
 const backend = params.get('backend') === 'webgpu' ? 'webgpu' : 'webgl';
 const look = parseLook(params);
-const camera = VIEWS[params.get('view') ?? 'low'] ?? VIEWS.low;
+const view = VIEWS[params.get('view') ?? 'low'] ?? VIEWS.low;
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 const statusEl = document.getElementById('status')!;
 const creditsEl = document.getElementById('credits')!;
-const sun = sunFor(SCENE_TIME, camera.latitude, camera.longitude, look.sunHourOffset);
+const sun = sunFor(SCENE_TIME, view.latitude, view.longitude, look.sunHourOffset);
+/** The compass bearing of the sun, in degrees clockwise from north. */
+const sunBearing = (Math.atan2(sun.toSun[0], sun.toSun[1]) * 180) / Math.PI;
+const bearingParam = params.get('bearing');
+const camera = {
+  ...view,
+  bearing: bearingParam === 'sun' ? sunBearing : bearingParam === 'away' ? sunBearing + 180 : bearingParam !== null && Number.isFinite(Number(bearingParam)) ? Number(bearingParam) : view.bearing
+};
+const HAZE_EXTENSION = new HazeExtension(look.hazeModel);
 const errors: string[] = [];
 let credits = '';
 

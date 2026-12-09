@@ -12,7 +12,7 @@
 // the stored before and after renders: near 0 against "after" means the fix is in the checkout.
 
 import {spawn, spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -69,10 +69,13 @@ const cases = listCaseIds()
   // The uniform upload and draw cost cases are about time, and their pictures say nothing new.
   .filter(id => !/^luma-(upload-changed-uniforms|draw-cost)/.test(id))
   .map(loadCase);
+// A throwaway profile, removed on exit: each one is about 200 MB.
+const profileDir = mkdtempSync(resolve(tmpdir(), 'gltf-rendering-qa-chrome-verify-'));
+process.on('exit', () => rmSync(profileDir, {recursive: true, force: true}));
 const browser = await puppeteer.launch({
   executablePath: process.env.QA_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  userDataDir: mkdtempSync(resolve(tmpdir(), 'gltf-rendering-qa-chrome-verify-')),
+  userDataDir: profileDir,
   args: ['--no-first-run', '--no-default-browser-check', '--force-color-profile=srgb', '--hide-scrollbars']
 });
 mkdirSync(OUT, {recursive: true});

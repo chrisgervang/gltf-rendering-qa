@@ -6,7 +6,7 @@ deck.gl 10. Each shows the sky layers over Google Photorealistic 3D Tiles. The s
 
 ```sh
 npm run scene:stills     # scene-stills/*.jpg, ignored by git
-npm run scene:figures    # the four PNG files here, laid out by figures.json
+npm run scene:figures    # the PNG files here, laid out by figures.json
 ```
 
 The figures linked from the issues are the first ones, at commit `2055d49`. Those came from an
@@ -20,3 +20,11 @@ earlier copy of the same scene, so the camera and the sun differ slightly from t
 | `haze-exposure.png` | [luma.gl#4231](https://github.com/visgl/luma.gl/issues/4231), sky modules return display color |
 | `clouds.png` | [luma.gl#4232](https://github.com/visgl/luma.gl/issues/4232), clouds cannot stop at scene depth and render grey |
 | `haze-webgpu.png` | [deck.gl-community#1166](https://github.com/visgl/deck.gl-community/issues/1166), `FogExtension` has no WebGPU path |
+| `haze-toward-sun.png` | Not filed. Gap 10 in `GAPS.md`: `atmosphere_getColor` turns distant surfaces white toward the sun |
+
+`haze-toward-sun.png` came from these two stills:
+
+```sh
+npm run scene:stills -- --views=high module-sun="look=sky,sun,haze&bearing=sun" veil-sun="look=sky,sun,haze&bearing=sun&hazeModel=veil"
+npm run scene:figures -- haze-toward-sun
+```
