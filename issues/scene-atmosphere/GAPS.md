@@ -24,14 +24,27 @@ Gap 10 was filed on 2026-12-09 as visgl/luma.gl#4266. Gaps 2, 5, 7, 8 and 9 are 
 
 ## Upstream on 2026-12-09
 
-The three luma.gl issues were closed by pull requests merged that day. None of them has been
-checked in this scene yet, so the gap texts below still describe the commits in `versions.json`.
+The three luma.gl issues were closed by pull requests merged that day. `upstream-2026-12-09.png`
+shows this scene before and after, with no change to the scene's own code. The gap texts below
+still describe the commits in `versions.json`.
 
 | Gap | Closed by | Change |
 | --- | --- | --- |
 | 3 | visgl/luma.gl#4262 | Sky samples moved toward the denser low air, and the default exposure is 3 |
 | 4 | visgl/luma.gl#4261 | `atmosphere_getSkyRadiance` returns linear sky radiance, and the cloud ambient colors are settings |
 | 6 | visgl/luma.gl#4260 | `clouds_getColorToDistance` stops the clouds at a surface distance |
+
+Seen in the scene at luma.gl `70f240d`:
+
+- **Gap 3:** the dark olive band above the horizon is gone, at midday and with a late sun. A flat
+  strip below the horizon remains, tan at midday and dark brown late. It is the module's ground
+  boundary, drawn where the tiles stop short of the horizon.
+- **Gap 4:** nothing changes until a caller uses `atmosphere_getSkyRadiance` and its own tone map.
+  This scene does not.
+- **Gap 6:** sunlit cloud is white where it was grey. The scene still multiplies the sun color by
+  2.6, which is likely too much now. The slab is still drawn at far depth, because the scene calls
+  `clouds_getColor` and has not moved to `clouds_getColorToDistance`.
+- **WebGPU:** both views render with no page errors.
 
 Gap 10 is still there at luma.gl `70f240d`, the master commit after those merges. The linear
 function covers the sky only, and `atmosphere_getColor` is unchanged.

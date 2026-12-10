@@ -20,6 +20,7 @@ earlier copy of the same scene, so the camera and the sun differ slightly from t
 | `haze-exposure.png` | [luma.gl#4231](https://github.com/visgl/luma.gl/issues/4231), sky modules return display color |
 | `clouds.png` | [luma.gl#4232](https://github.com/visgl/luma.gl/issues/4232), clouds cannot stop at scene depth and render grey |
 | `haze-webgpu.png` | [deck.gl-community#1166](https://github.com/visgl/deck.gl-community/issues/1166), `FogExtension` has no WebGPU path |
+| `upstream-2026-12-09.png` | The cloud and late sun views before and after luma.gl#4260, #4261 and #4262, with the scene unchanged |
 | `haze-toward-sun.png` | [luma.gl#4266](https://github.com/visgl/luma.gl/issues/4266), `atmosphere_getColor` turns distant surfaces white toward the sun |
 
 `haze-toward-sun.png` came from these two stills, rendered against the upstream master commits of
