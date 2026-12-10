@@ -56,6 +56,7 @@ header, and the scripts print page errors without URLs.
 | `look` | Any of `sky`, `sun`, `haze`, `clouds`, comma separated, or `all` |
 | `sunHour` | Hours added to noon, for other times of day |
 | `haze`, `cover`, `skyExposure` | Aerosol amount (1), cloud cover (0.35), sky exposure (3) |
+| `blend` | `named` (default) gives the sky layers a blend operation. `factors` leaves it out, to reproduce visgl/luma.gl#4267 |
 
 The code is in `src/scene/`. `look.ts` holds the sun, the sky layers and the haze extension. The
 other four files are deck.gl-community's `AtmosphereLayer`, `CloudLayer` and their helpers,

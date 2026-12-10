@@ -9,7 +9,7 @@ import {clouds, type CloudProps} from '@luma.gl/shaders';
 import {skyView, getSkyViewUniforms, SKY_VERTEX_SOURCE, SKY_VERTEX_SHADER} from './sky-view';
 export {getSkyViewUniforms as getCloudViewUniforms} from './sky-view';
 
-export type CloudLayerProps = LayerProps & CloudProps;
+export type CloudLayerProps = LayerProps & CloudProps & {nameBlendOperation?: boolean};
 
 /** Animated sky clouds for flat-map perspective views. Place after celestial layers and before
  * opaque scene layers. The cloud slab remains at far depth and never writes the depth buffer.
@@ -27,6 +27,7 @@ export class CloudLayer extends Layer<CloudLayerProps> {
     velocity: [14, 4],
     sunDirection: [0, 0.8, 0.6],
     sunColor: [1, 0.95, 0.85],
+    nameBlendOperation: true,
     pickable: false
   };
   declare state: {model: Model};
@@ -50,6 +51,10 @@ export class CloudLayer extends Layer<CloudLayerProps> {
           depthWriteEnabled: false,
           cullMode: 'none',
           blend: true,
+          // luma.gl's WebGL device applies the factors only when an operation is named
+          // (visgl/luma.gl#4267). `nameBlendOperation: false` leaves them out, as the
+          // deck.gl-community layers do, to reproduce that issue.
+          ...(this.props.nameBlendOperation ? {blendColorOperation: 'add', blendAlphaOperation: 'add'} : {}),
           blendColorSrcFactor: 'one',
           blendColorDstFactor: 'one-minus-src-alpha',
           blendAlphaSrcFactor: 'one',

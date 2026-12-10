@@ -41,8 +41,8 @@ Seen in the scene at luma.gl `70f240d`:
   boundary, drawn where the tiles stop short of the horizon.
 - **Gap 4:** nothing changes until a caller uses `atmosphere_getSkyRadiance` and its own tone map.
   This scene does not.
-- **Gap 6:** sunlit cloud is white where it was grey. The scene still multiplies the sun color by
-  2.6, which is likely too much now. The slab is still drawn at far depth, because the scene calls
+- **Gap 6:** sunlit cloud is white where it was grey. The scene now multiplies the sun color by
+  1.5, down from 2.6, which blew the tops out. The slab is still drawn at far depth, because the scene calls
   `clouds_getColor` and has not moved to `clouds_getColorToDistance`.
 - **WebGPU:** both views render with no page errors.
 

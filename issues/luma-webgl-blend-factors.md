@@ -15,8 +15,8 @@ The sky layers in deck.gl-community set exactly these parameters. Their shaders 
 ```sh
 V=$PWD/upstream/verify-1209
 export QA_DECK_ROOT=$PWD/upstream/qa/deck-pr-11455 QA_LUMA_ROOT=$V/luma.gl QA_LOADERS_ROOT=$V/loaders.gl
-npm run scene:stills -- --views=low blend-before="look=sky,sun,haze,clouds"
-QA_LUMA_ROOT=$PWD/upstream/qa/luma-webgl-blend-factors npm run scene:stills -- --views=low blend-after="look=sky,sun,haze,clouds"
+npm run scene:stills -- --views=low blend-before="look=sky,sun,haze,clouds&blend=factors"
+QA_LUMA_ROOT=$PWD/upstream/qa/luma-webgl-blend-factors npm run scene:stills -- --views=low blend-after="look=sky,sun,haze,clouds&blend=factors"
 QA_LUMA_ROOT=$V/luma.gl npm run scene:stills -- --views=low blend-webgpu="backend=webgpu&look=sky,sun,clouds"
 ```
 

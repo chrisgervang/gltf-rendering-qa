@@ -8,14 +8,14 @@ import {Model} from '@luma.gl/engine';
 import {atmosphere, type AtmosphereProps} from '@luma.gl/shaders';
 import {skyView, getSkyViewUniforms, SKY_VERTEX_SOURCE, SKY_VERTEX_SHADER} from './sky-view';
 
-export type AtmosphereLayerProps = LayerProps & AtmosphereProps;
+export type AtmosphereLayerProps = LayerProps & AtmosphereProps & {nameBlendOperation?: boolean};
 
 /** Flat-map perspective sky. Draw before celestial bodies, clouds and opaque geometry.
  * Uses metre-space east/north/up rays and does not write depth or participate in picking.
  */
 export class AtmosphereLayer extends Layer<AtmosphereLayerProps> {
   static override layerName = 'AtmosphereLayer';
-  static override defaultProps = {...atmosphere.defaultUniforms, pickable: false};
+  static override defaultProps = {...atmosphere.defaultUniforms, nameBlendOperation: true, pickable: false};
   declare state: {model: Model};
   override getAttributeManager() {
     return null;
@@ -37,6 +37,10 @@ export class AtmosphereLayer extends Layer<AtmosphereLayerProps> {
           depthWriteEnabled: false,
           cullMode: 'none',
           blend: true,
+          // luma.gl's WebGL device applies the factors only when an operation is named
+          // (visgl/luma.gl#4267). `nameBlendOperation: false` leaves them out, as the
+          // deck.gl-community layers do, to reproduce that issue.
+          ...(this.props.nameBlendOperation ? {blendColorOperation: 'add', blendAlphaOperation: 'add'} : {}),
           blendColorSrcFactor: 'one',
           blendColorDstFactor: 'one-minus-src-alpha',
           blendAlphaSrcFactor: 'one',

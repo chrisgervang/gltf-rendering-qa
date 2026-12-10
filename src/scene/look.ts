@@ -29,9 +29,14 @@ export type SceneLook = {
    * the scattered light by how much of the surface the path hides (see `hazePlugin`).
    */
   hazeModel: 'module' | 'veil';
+  /**
+   * `named` gives the sky layers a blend operation, so luma.gl's WebGL device applies their
+   * factors. `factors` leaves it out, as deck.gl-community's layers do (visgl/luma.gl#4267).
+   */
+  blend: 'named' | 'factors';
 };
 
-export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3, hazeModel: 'module'};
+export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3, hazeModel: 'module', blend: 'named'};
 
 export function parseLook(params: URLSearchParams): SceneLook {
   const parts = new Set((params.get('look') ?? '').split(',').filter(Boolean));
@@ -46,7 +51,8 @@ export function parseLook(params: URLSearchParams): SceneLook {
     hazeAmount: number('haze', DEFAULT_LOOK.hazeAmount),
     cloudCover: number('cover', DEFAULT_LOOK.cloudCover),
     skyExposure: number('skyExposure', DEFAULT_LOOK.skyExposure),
-    hazeModel: params.get('hazeModel') === 'veil' ? 'veil' : 'module'
+    hazeModel: params.get('hazeModel') === 'veil' ? 'veil' : 'module',
+    blend: params.get('blend') === 'factors' ? 'factors' : 'named'
   };
 }
 
@@ -79,12 +85,14 @@ export function atmosphereProps(sun: Sun, look: SceneLook) {
 export function skyLayers(sun: Sun, look: SceneLook, origin: {longitude: number; latitude: number}, timeS: number): unknown[] {
   const coordinateOrigin = [origin.longitude, origin.latitude, 0];
   const layers: unknown[] = [];
-  if (look.sky) layers.push(new (AtmosphereLayer as any)({id: 'sky-atmosphere', coordinateOrigin, ...atmosphereProps(sun, look)}));
+  const nameBlendOperation = look.blend === 'named';
+  if (look.sky) layers.push(new (AtmosphereLayer as any)({id: 'sky-atmosphere', coordinateOrigin, nameBlendOperation, ...atmosphereProps(sun, look)}));
   if (look.clouds) {
     layers.push(
       new (CloudLayer as any)({
         id: 'sky-clouds',
         coordinateOrigin,
+        nameBlendOperation,
         cover: look.cloudCover,
         altitude: 1600,
         thickness: 900,
@@ -93,8 +101,8 @@ export function skyLayers(sun: Sun, look: SceneLook, origin: {longitude: number;
         time: timeS,
         velocity: [9, 3],
         sunDirection: sun.toSun,
-        // The module returns display color. This lifts the sun so lit cloud is not storm grey.
-        sunColor: sun.color.map(c => (c / 255) * 2.6)
+        // The module returns display color. 1.5 keeps sunlit tops white and leaves shading in them.
+        sunColor: sun.color.map(c => (c / 255) * 1.5)
       })
     );
   }
