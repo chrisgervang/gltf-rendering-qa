@@ -24,7 +24,7 @@ QA_LUMA_ROOT=$V/luma.gl npm run scene:stills -- --views=low blend-webgpu="backen
 
 ![Clouds on WebGL before the fix, on WebGL after it, and on WebGPU](luma-webgl-blend-factors-check/clouds-before-after.png)
 
-Top: WebGL on master. The underside and edges of each cloud are dark gray. Middle: WebGL with the change below. Bottom: WebGPU on master, for reference. The middle and bottom rows agree.
+The figure has three labeled panels. Actual is WebGL on master: the underside and edges of each cloud are dark gray. Expected is WebGL with the change below. Reference is WebGPU on master. Expected and Reference agree.
 
 ## Cause
 
