@@ -8,7 +8,7 @@ The sky layers in deck.gl-community set exactly these parameters. Their shaders 
 
 ## Reproduction
 
-- Scene: Google Photorealistic 3D Tiles with deck.gl-community's `AtmosphereLayer` and `CloudLayer`, in [gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa) as `scene.html`. The two layers are copies of the deck.gl-community ones, with the same blend parameters.
+- Scene: Google Photorealistic 3D Tiles with deck.gl-community's `AtmosphereLayer` and `CloudLayer`, in [gltf-rendering-qa](https://github.com/chrisgervang/gltf-rendering-qa) as `scene.html`. The two layers are copies of the deck.gl-community ones. With `&blend=factors` they set the same blend parameters as the originals. Without it the scene names a blend operation as a workaround.
 - Commits: luma.gl `70f240d` and loaders.gl `9809b8e`, master of 2026-12-09. deck.gl is visgl/deck.gl#11455 at `e765b2d`. deck.gl master replaces a model's parameters before each WebGL draw (visgl/deck.gl#11452), which hides this fault behind that one: there the model's factors never reach luma.gl at all.
 - Commands, in that project:
 
