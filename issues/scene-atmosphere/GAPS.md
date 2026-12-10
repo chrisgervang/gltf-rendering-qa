@@ -49,6 +49,117 @@ Seen in the scene at luma.gl `70f240d`:
 Gap 10 is still there at luma.gl `70f240d`, the master commit after those merges. The linear
 function covers the sky only, and `atmosphere_getColor` is unchanged.
 
+## Checked on 2026-12-09, after the merges
+
+Nothing in this section is posted upstream.
+
+**Sampling in visgl/luma.gl#4262 against the local patch.** `npm run atmosphere:samples` compares
+a CPU copy of the sky shader with a dense reference over 5544 rays, at exposure 3.
+
+| Spacing | Largest difference | Rays over 0.03 |
+| --- | --- | --- |
+| Even, before #4262 | 0.330 | 1363 |
+| Merged in #4262, 12 view and 4 sun samples | 0.116 | 641 |
+| Merged view rule with 6 sun samples | 0.055 | 45 |
+| `luma-atmosphere-density-samples`, 12 view and 6 sun samples | 0.055 | 42 |
+
+- The merged view rule and the patch's view rule are equivalent in practice. They differ by more
+  than 0.005 on 19 rays, all from cameras at 30 km or 90 km.
+- What is left is the sun march. With 4 samples, 250 of 924 rays are over 0.03 at a sun 5 degrees
+  up, and none at 30 or 60 degrees. With 6 samples, 26 remain at 5 degrees.
+- `luma-atmosphere-density-samples.patch` no longer applies to master and is superseded. It stays
+  here because it applies to the commit in `versions.json`.
+- The CPU copy is double precision. Frame time for 6 sun samples on master was not measured.
+
+**Still open after the merges.**
+
+- The tan band below the horizon, gap 3. The ground term only moved into
+  `atmosphere_getSkyRadiance`.
+- Toward the sun the sky itself is at 254 of 255 at exposure 3, from the horizon up to at least
+  30 degrees. The default exposure of 3 makes up for the missing multiple scattering, and the
+  forward lobe of the haze then saturates. This is the same cause as gap 10.
+- Nothing calls `clouds_getColorToDistance` yet, in luma.gl or in deck.gl-community, so a deck.gl
+  scene still draws clouds at far depth. A layer has no scene depth to pass it.
+- `atmosphere_getColor` has no linear counterpart. The README points to
+  `atmosphere_getScattering` for that.
+- The default exposure went from 1 to 3 with no entry in the upgrade guide. A caller of
+  `atmosphere_getColor` that set no exposure gets about three times the added haze.
+
+**Gap 10, visgl/luma.gl#4266.** The pull request visgl/luma.gl#4281, from the branch
+`fix/atmosphere-color-veil`, carries one tone map after the sum, in GLSL and WGSL, with a pixel test
+on both backends. It first carried the veil the issue proposes. The stills below changed that
+choice. Over the flat ground, `scene.html?ground=plane`, the branch gives the same still as
+`hazeModel=single` on master, with no channel different, on WebGL.
+
+Two things the issue does not say came out of the stills. `haze-models.png`,
+`haze-models-late.png` and `haze-models-away.png` show them. The rows are the ground just below
+the horizon, of 255.
+
+| Haze | Toward the sun, midday | Toward the sun, late | Away from the sun | Sky above, toward and away |
+| --- | --- | --- | --- | --- |
+| `atmosphere_getColor` on master | 255, 255, 254 | 255, 255, 250 | 157, 202, 213 | 254, 253, 250 and 204, 222, 227 |
+| Veil | 137, 152, 156 | 137, 153, 155 | 123, 144, 147 | the same |
+| One tone map after the sum | 232, 234, 229 | 251, 249, 232 | 135, 169, 188 | the same |
+
+- With the veil the haze no longer follows the light. Midday and late sun give the same ground
+  within 1 of 255, and the blue of the haze away from the sun is gone. At exposure 3 the veil's
+  sky term saturates, so the added light is close to `1 - transmittance` in every direction.
+- With the veil, far ground does not fade into the sky. It stops about 100 of 255 below it.
+- One tone map after the sum is `1 - (1 - color)^transmittance * exp(-radiance * exposure)`. It
+  is what a linear composite and the module's own curve give, it cannot pass 1, and far ground
+  ends at `atmosphere_getSkyColor`. `scene.html?hazeModel=single` runs it. It does not remove the
+  bright ground toward the sun, because that brightness is in the radiance: 1.10 at 15 km, against
+  0.08 to 0.27 at the zenith.
+- The curve's inverse has a pole at 1, so a channel at 1 stands for as much light as the floor on
+  `1 - color` allows. The branch floors it at 0.004, one 8-bit step, so that white surfaces still
+  fade. With a floor of 0.000001 a white surface 11 km away at night stayed at 0.9986. The scene's
+  `hazeModel=single` has no floor. The flat ground is too dark for the floor to matter.
+- So the white ground has two parts. The unbounded sum is a defect, and either model fixes it. The
+  brightness toward the sun is the model at exposure 3, and only the veil hides it, at the cost of
+  the two points above.
+
+**The same three over the Google tiles, 2026-12-10.** `tiles-haze-*.png`, WebGL, luma.gl
+`70f240d`, with the branch's shader for the single tone map. Mean color of a band of far hills and
+of the far fields in the high view, of 255:
+
+| Haze | Hills toward the sun, midday | Far fields toward the sun, midday | Far fields toward the sun, late | Far fields away from the sun |
+| --- | --- | --- | --- | --- |
+| None | 167, 168, 164 | 75, 81, 89 | not taken | 97, 107, 105 |
+| `atmosphere_getColor` on master | 253, 253, 252 | 214, 224, 229 | 249, 248, 234 | 139, 180, 207 |
+| Veil | 189, 195, 203 | 97, 109, 128 | 120, 127, 138 | 115, 133, 146 |
+| One tone map after the sum | 241, 242, 239 | 181, 187, 190 | 231, 225, 201 | 124, 153, 175 |
+
+- Away from the sun both fixes are clean, and master shows white specks on the far ground.
+- Toward the sun the single tone map takes the far hills from white to a graded pale haze, and the
+  hills are still close to the sky's own 254. The veil keeps them dark and sharp against a white
+  sky, and toward the late sun it shows almost no haze.
+- The light hangar roofs in the low view do not stand out under the single tone map.
+- The bands are fixed rows of the still and the top one includes some sky.
+
+**A separate exposure for the haze, 2026-12-10.** `tiles-haze-exposure-*.png`. The single tone
+map with the haze layers given a lower `exposure` than the sky, `scene.html?hazeExposure=`. It
+needs no shader change, because the tiles and the sky hold their own copy of the module's
+uniforms. Far fields in the high view, of 255:
+
+| Haze exposure, sky at 3 | Toward the sun, midday | Toward the sun, late | Away from the sun |
+| --- | --- | --- | --- |
+| 3 | 181, 187, 190 | 231, 225, 201 | 124, 153, 175 |
+| 1.5 | 139, 144, 147 | 200, 191, 162 | 106, 126, 137 |
+| 0.75 | 108, 113, 114 | 164, 155, 129 | 96, 109, 111 |
+| 0.4 | 90, 94, 96 | 137, 129, 109 | 91, 101, 97 |
+| No haze | 75, 81, 89 | not taken | 97, 107, 105 |
+
+- Why it works: exposure 3 suits the sky because single scattering leaves it dark. It is too high
+  for a sunlit surface. With `sunIntensity` 20 and the sun 30 degrees up, a surface of albedo 0.35
+  has radiance near 1.1, and the curve returns 0.35 for it at an exposure near 0.4. This is a
+  calculation, not a measurement.
+- At 1.5 the hills toward the sun are readable under a pale haze that keeps the color of the
+  light. At 0.4 there is almost no haze away from the sun.
+- A lower exposure for the whole scene, `skyExposure=1.5`, gives the same ground and a sky away
+  from the sun of 156, 180, 181 where it was 210, 225, 226.
+- Not checked: the step between far ground and the sky that a lower haze exposure must leave on a
+  flat horizon, and WebGPU.
+
 ## What works today
 
 | Part | Built from | Backend | Verdict |

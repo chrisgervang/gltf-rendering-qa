@@ -1,11 +1,13 @@
 // The outdoor scene: Google Photorealistic 3D Tiles under a physical sky, with haze and clouds.
 // /scene.html?view=low|high&backend=webgl|webgpu&look=sky,sun,haze,clouds&sunHour=&haze=&cover=&skyExposure=
-//   &hazeModel=veil bounds the haze (see look.ts). &bearing=sun|away|<degrees> turns the camera.
+//   &hazeModel=veil bounds the haze (see look.ts). &hazeExposure= gives the haze its own exposure. &bearing=sun|away|<degrees> turns the camera.
+//   &ground=plane draws a flat olive ground in place of the tiles, which needs no key.
 // The tiles need a key in a git-ignored .env, VITE_GOOGLE_MAPS_API_KEY. It travels only as the
 // X-GOOG-API-KEY request header. `window.__scene` is for the capture script.
 
 import {Deck, MapView} from '@deck.gl/core';
 import {Tile3DLayer} from '@deck.gl/geo-layers';
+import {SolidPolygonLayer} from '@deck.gl/layers';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import dracoWrapperUrl from 'qa-loaders-root/modules/scene/src/draco/libs/draco_wasm_wrapper_gltf.js?url';
 import dracoWasmUrl from 'qa-loaders-root/modules/scene/src/draco/libs/draco_decoder_gltf.wasm?url';
@@ -24,7 +26,9 @@ const params = new URLSearchParams(location.search);
 const backend = params.get('backend') === 'webgpu' ? 'webgpu' : 'webgl';
 const look = parseLook(params);
 const view = VIEWS[params.get('view') ?? 'low'] ?? VIEWS.low;
-const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+/** A flat ground stands in for the tiles, so the haze can be checked without a key. */
+const groundPlane = params.get('ground') === 'plane';
+const apiKey = groundPlane ? undefined : (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined);
 const statusEl = document.getElementById('status')!;
 const creditsEl = document.getElementById('credits')!;
 const sun = sunFor(SCENE_TIME, view.latitude, view.longitude, look.sunHourOffset);
@@ -69,7 +73,7 @@ function fail(message: string) {
 }
 
 function layers(timeS: number): unknown[] {
-  const haze = look.haze ? {extensions: [HAZE_EXTENSION], hazeAtmosphere: atmosphereProps(sun, look)} : {};
+  const haze = look.haze ? {extensions: [HAZE_EXTENSION], hazeAtmosphere: {...atmosphereProps(sun, look), exposure: look.hazeExposure}} : {};
   const tiles = apiKey
     ? [
         new Tile3DLayer({
@@ -86,10 +90,24 @@ function layers(timeS: number): unknown[] {
         } as never)
       ]
     : [];
-  return [...skyLayers(sun, look, camera, timeS), ...tiles];
+  // A square 110 km wide at sea level, in the olive of dry grassland.
+  const half = 0.5;
+  const plane = groundPlane
+    ? [
+        new SolidPolygonLayer({
+          id: 'ground-plane',
+          data: [[[camera.longitude - half, camera.latitude - half], [camera.longitude + half, camera.latitude - half], [camera.longitude + half, camera.latitude + half], [camera.longitude - half, camera.latitude + half]]],
+          getPolygon: (d: number[][]) => d,
+          getFillColor: [96, 104, 72],
+          material: false,
+          ...haze
+        } as never)
+      ]
+    : [];
+  return [...skyLayers(sun, look, camera, timeS), ...tiles, ...plane];
 }
 
-if (!apiKey) fail('No VITE_GOOGLE_MAPS_API_KEY in .env: the sky draws without the tiles.');
+if (!apiKey && !groundPlane) fail('No VITE_GOOGLE_MAPS_API_KEY in .env: the sky draws without the tiles.');
 
 const deck = new Deck({
   parent: document.getElementById('scene') as HTMLDivElement,

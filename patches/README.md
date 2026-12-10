@@ -46,6 +46,8 @@ were rewritten to describe the change only. The code is unchanged except for one
 | `luma-texture-transform-rotation` | luma.gl | 1 | 3 files, +8 −4 | Written on master of 2026-11-30 |
 | `luma-texture-transform-rotation-shared-mesh` | luma.gl | 2 | 4 files, +11 −5 | Not a separate fix: the commit of `luma-texture-transform-rotation` stacked on `luma-webgpu-shared-mesh`, so the TextureTransformTest case draws every marker on WebGPU. Both apply cleanly in that order |
 | `loaders-texture-transform-rotation` | loaders.gl | 1 | 1 file, +4 −2 | Written on master of 2026-11-30 |
+| `luma-atmosphere-density-samples` | luma.gl | 1 | 1 file, +63 −10 | Written on master of 2026-11-30. For the outdoor scene, not a glTF case. It has no file in `cases/`. See `issues/scene-atmosphere/GAPS.md`, gap 3. Superseded by visgl/luma.gl#4262, and it does not apply to luma.gl master after that merge |
+| `luma-atmosphere-haze-veil` | luma.gl | 1 | 1 file, +10 −4 | Written on master of 2026-11-30. For the outdoor scene, not a glTF case. See `issues/scene-atmosphere/GAPS.md`, gap 10. It still applies to luma.gl master at `70f240d`, but the pull request luma.gl#4281 carries one tone map after the sum instead, because the veil loses the color of the light. It edits other lines of the same file as `luma-atmosphere-density-samples`, and the two apply together |
 
 For the stacked cases, a case file can set `"before": "qa/<dependency>"` so that before and
 after differ by the case's own commit only. Both `luma-mirrored-node-front-face` cases do. The

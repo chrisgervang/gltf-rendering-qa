@@ -24,11 +24,14 @@ export type SceneLook = {
   cloudCover: number;
   /** Exposure of the sky and the haze. The module's default is 1. */
   skyExposure: number;
+  /** Exposure for the haze over surfaces. It defaults to `skyExposure`. */
+  hazeExposure: number;
   /**
    * How the haze is put over a surface. `module` is luma.gl's `atmosphere_getColor`. `veil` bounds
-   * the scattered light by how much of the surface the path hides (see `hazePlugin`).
+   * the scattered light by how much of the surface the path hides (see `hazePlugin`). `single`
+   * adds the scattered light to the surface in linear light and tone maps the sum once.
    */
-  hazeModel: 'module' | 'veil';
+  hazeModel: 'module' | 'veil' | 'single';
   /**
    * `named` gives the sky layers a blend operation, so luma.gl's WebGL device applies their
    * factors. `factors` leaves it out, as deck.gl-community's layers do (visgl/luma.gl#4267).
@@ -36,7 +39,7 @@ export type SceneLook = {
   blend: 'named' | 'factors';
 };
 
-export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3, hazeModel: 'module', blend: 'named'};
+export const DEFAULT_LOOK: SceneLook = {sky: false, sun: false, haze: false, clouds: false, sunHourOffset: 0, hazeAmount: 1, cloudCover: 0.35, skyExposure: 3, hazeExposure: 3, hazeModel: 'module', blend: 'named'};
 
 export function parseLook(params: URLSearchParams): SceneLook {
   const parts = new Set((params.get('look') ?? '').split(',').filter(Boolean));
@@ -51,7 +54,8 @@ export function parseLook(params: URLSearchParams): SceneLook {
     hazeAmount: number('haze', DEFAULT_LOOK.hazeAmount),
     cloudCover: number('cover', DEFAULT_LOOK.cloudCover),
     skyExposure: number('skyExposure', DEFAULT_LOOK.skyExposure),
-    hazeModel: params.get('hazeModel') === 'veil' ? 'veil' : 'module',
+    hazeExposure: number('hazeExposure', number('skyExposure', DEFAULT_LOOK.skyExposure)),
+    hazeModel: params.get('hazeModel') === 'veil' ? 'veil' : params.get('hazeModel') === 'single' ? 'single' : 'module',
     blend: params.get('blend') === 'factors' ? 'factors' : 'named'
   };
 }
@@ -130,6 +134,29 @@ vec3 haze_veil(vec3 surface, vec3 position, vec3 camera) {
   return surface * path.transmittance + sky * veil;
 }`;
 
+/**
+ * One tone map after the sum. With the module's curve `1 - exp(-x * exposure)`, the surface color
+ * goes back to linear light, the path attenuates it and adds its scattered light, and the curve is
+ * applied once. In closed form that is `1 - (1 - surface)^transmittance * exp(-radiance * exposure)`.
+ * A surface far away ends at the sky color of that direction.
+ */
+const HAZE_SINGLE = `
+vec3 haze_single(vec3 surface, vec3 position, vec3 camera) {
+  vec3 toSurface = position - camera;
+  float distanceM = length(toSurface);
+  if (distanceM < 0.001 || atmosphere.enabled < 0.5) return surface;
+  AtmosphereSample path = atmosphere_getScattering(camera, toSurface / distanceM, distanceM);
+  vec3 dark = pow(clamp(vec3(1.0) - surface, 0.0, 1.0), path.transmittance);
+  return vec3(1.0) - dark * exp(-path.radiance * atmosphere.exposure);
+}`;
+
+const HAZE_DECLARATIONS: Record<SceneLook['hazeModel'], string> = {module: '', veil: HAZE_VEIL, single: HAZE_SINGLE};
+const HAZE_CALLS: Record<SceneLook['hazeModel'], string> = {
+  module: 'color = atmosphere_getColor(color, hazePosition, hazeCamera);',
+  veil: 'color.rgb = haze_veil(color.rgb, hazePosition, hazeCamera);',
+  single: 'color.rgb = haze_single(color.rgb, hazePosition, hazeCamera);'
+};
+
 const hazePlugin = (model: SceneLook['hazeModel']) => ({
   name: 'atmosphere-haze',
   module: atmosphere,
@@ -145,7 +172,7 @@ const hazePlugin = (model: SceneLook['hazeModel']) => ({
   hazeCamera = project.cameraPosition / hazeUnits;
 `
     },
-    {stage: 'fragment', target: '#decl', glsl: `in vec3 hazePosition;\nflat in vec3 hazeCamera;${model === 'veil' ? HAZE_VEIL : ''}`},
+    {stage: 'fragment', target: '#decl', glsl: `in vec3 hazePosition;\nflat in vec3 hazeCamera;${HAZE_DECLARATIONS[model]}`},
     {
       stage: 'fragment',
       target: 'DECKGL_FILTER_COLOR',
@@ -154,7 +181,7 @@ const hazePlugin = (model: SceneLook['hazeModel']) => ({
 #ifdef MODULE_PICKING
   if (picking.isActive < 0.5)
 #endif
-  ${model === 'veil' ? 'color.rgb = haze_veil(color.rgb, hazePosition, hazeCamera);' : 'color = atmosphere_getColor(color, hazePosition, hazeCamera);'}
+  ${HAZE_CALLS[model]}
 `
     }
   ]

@@ -44,6 +44,9 @@ cp .env.example .env     # then add a Google Maps key with the Map Tiles API ena
 npm run scene            # then open http://127.0.0.1:5190/scene.html?look=sky,sun,haze
 npm run scene:stills     # six looks on two cameras, into scene-stills/
 npm run scene:figures    # the annotated figures in issues/scene-atmosphere/
+npm run scene:measure    # mean color of bands of rows in a still, or the RMSE between two stills
+npm run scene:time       # median draw time on WebGL, to compare a fix with master
+npm run atmosphere:samples   # a CPU copy of the sky shader against a dense reference
 ```
 
 Without a key the sky draws alone. `.env` is ignored by git, the key travels only as a request
@@ -57,6 +60,9 @@ header, and the scripts print page errors without URLs.
 | `sunHour` | Hours added to noon, for other times of day |
 | `haze`, `cover`, `skyExposure` | Aerosol amount (1), cloud cover (0.35), sky exposure (3) |
 | `blend` | `named` (default) gives the sky layers a blend operation. `factors` leaves it out, to reproduce visgl/luma.gl#4267 |
+| `hazeExposure` | Exposure for the haze over surfaces alone. It defaults to `skyExposure` |
+| `hazeModel` | `veil` or `single` in place of the module's haze. See `src/scene/look.ts` |
+| `ground` | `plane` draws a flat olive ground in place of the tiles. It needs no key |
 
 The code is in `src/scene/`. `look.ts` holds the sun, the sky layers and the haze extension. The
 other four files are deck.gl-community's `AtmosphereLayer`, `CloudLayer` and their helpers,

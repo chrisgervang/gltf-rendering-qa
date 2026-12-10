@@ -274,5 +274,806 @@
         ]
       }
     ]
+  },
+  "horizon-samples": {
+    "panels": [
+      {
+        "image": "before-low",
+        "title": "luma.gl master, sky alone, exposure 3",
+        "callouts": [
+          {
+            "at": [
+              300,
+              147
+            ],
+            "label": [
+              60,
+              60
+            ],
+            "text": "Grey green band above the horizon:\n12 even samples miss the low air",
+            "box": [
+              0,
+              134,
+              960,
+              26
+            ]
+          },
+          {
+            "at": [
+              620,
+              300
+            ],
+            "label": [
+              560,
+              360
+            ],
+            "text": "The module's ground, groundColor lit by the sun"
+          }
+        ]
+      },
+      {
+        "image": "after-low",
+        "title": "samples spaced by density, 12 view and 6 sun",
+        "callouts": [
+          {
+            "at": [
+              300,
+              147
+            ],
+            "label": [
+              60,
+              60
+            ],
+            "text": "The sky keeps its blue down to the horizon",
+            "box": [
+              0,
+              134,
+              960,
+              26
+            ]
+          },
+          {
+            "at": [
+              620,
+              300
+            ],
+            "label": [
+              560,
+              360
+            ],
+            "text": "Unchanged: sampling does not touch the ground"
+          }
+        ]
+      }
+    ]
+  },
+  "horizon-samples-late": {
+    "panels": [
+      {
+        "image": "before-late-low",
+        "title": "luma.gl master, sky alone, sun 3.5 hours past noon",
+        "callouts": [
+          {
+            "at": [
+              300,
+              150
+            ],
+            "label": [
+              60,
+              60
+            ],
+            "text": "Dark olive band above the horizon",
+            "box": [
+              0,
+              134,
+              960,
+              26
+            ]
+          }
+        ]
+      },
+      {
+        "image": "after-late-low",
+        "title": "samples spaced by density, 12 view and 6 sun",
+        "callouts": [
+          {
+            "at": [
+              300,
+              150
+            ],
+            "label": [
+              60,
+              60
+            ],
+            "text": "The glow runs down to the horizon",
+            "box": [
+              0,
+              134,
+              960,
+              26
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "haze-veil": {
+    "panels": [
+      {
+        "image": "plane-module-sun-high",
+        "title": "luma.gl master, haze toward the sun over a flat olive ground",
+        "callouts": [
+          {
+            "at": [
+              480,
+              135
+            ],
+            "label": [
+              80,
+              210
+            ],
+            "text": "Ground past a few kilometers comes back white"
+          }
+        ]
+      },
+      {
+        "image": "plane-patched-sun-high",
+        "title": "atmosphere_getColor as a veil",
+        "callouts": [
+          {
+            "at": [
+              480,
+              135
+            ],
+            "label": [
+              80,
+              210
+            ],
+            "text": "The ground fades toward the sky color\nand stays below white"
+          }
+        ]
+      }
+    ]
+  },
+  "haze-models": {
+    "panels": [
+      {
+        "image": "m-sun-high",
+        "title": "A. TODAY: luma.gl master, atmosphere_getColor  |  Looking toward the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is white: 255, 255, 254"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "f-sun-high",
+        "title": "B. VEIL: the fix proposed in luma.gl#4266  |  Looking toward the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is grey: 137, 152, 156\nHard edge against the sky"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "s-sun-high",
+        "title": "C. SINGLE TONE MAP: the alternative  |  Looking toward the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground fades into the sky\nStill very bright: 232, 234, 229"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      }
+    ]
+  },
+  "haze-models-late": {
+    "panels": [
+      {
+        "image": "m-late-high",
+        "title": "A. TODAY: luma.gl master, atmosphere_getColor  |  Looking toward the sun, 3.5 hours past noon",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is white: 255, 255, 250"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "f-late-high",
+        "title": "B. VEIL: the fix proposed in luma.gl#4266  |  Looking toward the sun, 3.5 hours past noon",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is grey: 137, 153, 155\nSame grey as at midday"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "s-late-high",
+        "title": "C. SINGLE TONE MAP: the alternative  |  Looking toward the sun, 3.5 hours past noon",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground fades into the sky\nWarm like the light: 251, 249, 232"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      }
+    ]
+  },
+  "haze-models-away": {
+    "panels": [
+      {
+        "image": "m-away-high",
+        "title": "A. TODAY: luma.gl master, atmosphere_getColor  |  Looking away from the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is blue haze: 157, 202, 213\nNo white in this direction"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "f-away-high",
+        "title": "B. VEIL: the fix proposed in luma.gl#4266  |  Looking away from the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is grey: 123, 144, 147\nHard edge against the sky"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      },
+      {
+        "image": "s-away-high",
+        "title": "C. SINGLE TONE MAP: the alternative  |  Looking away from the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              800,
+              70
+            ],
+            "label": [
+              470,
+              30
+            ],
+            "text": "Sky, identical in all three panels"
+          },
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground fades into the sky\nBlue haze kept: 135, 169, 188"
+          },
+          {
+            "at": [
+              760,
+              430
+            ],
+            "label": [
+              420,
+              340
+            ],
+            "text": "Flat olive test ground, seen through haze"
+          }
+        ]
+      }
+    ]
+  },
+  "tiles-haze-sun-high": {
+    "panels": [
+      {
+        "image": "tn-sun-high",
+        "title": "0. NO HAZE: the tiles as they are  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tm-sun-high",
+        "title": "A. TODAY: luma.gl master  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tv-sun-high",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-sun-high",
+        "title": "C. SINGLE TONE MAP: the local branch  |  toward the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-away-high": {
+    "panels": [
+      {
+        "image": "tn-away-high",
+        "title": "0. NO HAZE: the tiles as they are  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tm-away-high",
+        "title": "A. TODAY: luma.gl master  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tv-away-high",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-away-high",
+        "title": "C. SINGLE TONE MAP: the local branch  |  away from the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-late-high": {
+    "panels": [
+      {
+        "image": "tm-late-high",
+        "title": "A. TODAY: luma.gl master  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "tv-late-high",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "ts-late-high",
+        "title": "C. SINGLE TONE MAP: the local branch  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-sun-low": {
+    "panels": [
+      {
+        "image": "tn-sun-low",
+        "title": "0. NO HAZE: the tiles as they are  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tm-sun-low",
+        "title": "A. TODAY: luma.gl master  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tv-sun-low",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-sun-low",
+        "title": "C. SINGLE TONE MAP: the local branch  |  toward the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-away-low": {
+    "panels": [
+      {
+        "image": "tn-away-low",
+        "title": "0. NO HAZE: the tiles as they are  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tm-away-low",
+        "title": "A. TODAY: luma.gl master  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "tv-away-low",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-away-low",
+        "title": "C. SINGLE TONE MAP: the local branch  |  away from the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-late-low": {
+    "panels": [
+      {
+        "image": "tm-late-low",
+        "title": "A. TODAY: luma.gl master  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "tv-late-low",
+        "title": "B. VEIL: proposed in luma.gl#4266  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "ts-late-low",
+        "title": "C. SINGLE TONE MAP: the local branch  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-exposure-sun": {
+    "panels": [
+      {
+        "image": "tv-sun-high",
+        "title": "B. VEIL  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-sun-high",
+        "title": "C. SINGLE TONE MAP, haze exposure 3 (same as sky)  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th150-sun-high",
+        "title": "C1. haze exposure 1.5  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th075-sun-high",
+        "title": "C2. haze exposure 0.75  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th040-sun-high",
+        "title": "C3. haze exposure 0.4  |  toward the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-exposure-away": {
+    "panels": [
+      {
+        "image": "tv-away-high",
+        "title": "B. VEIL  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-away-high",
+        "title": "C. SINGLE TONE MAP, haze exposure 3 (same as sky)  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th150-away-high",
+        "title": "C1. haze exposure 1.5  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th075-away-high",
+        "title": "C2. haze exposure 0.75  |  away from the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "th040-away-high",
+        "title": "C3. haze exposure 0.4  |  away from the sun, midday",
+        "callouts": []
+      }
+    ]
+  },
+  "tiles-haze-exposure-late": {
+    "panels": [
+      {
+        "image": "tv-late-high",
+        "title": "B. VEIL  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "ts-late-high",
+        "title": "C. SINGLE TONE MAP, haze exposure 3 (same as sky)  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "th150-late-high",
+        "title": "C1. haze exposure 1.5  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "th075-late-high",
+        "title": "C2. haze exposure 0.75  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      },
+      {
+        "image": "th040-late-high",
+        "title": "C3. haze exposure 0.4  |  toward the sun, 3.5 h past noon",
+        "callouts": []
+      }
+    ]
+  },
+  "pr-single-tone-map": {
+    "panels": [
+      {
+        "image": "m-sun-high",
+        "title": "BEFORE: luma.gl master, atmosphere_getColor  |  toward the sun, midday",
+        "callouts": [
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground is white: 255, 255, 254"
+          }
+        ]
+      },
+      {
+        "image": "b-sun-high",
+        "title": "AFTER: one tone map after the sum  |  same view",
+        "callouts": [
+          {
+            "at": [
+              480,
+              132
+            ],
+            "label": [
+              60,
+              190
+            ],
+            "text": "Far ground stays below white: 232, 234, 229"
+          }
+        ]
+      }
+    ]
+  },
+  "pr-single-tone-map-tiles": {
+    "panels": [
+      {
+        "image": "tm-sun-high",
+        "title": "BEFORE: luma.gl master  |  toward the sun, midday",
+        "callouts": []
+      },
+      {
+        "image": "ts-sun-high",
+        "title": "AFTER: one tone map after the sum, exposure 3",
+        "callouts": []
+      },
+      {
+        "image": "th150-sun-high",
+        "title": "AFTER, with exposure 1.5 on the surfaces and 3 on the sky",
+        "callouts": []
+      }
+    ]
   }
 }

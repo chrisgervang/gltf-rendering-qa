@@ -1,0 +1,148 @@
+From 0873c355140a3a6c7e0de75e2270656575c9d288 Mon Sep 17 00:00:00 2001
+From: Chris Gervang <chrisgervang@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 23:34:06 -0800
+Subject: [PATCH] fix(shaders): space the atmosphere samples by density
+
+atmosphere_getScattering took 12 evenly spaced view samples and 4 evenly spaced
+sun samples. A ray near the horizon is hundreds of kilometers long, so one or
+two samples landed in the dense low air, and the sky lost blue in a band just
+above the horizon. The first sun sample of a midday sun sat 12 km up, above
+nearly all of the haze.
+
+The sample bounds now crowd toward the distance where the ray is lowest, by the
+square of their offset: the ground when the ray ends there, the closest approach
+to the planet when the camera is above the atmosphere, and the camera otherwise.
+The view march keeps 12 samples. The sun march takes 6, spaced the same way from
+the sample point.
+---
+ .../modules/lighting/atmosphere/atmosphere.ts | 73 ++++++++++++++++---
+ 1 file changed, 63 insertions(+), 10 deletions(-)
+
+diff --git a/modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts b/modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts
+index 71694c2..b4c2761 100644
+--- a/modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts
++++ b/modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts
+@@ -76,6 +76,17 @@ vec2 atmosphere_getDensity(vec3 position) {
+   float height = max(length(position) - atmosphere.planetRadius, 0.0);
+   return exp(-vec2(height / 8000.0, height / 1200.0));
+ }
++// Distance of a sample bound, for a fraction from 0 to 1 of the way from start to end. The bounds
++// crowd toward dense, the distance at which the ray is lowest, by the square of their offset.
++float atmosphere_getSampleBound(float fraction, float start, float end, float dense) {
++  float split = (dense - start) / max(end - start, 0.000001);
++  if (fraction < split) {
++    float offset = (split - fraction) / split;
++    return dense - (dense - start) * offset * offset;
++  }
++  float offset = (fraction - split) / max(1.0 - split, 0.000001);
++  return dense + (end - dense) * offset * offset;
++}
+ AtmosphereSample atmosphere_getScattering(vec3 camera, vec3 direction, float distanceLimit) {
+   AtmosphereSample result;
+   result.radiance = vec3(0.0);
+@@ -95,21 +106,35 @@ AtmosphereSample atmosphere_getScattering(vec3 camera, vec3 direction, float dis
+   float rayleighPhase = 0.0596831 * (1.0 + cosine * cosine);
+   float asymmetry = 0.76;
+   float miePhase = (1.0 - asymmetry * asymmetry) / (12.566371 * pow(max(1.0 + asymmetry * asymmetry - 2.0 * asymmetry * cosine, 0.001), 1.5));
+-  float stepLength = (end - start) / 12.0;
++  // The air is densest where the ray is lowest: at the ground when the ray ends there, at its
++  // closest approach to the planet when the camera is above the atmosphere, else at the camera.
++  float dense = start;
++  if (shell.x > 0.0) {
++    dense = clamp(-dot(origin, direction), start, end);
++  } else if (ground.x > 0.0 && end >= ground.x) {
++    dense = end;
++  }
++  float sampleStart = start;
+   vec2 opticalDepth = vec2(0.0);
+   vec3 radiance = vec3(0.0);
+   for (int sampleIndex = 0; sampleIndex < 12; sampleIndex++) {
+-    vec3 position = origin + direction * (start + (float(sampleIndex) + 0.5) * stepLength);
++    float sampleEnd = atmosphere_getSampleBound(float(sampleIndex + 1) / 12.0, start, end, dense);
++    float stepLength = sampleEnd - sampleStart;
++    vec3 position = origin + direction * (sampleStart + 0.5 * stepLength);
++    sampleStart = sampleEnd;
+     vec2 density = atmosphere_getDensity(position);
+     vec2 centerDepth = opticalDepth + density * stepLength * 0.5;
+     opticalDepth += density * stepLength;
+     vec2 solarGround = atmosphere_intersectSphere(position, sunlight, atmosphere.planetRadius);
+     if (solarGround.x > 0.0) continue;
+     float solarDistance = max(atmosphere_intersectSphere(position, sunlight, atmosphere.planetRadius + 100000.0).y, 0.0);
+-    float solarStep = solarDistance / 4.0;
++    float solarStart = 0.0;
+     vec2 solarDepth = vec2(0.0);
+-    for (int solarIndex = 0; solarIndex < 4; solarIndex++) {
+-      solarDepth += atmosphere_getDensity(position + sunlight * ((float(solarIndex) + 0.5) * solarStep)) * solarStep;
++    for (int solarIndex = 0; solarIndex < 6; solarIndex++) {
++      float solarEnd = atmosphere_getSampleBound(float(solarIndex + 1) / 6.0, 0.0, solarDistance, 0.0);
++      float solarStep = solarEnd - solarStart;
++      solarDepth += atmosphere_getDensity(position + sunlight * (solarStart + 0.5 * solarStep)) * solarStep;
++      solarStart = solarEnd;
+     }
+     vec3 attenuation = exp(-rayleigh * (centerDepth.x + solarDepth.x) - mie * (centerDepth.y + solarDepth.y));
+     radiance += attenuation * (rayleigh * density.x * rayleighPhase + mie * density.y * miePhase) * stepLength;
+@@ -171,6 +196,20 @@ fn atmosphere_getDensity(position: vec3f) -> vec2f {
+   var height: f32 = max(length(position) - atmosphere.planetRadius, 0.0);
+   return exp(-vec2f(height / 8000.0, height / 1200.0));
+ }
++// Distance of a sample bound, for a fraction from 0 to 1 of the way from start to end. The bounds
++// crowd toward dense, the distance at which the ray is lowest, by the square of their offset.
++fn atmosphere_getSampleBound(fraction: f32,
++  start: f32,
++  end: f32,
++  dense: f32) -> f32 {
++  var split: f32 = (dense - start) / max(end - start, 0.000001);
++  if (fraction < split) {
++    var offset: f32 = (split - fraction) / split;
++    return dense - (dense - start) * offset * offset;
++  }
++  var offset: f32 = (fraction - split) / max(1.0 - split, 0.000001);
++  return dense + (end - dense) * offset * offset;
++}
+ fn atmosphere_getScattering(camera: vec3f,
+   direction: vec3f,
+   distanceLimit: f32) -> AtmosphereSample {
+@@ -192,21 +231,35 @@ fn atmosphere_getScattering(camera: vec3f,
+   var rayleighPhase: f32 = 0.0596831 * (1.0 + cosine * cosine);
+   var asymmetry: f32 = 0.76;
+   var miePhase: f32 = (1.0 - asymmetry * asymmetry) / (12.566371 * pow(max(1.0 + asymmetry * asymmetry - 2.0 * asymmetry * cosine, 0.001), 1.5));
+-  var stepLength: f32 = (end - start) / 12.0;
++  // The air is densest where the ray is lowest: at the ground when the ray ends there, at its
++  // closest approach to the planet when the camera is above the atmosphere, else at the camera.
++  var dense: f32 = start;
++  if (shell.x > 0.0) {
++    dense = clamp(-dot(origin, direction), start, end);
++  } else if (ground.x > 0.0 && end >= ground.x) {
++    dense = end;
++  }
++  var sampleStart: f32 = start;
+   var opticalDepth: vec2f = vec2f(0.0);
+   var radiance: vec3f = vec3f(0.0);
+   for (var sampleIndex: i32 = 0; sampleIndex < 12; sampleIndex++) {
+-    var position: vec3f = origin + direction * (start + (f32(sampleIndex) + 0.5) * stepLength);
++    var sampleEnd: f32 = atmosphere_getSampleBound(f32(sampleIndex + 1) / 12.0, start, end, dense);
++    var stepLength: f32 = sampleEnd - sampleStart;
++    var position: vec3f = origin + direction * (sampleStart + 0.5 * stepLength);
++    sampleStart = sampleEnd;
+     var density: vec2f = atmosphere_getDensity(position);
+     var centerDepth: vec2f = opticalDepth + density * stepLength * 0.5;
+     opticalDepth += density * stepLength;
+     var solarGround: vec2f = atmosphere_intersectSphere(position, sunlight, atmosphere.planetRadius);
+     if (solarGround.x > 0.0) { continue; }
+     var solarDistance: f32 = max(atmosphere_intersectSphere(position, sunlight, atmosphere.planetRadius + 100000.0).y, 0.0);
+-    var solarStep: f32 = solarDistance / 4.0;
++    var solarStart: f32 = 0.0;
+     var solarDepth: vec2f = vec2f(0.0);
+-    for (var solarIndex: i32 = 0; solarIndex < 4; solarIndex++) {
+-      solarDepth += atmosphere_getDensity(position + sunlight * ((f32(solarIndex) + 0.5) * solarStep)) * solarStep;
++    for (var solarIndex: i32 = 0; solarIndex < 6; solarIndex++) {
++      var solarEnd: f32 = atmosphere_getSampleBound(f32(solarIndex + 1) / 6.0, 0.0, solarDistance, 0.0);
++      var solarStep: f32 = solarEnd - solarStart;
++      solarDepth += atmosphere_getDensity(position + sunlight * (solarStart + 0.5 * solarStep)) * solarStep;
++      solarStart = solarEnd;
+     }
+     var attenuation: vec3f = exp(-rayleigh * (centerDepth.x + solarDepth.x) - mie * (centerDepth.y + solarDepth.y));
+     radiance += attenuation * (rayleigh * density.x * rayleighPhase + mie * density.y * miePhase) * stepLength;
+-- 
+2.54.0 (Apple Git-157)
+
