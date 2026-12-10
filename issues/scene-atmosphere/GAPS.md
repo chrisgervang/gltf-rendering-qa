@@ -22,6 +22,20 @@ The three luma.gl issues are linked from the v10.1 tracker in a comment on visgl
 
 Gaps 2, 5, 7, 8, 9 and 10 are not filed.
 
+## Upstream on 2026-12-09
+
+The three luma.gl issues were closed by pull requests merged that day. None of them has been
+checked in this scene yet, so the gap texts below still describe the commits in `versions.json`.
+
+| Gap | Closed by | Change |
+| --- | --- | --- |
+| 3 | visgl/luma.gl#4262 | Sky samples moved toward the denser low air, and the default exposure is 3 |
+| 4 | visgl/luma.gl#4261 | `atmosphere_getSkyRadiance` returns linear sky radiance, and the cloud ambient colors are settings |
+| 6 | visgl/luma.gl#4260 | `clouds_getColorToDistance` stops the clouds at a surface distance |
+
+Gap 10 is still there at luma.gl `70f240d`, the master commit after those merges. The linear
+function covers the sky only, and `atmosphere_getColor` is unchanged.
+
 ## What works today
 
 | Part | Built from | Backend | Verdict |
@@ -155,24 +169,33 @@ Ordered by how much each one limits the picture.
 ### 10. The haze turns distant surfaces white toward the sun
 
 - **Seen:** with the haze on at midday, hills and far fields toward the sun come back white, as if
-  snow covered. `haze-toward-sun.png` shows it. Measured over the ground area of that still, the
-  share of pixels brighter than 80 percent is 1.7 percent with no haze and 22.4 percent with the
-  module's haze. Lowering the exposure to 1 leaves 4.1 percent and a dark sky. Lowering `haze` to
-  0.3 leaves 10.9 percent.
+  snow covered. `haze-toward-sun.png` shows it, rendered at luma.gl `70f240d`. Measured over the
+  ground area of that still, the share of pixels brighter than 80 percent is:
+
+  | Setting | luma.gl `aa7dd81`, 2026-11-30 | luma.gl `70f240d`, 2026-12-09 |
+  | --- | --- | --- |
+  | No haze | 1.7% | 1.7% |
+  | Module's haze, exposure 3 | 22.4% | 20.9% |
+  | Module's haze, exposure 1, which also renders a dark sky | 4.1% | 3.7% |
+  | Module's haze, `haze` 0.3 | 10.9% | 10.2% |
+  | Bounded haze, exposure 3 | 1.8% | 1.8% |
+
 - **Where:** luma.gl `modules/shaders/src/modules/lighting/atmosphere/atmosphere.ts`.
   `atmosphere_getColor` returns `color * transmittance + (1 - exp(-radiance * exposure))`. The two
   terms are tone mapped apart and then added, so nothing bounds the sum. From 285 m up at this
   sun, a level path of 15 km toward the sun has a transmittance of 0.72, 0.64, 0.48 and the added
-  term is 0.97 in every channel at exposure 3. At exposure 1 it is still 0.68. Away from the sun
-  the same path adds 0.39, 0.60, 0.79.
+  term is 0.96, 0.96, 0.95 at exposure 3 with the sampling at `70f240d`. At exposure 1 it is still
+  0.67, 0.67, 0.63. Away from the sun the same path adds 0.38, 0.58, 0.75. The older sampling gave
+  0.97 in every channel toward the sun.
 - **Fill:** treat the scattered light as a veil. For a uniform path, the light scattered in is the
   light of an endless path in that direction times the share of the surface the path hides:
   `sky = 1 - exp(-(radiance / (1 - transmittance)) * exposure)` and
   `color * transmittance + sky * (1 - transmittance)`. The result is a blend of two colors, so it
   cannot pass white. `scene.html?hazeModel=veil` runs it, from `haze_veil` in `src/scene/look.ts`.
-  The ground share above falls to 1.8 percent, and the frame time is unchanged at 42 ms.
-- **Lands in:** luma.gl, in the GLSL and WGSL copies of `atmosphere_getColor`. Small. Gap 4 would
-  remove the cause, because one tone map after the sum needs no bound.
+  The ground share falls to 1.8 percent. The frame time does not rise: the median of three rounds
+  at `70f240d` was 48.3 ms with the module's haze and 46.8 ms bounded.
+- **Lands in:** luma.gl, in the GLSL and WGSL copies of `atmosphere_getColor`. Small. The default
+  exposure is 3 since visgl/luma.gl#4262, so a caller gets this without setting anything.
 
 ## Suggested order
 

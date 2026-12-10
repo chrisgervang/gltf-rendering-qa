@@ -22,9 +22,13 @@ earlier copy of the same scene, so the camera and the sun differ slightly from t
 | `haze-webgpu.png` | [deck.gl-community#1166](https://github.com/visgl/deck.gl-community/issues/1166), `FogExtension` has no WebGPU path |
 | `haze-toward-sun.png` | Not filed. Gap 10 in `GAPS.md`: `atmosphere_getColor` turns distant surfaces white toward the sun |
 
-`haze-toward-sun.png` came from these two stills:
+`haze-toward-sun.png` came from these two stills, rendered against the upstream master commits of
+2026-12-09 (deck.gl `13118ff`, luma.gl `70f240d`, loaders.gl `9809b8e`) checked out under
+`upstream/verify-1209/`:
 
 ```sh
+V=$PWD/upstream/verify-1209
+export QA_DECK_ROOT=$V/deck.gl QA_LUMA_ROOT=$V/luma.gl QA_LOADERS_ROOT=$V/loaders.gl
 npm run scene:stills -- --views=high module-sun="look=sky,sun,haze&bearing=sun" veil-sun="look=sky,sun,haze&bearing=sun&hazeModel=veil"
 npm run scene:figures -- haze-toward-sun
 ```
