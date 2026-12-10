@@ -20,7 +20,7 @@ Sources read: deck.gl `ec398c7` (10.0.0-alpha.3), luma.gl `67dc397` (10.0.0), de
 
 The three luma.gl issues are linked from the v10.1 tracker in a comment on visgl/luma.gl#4224.
 
-Gaps 2, 5, 7, 8, 9 and 10 are not filed.
+Gap 10 was filed on 2026-12-09 as visgl/luma.gl#4266. Gaps 2, 5, 7, 8 and 9 are not filed.
 
 ## Upstream on 2026-12-09
 
