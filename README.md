@@ -54,11 +54,14 @@ header, and the scripts print page errors without URLs.
 
 | Parameter | Values |
 | --- | --- |
-| `view` | `low` (default) or `high`, two cameras over a small coastal airport |
+| `view` | `low` (default) or `high`, two cameras over a small coastal airport. `ground` is a first-person camera 8 m above the apron behind five posts, 2 m tall, that stand on the ground |
 | `backend` | `webgl` (default) or `webgpu`. Haze is WebGL only, see deck.gl-community#1166 |
 | `look` | Any of `sky`, `sun`, `haze`, `clouds`, comma separated, or `all` |
 | `sunHour` | Hours added to noon, for other times of day |
 | `haze`, `cover`, `skyExposure` | Aerosol amount (1), cloud cover (0.35), sky exposure (3) |
+| `coarse` | `hide` leaves out a tile with children whose screen-space error is over `coarseLimit` pixels (64). See `issues/tiles-coarse-stand-ins.md` |
+| `tiles` | JSON that replaces single `Tileset3D` options, for example `{"skipLevelOfDetail":false}` |
+| `eye`, `posts` | In the `ground` view: camera height above the ground in meters (8), and `posts=0` to leave the posts out |
 | `blend` | `named` (default) gives the sky layers a blend operation. `factors` leaves it out, to reproduce visgl/luma.gl#4267 |
 | `hazeExposure` | Exposure for the haze over surfaces alone. It defaults to `skyExposure` |
 | `hazeModel` | `veil` or `single` in place of the module's haze. See `src/scene/look.ts` |
