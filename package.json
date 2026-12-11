@@ -17,7 +17,8 @@
     "scene:figures": "node scripts/scene-figures.mjs",
     "scene:measure": "node scripts/scene-measure.mjs",
     "scene:time": "node scripts/scene-time.mjs",
-    "atmosphere:samples": "node scripts/atmosphere-samples.mjs"
+    "atmosphere:samples": "node scripts/atmosphere-samples.mjs",
+    "alpha-modes": "node scripts/alpha-modes.mjs"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.5",

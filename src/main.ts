@@ -48,6 +48,8 @@ type CaseFile = {
     | {view: 'globe' | 'first-person' | 'orthographic'; viewState: Record<string, unknown>; viewProps?: Record<string, unknown>};
   placement?: Placement;
   lighting?: {ambient?: Light; directional?: Light[]};
+  /** ScenegraphLayer's _lighting prop. 'flat' is the layer's default; the cases use 'pbr' unless they say otherwise. */
+  scenegraphLighting?: 'flat' | 'pbr';
   environment?: EnvironmentSpec;
   layer?: Record<string, unknown>;
   modelParameters?: ModelParameterRule[];
@@ -277,7 +279,9 @@ async function run(c: CaseFile) {
   const loadOptions = {
     core: {worker: false},
     modules: {'draco_wasm_wrapper_gltf.js': dracoWrapperUrl, 'draco_decoder_gltf.wasm': dracoWasmUrl},
-    ...c.loadOptions
+    ...c.loadOptions,
+    // &premultiplyAlpha=none decodes images with straight alpha, as glTF stores them.
+    ...(params.get('premultiplyAlpha') ? {imagebitmap: {premultiplyAlpha: params.get('premultiplyAlpha')}} : {})
   };
   const gltf = load(MODELS_URL + c.model, GLTFLoader, loadOptions as never);
   const {view, viewState} = viewFor(c);
@@ -348,7 +352,8 @@ async function run(c: CaseFile) {
         getScale: placement?.scale ?? [1, 1, 1],
         getTranslation: placement?.translation ?? [0, 0, 0],
         sizeScale: placement?.sizeScale ?? 1,
-        _lighting: 'pbr',
+        // &lighting=flat or &lighting=pbr overrides the case.
+        _lighting: params.get('lighting') ?? c.scenegraphLighting ?? 'pbr',
         _imageBasedLightingEnvironment: environment,
         getScene: (scenegraphs: {scenes: Scene[]; modelBounds?: unknown; extensionSupport?: Map<string, unknown>}) => {
           const scene = scenegraphs.scenes[0];
