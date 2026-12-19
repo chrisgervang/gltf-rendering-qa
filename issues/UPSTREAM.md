@@ -1,0 +1,76 @@
+# The issues on the current releases
+
+This page records what each issue in this folder looks like on the current releases in
+`versions.json`: deck.gl v10.0.0-rc.1 (`233467e`), luma.gl 10.0.6 (`dee01ef`) and loaders.gl
+5.0.11 (`fcf37c3`). Every picture in `results/` was drawn on the baseline, the master commits of
+2026-11-30. The run was on 2026-12-19, headless Chrome 158 on an Apple M1 Max.
+
+## How it was run
+
+```sh
+npm run upstream
+npm run verify -- --out /tmp/verify-current
+npm run verify -- --set verify --out /tmp/verify-1211 --against /tmp/verify-current   # with deck.gl c95f9d3, luma.gl cd8fcdf and loaders.gl 2c736e5 under upstream/verify/
+npm run alpha-modes -- --out /tmp/alpha-current
+```
+
+The 2026-12-11 commits are the last ones `npm run verify` was run on before this. Comparing the
+two runs shows what changed between 2026-12-11 and the releases.
+
+- `upstream-v10.0.0-rc.1/verify-rc1.json` is the summary of the run on the releases: RMSE against
+  the stored before and after pictures.
+- `upstream-v10.0.0-rc.1/verify-2026-12-11-against-rc1.json` is the run on the 2026-12-11
+  commits. Its `against` column is the RMSE between that picture and the release's.
+- Each sheet in `upstream-v10.0.0-rc.1/` shows, from left to right, the stored before, the
+  stored after, the 2026-12-11 picture and the release's picture, with a label over each.
+
+## What changed since 2026-12-11
+
+All 153 pictures drew. 127 of them are the same as on 2026-12-11, with an RMSE under 0.002. The
+26 that changed all show Khronos AlphaBlendModeTest, and all of them changed for the better. (The
+first case of the 2026-12-11 run hit Vite's dependency reload and was drawn again alone.) The
+"Opaque" panel is now opaque and each "Cutoff" panel is cut at its arrow, because luma.gl#4291 and
+loaders.gl#4803 landed. See `deck-webgpu-model-depth-state-webgpu.png`.
+
+Nothing got worse. The same console messages appear on 2026-12-11 and on the releases:
+
+- Every page warns `Binding pbrProjectionUniforms not set: Not found in shader layout.` The
+  stored results from 2026-11-30 have no such warning.
+- `deck-webgpu-shadow-pass-parameters-pick` reports a WebGPU validation error during the depth
+  pick: `Blending is enabled but color format (TextureFormat::RGBA32Float) is not blendable`. The
+  picture is right.
+- `loaders-draco-from-source-defaults` still fetches the Draco worker from unpkg. On the releases
+  the version is `latest`, where 2026-12-11 asked for `beta`. verify does not block other hosts,
+  so the page draws; the qa runner, which does block them, would report the error the case expects.
+
+## Each issue
+
+| Issue | Filed | Evidence | On the releases |
+| --- | --- | --- | --- |
+| [luma-webgpu-shared-mesh](luma-webgpu-shared-mesh.md) | luma.gl#4137 | NegativeScaleTest, WebGPU | Fixed. Both sphere columns draw, every cell passes. `luma-webgpu-shared-mesh-webgpu.png` |
+| [luma-mirrored-node-front-face](luma-mirrored-node-front-face.md) | luma.gl#4138 | NegativeScaleTest, both | Fixed. Every cell passes on both backends. On WebGL the mirrored white sphere is still darker than on WebGPU, as it was in every earlier run. `negscale-webgl-vs-webgpu-rc1.png` |
+| [deck-wgsl-front-facing](deck-wgsl-front-facing.md) | deck.gl#11412 | TwoSidedPlane, WebGPU | Fixed. Matches the stored after picture |
+| [deck-pbr-view-vector](deck-pbr-view-vector.md) | deck.gl#11413 | MetalRoughSpheres, EnvironmentTest | Fixed. Matches the stored after pictures |
+| [luma-pbr-map-enabled-flags](luma-pbr-map-enabled-flags.md) | luma.gl#4139 | DamagedHelmet, CompareNormal | Fixed. Matches the stored after pictures |
+| [luma-pipeline-depth-format](luma-pipeline-depth-format.md) | luma.gl#4140 | AlphaBlendModeTest with shadows, WebGPU | Fixed. Shadows draw. `luma-pipeline-depth-format-webgpu.png` |
+| [luma-texture-transform-rotation](luma-texture-transform-rotation.md) | luma.gl#4141 | TextureTransformTest, TextureTransformMultiTest | Fixed. Every cell of the multi test passes. `luma-texture-transform-rotation-multi-webgl.png` |
+| [deck-scenegraph-texcoord-1](deck-scenegraph-texcoord-1.md) | deck.gl#11415 | MultiUVTest, CarConcept | Fixed. CarConcept now also draws its glass as transmissive. `deck-scenegraph-texcoord-1-car-concept-webgl.png` |
+| [luma-tbn-zero-uv-derivatives](luma-tbn-zero-uv-derivatives.md) | luma.gl#4142 | ClearCoatCarPaint | Fixed. The disc is a lit sphere. The highlight is grainy where the stored after picture is smooth, the same as on 2026-12-11. `luma-tbn-zero-uv-derivatives-webgl.png` |
+| [deck-webgpu-shadow-pass-parameters](deck-webgpu-shadow-pass-parameters.md) | deck.gl#11416 | NegativeScaleTest with shadows | Fixed. The pick case keeps the panel blended, with the validation error above |
+| [luma-blend-depth-write](luma-blend-depth-write.md) | luma.gl#4143 | AlphaBlendModeTest | Fixed in luma.gl: `BLEND` materials turn depth writes off. The "Blend" panel draws over the wall |
+| [deck-material-pipeline-parameters](deck-material-pipeline-parameters.md) | deck.gl#11452 | AlphaBlendModeTest, NegativeScaleTest, coplanar TextureTransformTest | Fixed. No z-fighting, every cell passes. `deck-material-pipeline-parameters-depth-bias-webgl.png` |
+| [deck-webgpu-depth-bias](deck-webgpu-depth-bias.md) | deck.gl#11453 | coplanar TextureTransformTest, WebGPU | Fixed. `deck-webgpu-depth-bias-webgpu.png` |
+| [deck-webgpu-model-depth-state](deck-webgpu-model-depth-state.md) | deck.gl#11454 | AlphaBlendModeTest, WebGPU | Fixed. `deck-webgpu-model-depth-state-webgpu.png` |
+| [deck-ibl-up-axis](deck-ibl-up-axis.md), [WGSL](deck-ibl-up-axis-wgsl.md) | deck.gl#11450 | MetalRoughSpheres under a sky and ground environment | Fixed the way `deck-ibl-up-axis-from-view` does it: right in map, orbit and first-person views. The globe (deck.gl#11457) and orthographic (deck.gl#11458) views are right too. `deck-ibl-up-axis-from-view-globe-webgl.png` |
+| [luma-webgpu-msaa](luma-webgpu-msaa.md) | not filed | WebGPU edges | Still open. luma.gl 10.0.6 has no `samples` on canvas contexts. The case picture changed only through the texture transform fix |
+| [deck-scenegraph-tone-mapping](deck-scenegraph-tone-mapping.md) | not filed | NegativeScaleTest | Unchanged: no exposure or tone mapping |
+| [loaders-texture-transform](loaders-texture-transform.md) | not filed | TextureTransformTest | Still there. luma.gl warns that it skips samplers on `TEXCOORD_2` and up |
+| [loaders-draco-from-source](loaders-draco-from-source.md) | not filed | Box, Draco | Still there, see above |
+| [luma-prefilter-sample-count](luma-prefilter-sample-count.md) | not filed | MetalRoughSpheres under small lights | Still there. The pictures match the stored ones |
+| [gltf-alpha-modes](gltf-alpha-modes.md) | luma.gl#4290, deck.gl#11622, loaders.gl#4803 | AlphaBlendModeTest, `npm run alpha-modes` | PBR fixed, with the default image decode too: the top of the "Opaque" panel reads 90, 209, 252, 255 on both backends. Flat lighting, the layer's default, still draws see-through, and deck.gl#11622 is open. `alpha-modes-rc1.png` |
+| [luma-upload-changed-uniforms](luma-upload-changed-uniforms.md), [luma-draw-cost](luma-draw-cost.md) | luma.gl#3421, a pull request | timing | Not run: verify skips the timing cases |
+| [luma-webgl-blend-factors](luma-webgl-blend-factors.md) | luma.gl#4267 | outdoor scene | Not run. Its patch does not apply to the baseline, and `npm run upstream` leaves its branch at the baseline |
+| [tiles-coarse-stand-ins](tiles-coarse-stand-ins.md), [scene-atmosphere](scene-atmosphere/) | loaders.gl#4804 and others | outdoor scene | Not run: the scene needs a Google Maps key |
+
+The two observations from 2026-12-07 are `luma-webgpu-strip-index-format`, which draws on WebGPU
+since 2026-12-11, and `luma-webgpu-quantized-normals`, which is unchanged.

@@ -15,6 +15,9 @@ RMSE is the normalized root-mean-square error between two images, from 0 to 1. I
 compares the before and after images on the backend that the fix targets. From run to run, WebGL
 images are identical and WebGPU images differ by about 0.0001.
 
+[UPSTREAM.md](UPSTREAM.md) records the state of each item on deck.gl v10.0.0-rc.1, luma.gl 10.0.6
+and loaders.gl 5.0.11, rendered on 2026-12-19.
+
 Existing upstream issues and pull requests were checked on 2026-11-30.
 [Section 6](#6-existing-upstream-issues-and-pull-requests) lists what overlaps, and each item notes
 it too.
