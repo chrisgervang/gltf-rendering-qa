@@ -17,7 +17,7 @@ Chrome. It was tested on macOS with Chrome 158 on an Apple M1 Max.
 
 ```sh
 npm install          # Vite and puppeteer-core (no browser download), plus the libraries' npm dependencies
-npm run upstream     # upstream/: deck.gl, luma.gl, loaders.gl at versions.json, and the qa/* branches
+npm run upstream     # upstream/: deck.gl, luma.gl, loaders.gl at the baseline and current commits in versions.json, and the qa/* branches
 npm run models       # models/glTF-Sample-Assets: the Khronos model folders listed in versions.json
 npm run qa -- --case luma-mirrored-node-front-face
 ```
@@ -81,7 +81,7 @@ The tiles layer needed six npm packages that the glTF cases do not: `geotiff`, `
 
 | Path | What |
 | --- | --- |
-| `versions.json` | Library master commits and the Khronos commit and model folders. Tracked |
+| `versions.json` | `libraries`: the current upstream releases. `baseline`: the master commits of 2026-11-30 that `results/` and `patches/` are built on. The Khronos commit and model folders. Tracked |
 | `patches/<repo>/<case-id>.patch` | One fix per file, rebased onto the master commit. `patches/README.md` says how each applied. Tracked |
 | `cases/<case-id>.json` | One case per file (format below). Tracked |
 | `results/<case-id>/` | What the runner wrote last. Tracked, rewritten by each run |
@@ -90,7 +90,8 @@ The tiles layer needed six npm packages that the glTF cases do not: `geotiff`, `
 | `index.html`, `src/` | The test page |
 | `scene.html`, `src/scene/` | The outdoor scene (above) |
 | `scripts/` | `upstream.mjs`, `models.mjs`, `qa.mjs` (runner), `report.mjs` (report page), `serve.mjs` (by hand), `server.mjs`, `cases.mjs`, `aliases.mjs` |
-| `upstream/<repo>` | Master clones. Ignored by git; never switch their branch |
+| `upstream/<repo>` | Baseline clones, at `versions.json` `baseline`. Ignored by git; never switch their branch |
+| `upstream/current/<repo>` | Clones at `versions.json` `libraries`, the current releases that `npm run verify` renders. Ignored by git |
 | `upstream/qa/<name>` | Worktree of branch `qa/<name>` in its repo. Ignored by git |
 | `models/glTF-Sample-Assets` | Sparse checkout of the Khronos repository. Ignored by git |
 
@@ -121,13 +122,35 @@ reloaded open pages in the middle of a run. A server keeps serving what it first
 
 ## Checking newer upstream commits
 
-`npm run verify -- --out <dir>` renders every case once on the checkouts under `upstream/verify/`
-and prints the RMSE of each picture against the stored before and after renders. It writes
-nothing to `results/`. Use it after upstream moves, to see which fixes have landed and whether
-anything else changed. Clone or add a worktree of each library under `upstream/verify/` at the
-commits to test, or point `--deck`, `--luma` and `--loaders` at other checkouts. `--against <dir>`
-also compares with the pictures of an earlier run. Case ids after the flags limit the run. The
-timing cases are skipped.
+The project tracks two sets of library commits, both in `versions.json`:
+
+- `baseline`, named `initial-2026-11-30`: the master commits that every picture in `results/` was
+  drawn on and that every patch in `patches/` applies to. `npm run qa` renders before and after on
+  these, so the initial state can always be drawn again.
+- `libraries`: the current upstream releases, deck.gl v10.0.0-rc.1, luma.gl 10.0.6 and
+  loaders.gl 5.0.11. They are cloned into `upstream/current/`.
+
+`npm run verify -- --out <dir>` renders every case once on `upstream/current/` and prints the RMSE
+of each picture against the stored before and after renders. It writes nothing to `results/`. Near
+0 against "after" means the fix, or an equivalent one, is in the release. Near 0 against "before"
+means the defect is still there. `--set baseline` renders the baseline clones instead, and
+`--set verify` the checkouts under `upstream/verify/`. `--deck`, `--luma` and `--loaders` point at
+other checkouts, which must sit under `upstream/` so that their imports resolve to this project's
+`node_modules`. `--against <dir>` also compares with the pictures of an earlier run. Case ids after
+the flags limit the run. The timing cases are skipped.
+
+To compare the initial state with the current releases picture by picture:
+
+```sh
+npm run verify -- --out /tmp/verify-current
+npm run verify -- --set baseline --out /tmp/verify-baseline --against /tmp/verify-current
+```
+
+The second run's `against` column is the RMSE between the baseline and the current picture of
+each case. `issues/UPSTREAM.md` records the last such run and the state of each issue.
+
+A verify run sometimes keeps running after its last case is written. When `summary.json` has
+every case, stop it.
 
 ## How before and after are produced
 
@@ -370,7 +393,8 @@ each issue, for example "Fix 2", "Decision A" or "No fix yet".
   `timing.json`.
 - Commits are signed when git is set up to sign, so `qa/*` commit ids differ between machines.
   `npm run upstream -- --check` compares each branch's tree with its patch file.
-- To move to a newer master, update the commits in `versions.json`, delete `upstream/` and run
+- To track newer releases, update `libraries` in `versions.json`, delete `upstream/current/` and
+  run `npm run upstream`. To move the baseline itself, update `baseline`, delete `upstream/` and run
   `npm run upstream`. It reports a patch that no longer applies and leaves that patch's branch at
   master. Rebase the branch by hand in its worktree and re-export the patch with
   `git -C upstream/<repo> format-patch --stdout master..qa/<id> > patches/<repo>/<id>.patch`.
