@@ -336,9 +336,9 @@ const results = listCaseIds().map(id => readJSON(`results/${id}/result.json`));
 const generated = results.map(r => r.generatedAt).sort().at(-1).slice(0, 10);
 const browser = results[0].browser.version.replace('/', ' ');
 const comparisons = results.reduce((n, r) => n + Object.values(r.backends).filter(b => b.rmse !== undefined).length, 0);
-const commit = repo => versions.libraries[repo].commit.slice(0, 7);
+const commit = repo => versions.baseline.libraries[repo].commit.slice(0, 7);
 const commitLink = repo =>
-  `<a href="https://github.com/visgl/${repo}/commit/${versions.libraries[repo].commit}" target="_blank" rel="noopener">${repo} <code>${commit(repo)}</code></a>`;
+  `<a href="https://github.com/visgl/${repo}/commit/${versions.baseline.libraries[repo].commit}" target="_blank" rel="noopener">${repo} <code>${commit(repo)}</code></a>`;
 
 const overviewRows = issues
   .map(

@@ -1,8 +1,13 @@
 // Recreates upstream/: partial (blob:none), shallow, sparse clones of deck.gl, luma.gl and
-// loaders.gl at the master commits in versions.json (modules/ only, without test data), and
-// one branch per case, qa/<case-id>, cut from that commit with patches/<repo>/<case-id>.patch
-// applied. Each branch is checked out in its own worktree, upstream/qa/<case-id>, so the
-// master checkouts never change branch and cases can run side by side.
+// loaders.gl (modules/ only, without test data) in two sets:
+//
+// - upstream/<repo>: the baseline commits in versions.json (`baseline`, the initial master of
+//   2026-11-30), with one branch per case, qa/<case-id>, cut from that commit with
+//   patches/<repo>/<case-id>.patch applied. Each branch is checked out in its own worktree,
+//   upstream/qa/<case-id>, so the baseline checkouts never change branch and cases can run side
+//   by side. results/ was rendered on these, and npm run qa still renders them.
+// - upstream/current/<repo>: the current upstream commits in versions.json (`libraries`), which
+//   npm run verify renders by default. No branches are cut from these.
 //
 //   npm run upstream                  # clone what is missing, create missing branches
 //   npm run upstream -- --check       # report state only, change nothing
@@ -46,12 +51,12 @@ function patchAuthor(patchText) {
   return match ? {name: match[1], email: match[2]} : {name: 'gltf-rendering-qa', email: 'noreply@example.invalid'};
 }
 
-for (const [repo, {repository, commit}] of Object.entries(versions.libraries)) {
-  const dir = resolve(ROOT, 'upstream', repo);
+/** A shallow, sparse clone of `repository` at `commit` in `dir`, unless one is there already. Returns false in --check mode when missing. */
+function ensureClone(label, dir, repository, commit) {
   if (!existsSync(resolve(dir, '.git'))) {
     if (checkOnly) {
-      console.log(`${repo}: missing`);
-      continue;
+      console.log(`${label}: missing`);
+      return false;
     }
     mkdirSync(dir, {recursive: true});
     run(dir, ['init', '--quiet']);
@@ -61,14 +66,24 @@ for (const [repo, {repository, commit}] of Object.entries(versions.libraries)) {
     run(dir, ['sparse-checkout', 'set', '--no-cone', ...SPARSE]);
     run(dir, ['fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', commit]);
     run(dir, ['checkout', '--quiet', '-B', 'master', commit]);
-    console.log(`${repo}: cloned at ${commit.slice(0, 9)}`);
+    console.log(`${label}: cloned at ${commit.slice(0, 9)}`);
   }
   const head = run(dir, ['rev-parse', 'HEAD']);
   if (head !== commit) {
-    console.warn(`${repo}: HEAD is ${head.slice(0, 9)}, versions.json says ${commit.slice(0, 9)}; left alone`);
+    console.warn(`${label}: HEAD is ${head.slice(0, 9)}, versions.json says ${commit.slice(0, 9)}; left alone`);
   } else {
-    console.log(`${repo}: at ${commit.slice(0, 9)}`);
+    console.log(`${label}: at ${commit.slice(0, 9)}`);
   }
+  return true;
+}
+
+for (const [repo, {repository, commit, ref}] of Object.entries(versions.libraries)) {
+  ensureClone(`current/${repo} (${ref ?? 'commit'})`, resolve(ROOT, 'upstream', 'current', repo), repository, commit);
+}
+
+for (const [repo, {repository, commit}] of Object.entries(versions.baseline.libraries)) {
+  const dir = resolve(ROOT, 'upstream', repo);
+  if (!ensureClone(`${repo} (baseline ${versions.baseline.name})`, dir, repository, commit)) continue;
 
   const patchDir = resolve(ROOT, 'patches', repo);
   const patches = existsSync(patchDir) ? readdirSync(patchDir).filter(f => f.endsWith('.patch')).sort() : [];
