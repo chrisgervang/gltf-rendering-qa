@@ -1,15 +1,19 @@
 // Renders every case once on one set of library checkouts and compares each picture with the
-// stored before and after renders in results/. It answers whether newer upstream commits changed
-// what the cases draw, without touching results/.
+// stored before and after renders in results/, which were drawn on the baseline commits in
+// versions.json. It answers whether newer upstream commits changed what the cases draw, without
+// touching results/.
 //
-//   npm run verify -- --out <dir>                      every case, on upstream/verify/<repo>
+//   npm run verify -- --out <dir>                      every case, on upstream/current/<repo> (versions.json `libraries`)
+//   npm run verify -- --out <dir> --set baseline       on upstream/<repo>, the baseline commits (no fixes applied)
+//   npm run verify -- --out <dir> --set verify         on upstream/verify/<repo>, checkouts you made by hand
 //   npm run verify -- --out <dir> <case id> ...        some cases
 //   npm run verify -- --out <dir> --deck <dir>         another deck.gl checkout (--luma, --loaders likewise)
 //   npm run verify -- --out <dir> --against <dir>      also compare with an earlier run's pictures
 //
-// Check out the commits to test under upstream/verify/ first, one clone or worktree per library.
-// The timing cases are skipped. Each line printed, and <out>/summary.json, has the RMSE against
-// the stored before and after renders: near 0 against "after" means the fix is in the checkout.
+// Checkouts must sit inside this project (under upstream/) so that their imports resolve to
+// this project's node_modules. The timing cases are skipped. Each line printed, and
+// <out>/summary.json, has the RMSE against the stored before and after renders: near 0 against
+// "after" means the fix is in the checkout, near 0 against "before" means the defect is still there.
 
 import {spawn, spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
@@ -32,7 +36,13 @@ if (!flags.out) {
   process.exit(1);
 }
 const OUT = resolve(flags.out);
-const roots = Object.fromEntries(LIBRARIES.map(({repo}) => [repo, resolve(flags[repo.replace('.gl', '')] ?? resolve(ROOT, 'upstream/verify', repo))]));
+const SETS = {current: 'upstream/current', baseline: 'upstream', verify: 'upstream/verify'};
+const set = flags.set ?? 'current';
+if (!SETS[set]) {
+  console.error(`--set must be one of ${Object.keys(SETS).join(', ')}`);
+  process.exit(1);
+}
+const roots = Object.fromEntries(LIBRARIES.map(({repo}) => [repo, resolve(flags[repo.replace('.gl', '')] ?? resolve(ROOT, SETS[set], repo))]));
 for (const [repo, dir] of Object.entries(roots)) {
   if (!existsSync(dir)) {
     console.error(`${repo}: ${dir} does not exist`);

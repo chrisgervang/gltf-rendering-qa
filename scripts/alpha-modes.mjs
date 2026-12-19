@@ -3,7 +3,7 @@
 // picture per combination and prints the raw canvas RGBA at named points of the panels.
 // The write-up is issues/gltf-alpha-modes.md.
 //
-//   npm run alpha-modes -- --out <dir>                 on upstream/verify/<repo>
+//   npm run alpha-modes -- --out <dir>                 on upstream/current/<repo>
 //   npm run alpha-modes -- --out <dir> --luma <dir>    another luma.gl checkout (--deck, --loaders likewise)
 
 import {spawn} from 'node:child_process';
@@ -44,7 +44,7 @@ if (!flags.out) {
   process.exit(1);
 }
 const OUT = resolve(flags.out);
-const roots = Object.fromEntries(LIBRARIES.map(({repo}) => [repo, resolve(flags[repo.replace('.gl', '')] ?? resolve(ROOT, 'upstream/verify', repo))]));
+const roots = Object.fromEntries(LIBRARIES.map(({repo}) => [repo, resolve(flags[repo.replace('.gl', '')] ?? resolve(ROOT, 'upstream/current', repo))]));
 for (const [repo, dir] of Object.entries(roots)) {
   if (!existsSync(dir)) {
     console.error(`${repo}: ${dir} does not exist`);
