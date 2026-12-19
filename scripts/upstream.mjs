@@ -102,7 +102,12 @@ for (const [repo, {repository, commit}] of Object.entries(versions.libraries)) {
       run(worktree, ['-c', `user.name=${name}`, '-c', `user.email=${email}`, 'am', '--quiet', '--3way', '--committer-date-is-author-date', patchPath]);
       console.log(`  ${branch}: created`);
     } catch (error) {
-      run(worktree, ['am', '--abort']);
+      // `git am` can fail before it starts a session, and then there is nothing to abort.
+      try {
+        run(worktree, ['am', '--abort']);
+      } catch {
+        // nothing in progress
+      }
       console.warn(`  ${branch}: ${file} does not apply on ${commit.slice(0, 9)}; branch left at master\n${error.stderr ?? error}`);
     }
   }
