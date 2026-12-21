@@ -12,5 +12,9 @@
  "deck-ibl-up-axis": "https://github.com/visgl/deck.gl/pull/11451",
  "deck-material-pipeline-parameters": "https://github.com/visgl/deck.gl/pull/11455",
  "deck-webgpu-depth-bias": "https://github.com/visgl/deck.gl/pull/11456",
- "deck-webgpu-model-depth-state": "https://github.com/visgl/deck.gl/pull/11456"
+ "deck-webgpu-model-depth-state": "https://github.com/visgl/deck.gl/pull/11456",
+ "luma-webgpu-msaa": "https://github.com/visgl/luma.gl/pull/4253",
+ "luma-upload-changed-uniforms": "https://github.com/visgl/luma.gl/pull/4247",
+ "gltf-alpha-modes": "https://github.com/visgl/deck.gl/pull/11691",
+ "deck-scenegraph-pbr-projection-warning": "https://github.com/visgl/deck.gl/pull/11618"
 }
