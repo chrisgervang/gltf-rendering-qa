@@ -20,5 +20,6 @@
   "tiles-coarse-stand-ins": "https://github.com/visgl/loaders.gl/issues/4804",
   "deck-scenegraph-tone-mapping": "https://github.com/visgl/deck.gl/issues/11697",
   "gltf-alpha-modes": "https://github.com/visgl/deck.gl/issues/11622",
-  "deck-scenegraph-pbr-projection-warning": "https://github.com/visgl/deck.gl/issues/11539"
+  "deck-scenegraph-pbr-projection-warning": "https://github.com/visgl/deck.gl/issues/11539",
+  "loaders-texture-transform": "https://github.com/visgl/loaders.gl/issues/4851"
 }
