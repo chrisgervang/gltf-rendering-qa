@@ -1,3 +1,21 @@
+# deck.gl v10.0.0-rc.2
+
+Rendered on 2026-12-21 on deck.gl v10.0.0-rc.2 (`9dde694`) with luma.gl 10.0.6 and loaders.gl 5.0.11,
+and again on v10.0.0-rc.1 in the same session, both with `npm run verify`. The rc.1 checkout was a
+temporary worktree passed with `--deck`.
+
+- All 153 pictures drew on both. No page error, and the console messages of every picture are the
+  same as on rc.1.
+- 134 pictures are identical to rc.1. The other 19 differ by an RMSE of at most 0.00014, all on
+  WebGPU. That is noise.
+- The code here needed no change for the removed `gl` prop, the callbacks without `gl` or the
+  `target` to `framebuffer` rename. Nothing in `src/` uses them.
+- Every case that went from "before" to "after" on rc.1 does so on rc.2.
+
+`upstream-v10.0.0-rc.2/verify-rc2-against-rc1.json` is the run on rc.2, whose `against` column is
+the RMSE to rc.1. `upstream-v10.0.0-rc.2/verify-rc1.json` is the run on rc.1. The rest of this page
+describes rc.1.
+
 # The issues on the current releases
 
 This page records what each issue in this folder looks like on the current releases in
