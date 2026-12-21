@@ -127,7 +127,7 @@ The project tracks two sets of library commits, both in `versions.json`:
 - `baseline`, named `initial-2026-11-30`: the master commits that every picture in `results/` was
   drawn on and that every patch in `patches/` applies to. `npm run qa` renders before and after on
   these, so the initial state can always be drawn again.
-- `libraries`: the current upstream releases, deck.gl v10.0.0-rc.1, luma.gl 10.0.6 and
+- `libraries`: the current upstream releases, deck.gl v10.0.0-rc.2, luma.gl 10.0.6 and
   loaders.gl 5.0.11. They are cloned into `upstream/current/`.
 
 `npm run verify -- --out <dir>` renders every case once on `upstream/current/` and prints the RMSE
