@@ -1,0 +1,2551 @@
+[
+ {
+  "id": "deck-ibl-up-axis",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0934708,
+  "after": 0.0000454215,
+  "console": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000177633,
+  "before": 0.0940234,
+  "after": 0.0940234,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0934708,
+  "after": 0.0000454215,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0940234,
+  "after": 0.000355829,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-first-person",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0690184,
+  "after": 0.00597679,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-first-person",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0690203,
+  "after": 0.000312639,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-globe",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0706098,
+  "after": 0.0617016,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-globe",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0709343,
+  "after": 0.0621944,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-globe-equator",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0950394,
+  "after": 0.0720013,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-globe-equator",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0954822,
+  "after": 0.0725688,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-moving-camera",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.194024,
+  "after": 0.0000985947,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-moving-camera",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.194777,
+  "after": 0.000558714,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orbit-view",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orbit-view",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.000521714,
+  "after": 0.000521714,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orbit-z",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0950455,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orbit-z",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0957392,
+  "after": 0.000521714,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orthographic",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.046307,
+  "after": 0.0942979,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-orthographic",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.00000696734,
+  "before": 0.0467012,
+  "after": 0.0947308,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-sun",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0112128,
+  "after": 0.0000501213,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-sun",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0112692,
+  "after": 0.000182818,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-sun-rotated",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0694695,
+  "after": 0.0000526023,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-from-view-sun-rotated",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000543051,
+  "before": 0.0708533,
+  "after": 0.000604716,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-orbit-view",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "after": 0.0916868,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-orbit-view",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.000521714,
+  "after": 0.0920194,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-wgsl",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0000454215,
+  "after": 0.0000454215,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-ibl-up-axis-wgsl",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0940233,
+  "after": 0.000355829,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0872546,
+  "after": 0.0957871,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0776544,
+  "after": 0.0776544,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-cull-mode",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.0377505,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-cull-mode",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.00014042,
+  "before": 0.0608755,
+  "after": 0.0608756,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-cull-mode-mirrored",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.00826623,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-cull-mode-mirrored",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000968769,
+  "before": 0.0000998433,
+  "after": 0.0000340627,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-depth-bias",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.143168,
+  "after": 0.0761442,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-depth-bias",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.156829,
+  "after": 0.156829,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-slab",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0865315,
+  "after": 0.0852374,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-core-slab",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0778489,
+  "after": 0.0778489,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-cull-mode",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.0377505,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-cull-mode",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000412631,
+  "before": 0.0608756,
+  "after": 0.0608754,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-depth-bias",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.143168,
+  "after": 0.0761442,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-material-pipeline-parameters-depth-bias",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.156829,
+  "after": 0.156829,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0179792,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0000732019,
+  "after": 0.0000732019,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector-moving-camera",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.071117,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector-moving-camera",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.000922138,
+  "after": 0.000922138,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector-orbit-target",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0824067,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-pbr-view-vector-orbit-target",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.000288875,
+  "after": 0.000288875,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-blended-draw-order",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0957871,
+  "after": 0.0851608,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-blended-draw-order",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0900897,
+  "after": 0.0759861,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0592011,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0592023,
+  "after": 0.0000213417,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1-car-concept",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.081124,
+  "after": 0.0794766,
+  "console": [
+   "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1-car-concept",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000124848,
+  "before": 0.135757,
+  "after": 0.135358,
+  "console": [
+   "warn: luma.gl: KHR_materials_transmission uses a premultiplied-alpha blending approximation and may require mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1-multi-uv",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0391701,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-texcoord-1-multi-uv",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0391701,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000226917,
+  "before": 0.0608757,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping-bright-light",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0531686,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping-bright-light",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000240146,
+  "before": 0.0691373,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping-neutral-light",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0371658,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-scenegraph-tone-mapping-neutral-light",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000128363,
+  "before": 0.0626487,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-depth-bias",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.143168,
+  "after": 0.143168,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-depth-bias",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.156829,
+  "after": 0.0848394,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-depth-bias-core",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.143168,
+  "after": 0.143168,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-depth-bias-core",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.156829,
+  "after": 0.0848394,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-depth-bias-shadow-pass",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000277435,
+  "before": 0.0685231,
+  "after": 0.0686589,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-model-depth-state",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0872546,
+  "after": 0.0872546,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-model-depth-state",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0776544,
+  "after": 0.0900897,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-model-depth-state-core-slab",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0865315,
+  "after": 0.0865315,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-model-depth-state-core-slab",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0778489,
+  "after": 0.0761158,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-shadow-pass-parameters",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000761214,
+  "before": 0.0608022,
+  "after": 0.060875,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-shadow-pass-parameters-blend",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0865315,
+  "after": 0.0865315,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-shadow-pass-parameters-blend",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000688023,
+  "before": 0.108263,
+  "after": 0.0778451,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-shadow-pass-parameters-no-effect",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.00010087,
+  "before": 0.0608757,
+  "after": 0.0608756,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-webgpu-shadow-pass-parameters-pick",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout.",
+   "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; Blending is enabled but color format (TextureFormat::RGBA32Float) is not blendable.\n - While validating targets[0] framebuffer output.\n - While validating fragment state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n WebGPUDevice(webgpu-device)",
+   "webgpu: Blending is enabled but color format (TextureFormat::RGBA32Float) is not blendable.\n - While validating targets[0] framebuffer output.\n - While validating fragment state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n"
+  ],
+  "against": 0,
+  "before": 0.19488,
+  "after": 0.121411,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout.",
+   "error: luma.gl: %cWebGPU color: white; background: red; padding: 2px 6px; border-radius: 3px; Blending is enabled but color format (TextureFormat::RGBA32Float) is not blendable.\n - While validating targets[0] framebuffer output.\n - While validating fragment state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor]).\n WebGPUDevice(webgpu-device)"
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0903121,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing-negative-scale",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.037662,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing-negative-scale",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.00000693242,
+  "before": 0.0608756,
+  "after": 0.0614026,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing-negative-scale-with-luma-front-face",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.037662,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "deck-wgsl-front-facing-negative-scale-with-luma-front-face",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000161542,
+  "before": 0.0000262021,
+  "after": 0.000096806,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source-defaults",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@latest/dist/draco-worker.js from CDN.",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "console": [
+   "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@latest/dist/draco-worker.js from CDN.",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source-defaults",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@latest/dist/draco-worker.js from CDN.",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "console": [
+   "warn: loaders.gl: loaders.gl: Draco loader worker version is \"latest\" because __VERSION__ was not injected. Fetching https://unpkg.com/@loaders.gl/scene@latest/dist/draco-worker.js from CDN.",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source-no-worker",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-draco-from-source-no-worker",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-texture-transform",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ],
+  "against": 0,
+  "before": 0.155823,
+  "console": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ]
+ },
+ {
+  "id": "loaders-texture-transform",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ],
+  "against": 0,
+  "before": 0.155823,
+  "console": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-excluded",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0912035,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-excluded",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0912054,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-multi",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_normalSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_normalSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-multi",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_normalSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ],
+  "against": 0,
+  "before": 0.0000213417,
+  "console": [
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 2 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_baseColorSampler because 3 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 4 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_emissiveSampler because 5 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available",
+   "warn: luma.gl: Skipping pbr_normalSampler because 6 is not supported; only TEXCOORD_0 and TEXCOORD_1 are currently available"
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-multi-excluded",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104057,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "loaders-texture-transform-multi-excluded",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104328,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0872546,
+  "after": 0.0872546,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0776544,
+  "after": 0.0776544,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgl",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0872546,
+  "after": 0.0957871,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgl-blended-last",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0851608,
+  "after": 0.0851608,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgl-blended-last-overlap",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0922831,
+  "after": 0.0869399,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgpu",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0776544,
+  "after": 0.0900897,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgpu-blended-last",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0759861,
+  "after": 0.0759861,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-blend-depth-write-webgpu-blended-last-overlap",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0837083,
+  "after": 0.0759864,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-mirrored-node-front-face",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.037662,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-mirrored-node-front-face",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000101175,
+  "before": 0.0379925,
+  "after": 0.0000935601,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-mirrored-node-front-face-with-deck-parameters",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0377505,
+  "after": 0.00826623,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-mirrored-node-front-face-with-deck-parameters",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000105461,
+  "before": 0.0379926,
+  "after": 0.000106562,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-mirrored-node-front-face-with-deck-wgsl-front-facing",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000950887,
+  "before": 0.0388871,
+  "after": 0.000038864,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pbr-map-enabled-flags",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.117959,
+  "after": 0.000215909,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pbr-map-enabled-flags",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.118764,
+  "after": 0.0000056603,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pbr-map-enabled-flags-normal-map",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0178143,
+  "after": 0.00000490196,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pbr-map-enabled-flags-normal-map",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0178084,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pipeline-depth-format",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.000277435,
+  "before": 0.0876816,
+  "after": 0.0685231,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-pipeline-depth-format-orbit-view",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000702709,
+  "before": 0.0780698,
+  "after": 0.0776415,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count-large-lights",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count-large-lights",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count-specular",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-prefilter-sample-count-specular",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.07456,
+  "after": 0.0151993,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0746643,
+  "after": 0.0151998,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-off",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0674994,
+  "after": 0.00917084,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-off",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0675174,
+  "after": 0.00917004,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-test",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00384314,
+  "after": 0.00384314,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-test",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00341112,
+  "after": 0.00341112,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-wicker",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00000653595,
+  "after": 0.00000653595,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-clearcoat-wicker",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00000462161,
+  "after": 0.00000462161,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-compare-normal",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0457807,
+  "after": 0.00000346621,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-compare-normal",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0457977,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-deck-texcoord-1",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.07456,
+  "after": 0.00000653595,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-deck-texcoord-1",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0746643,
+  "after": 0.00000326797,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-excluded",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00000800487,
+  "after": 0.00000800487,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-excluded",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-texture-transform-multi",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104057,
+  "after": 0.103826,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-tbn-zero-uv-derivatives-texture-transform-multi",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104328,
+  "after": 0.104097,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-texture-transform-rotation",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0912035,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-texture-transform-rotation",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0912054,
+  "after": 0,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-texture-transform-rotation-multi",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104057,
+  "after": 0.0592011,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-texture-transform-rotation-multi",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.104328,
+  "after": 0.0592023,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-msaa",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0758866,
+  "after": 0.0758866,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-msaa",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0797205,
+  "after": 0.0817075,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-quantized-normals",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.00349,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-quantized-normals",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-shared-mesh",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.037662,
+  "after": 0.037662,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-shared-mesh",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0.0000531844,
+  "before": 0.0608757,
+  "after": 0.0379924,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-shared-mesh-texture-transform-test",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0912035,
+  "after": 0.0912035,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-shared-mesh-texture-transform-test",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0965884,
+  "after": 0.0912054,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-strip-index-format",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "luma-webgpu-strip-index-format",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0558334,
+  "console": [
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "model-parameter-ownership-depth-bias",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.143168,
+  "after": 0.0761442,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "model-parameter-ownership-depth-bias",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.152269,
+  "after": 0.0761473,
+  "console": [
+   "warn: luma.gl: glTF primitive is missing NORMAL while using lit PBR shading; shading will fall back to geometric normals",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "model-parameter-ownership-slab",
+  "backend": "webgl",
+  "state": "ready",
+  "error": null,
+  "device": "webgl",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0865315,
+  "after": 0.0852374,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ },
+ {
+  "id": "model-parameter-ownership-slab",
+  "backend": "webgpu",
+  "state": "ready",
+  "error": null,
+  "device": "webgpu",
+  "errors": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ],
+  "against": 0,
+  "before": 0.0778489,
+  "after": 0.0761158,
+  "console": [
+   "warn: luma.gl: glTF BLEND alphaMode might not work well because it requires mesh sorting",
+   "warn: luma.gl: Binding pbrProjectionUniforms not set: Not found in shader layout."
+  ]
+ }
+]

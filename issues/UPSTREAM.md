@@ -1,3 +1,48 @@
+# deck.gl v10.0.0-rc.3 and luma.gl 10.0.7
+
+Rendered on 2026-12-24 on deck.gl v10.0.0-rc.3 (`ce359fb`) with luma.gl 10.0.7 (`85da05a`) and
+loaders.gl 5.0.11, and on deck.gl v10.0.0-rc.2 with luma.gl 10.0.6 in the same session, both with
+`npm run verify`.
+
+- All 153 pictures drew on both. No page error, and the console messages of every picture are the
+  same as on rc.2.
+- 131 pictures are identical to rc.2. Another 20 differ by an RMSE under 0.0002, as between earlier
+  runs.
+- Two pictures differ by 0.00028, both on WebGPU: `luma-pipeline-depth-format` and
+  `deck-webgpu-depth-bias-shadow-pass`, AlphaBlendModeTest with shadows. 62 pixels change, by at
+  most 11 of 255, in one row at the foot of the "Blend" panel. The cause is
+  [deck.gl#11857](https://github.com/visgl/deck.gl/pull/11857), shadows on transparent layers: with
+  rc.2's `shadow-map.ts` put back into rc.3 both pictures are identical to rc.2. Rendering rc.3
+  again gives the same pictures, and so does rc.2 with luma.gl 10.0.7 on these two cases. Nothing
+  got worse.
+- luma.gl 10.0.7 has [#4358](https://github.com/visgl/luma.gl/pull/4358), #4363 and #4364. It does
+  not have [#4409](https://github.com/visgl/luma.gl/pull/4409),
+  [#4253](https://github.com/visgl/luma.gl/pull/4253) or
+  [#4247](https://github.com/visgl/luma.gl/pull/4247), which are all open.
+- deck.gl rc.3 does not have [deck.gl#11785](https://github.com/visgl/deck.gl/pull/11785),
+  `ScenegraphLayer` hidden nodes, which is open. No case here covers it.
+- The timing cases were not run, so luma.gl#4358's effect on draw cost is not measured.
+
+`upstream-v10.0.0-rc.3/verify-rc3-against-rc2.json` is the run on rc.3, whose `against` column is
+the RMSE to rc.2. `upstream-v10.0.0-rc.3/verify-rc2.json` is the run on rc.2.
+
+## Where the open items stand online
+
+Checked on 2026-12-24. No item changed state since 2026-12-21. `filed.json` and `pulls.json` list
+the same links.
+
+| Item | Online | State | On rc.3 | Next step |
+| --- | --- | --- | --- | --- |
+| `pbrProjectionUniforms` warning on every page | [deck.gl#11539](https://github.com/visgl/deck.gl/issues/11539), fix in [deck.gl#11618](https://github.com/visgl/deck.gl/pull/11618) | both open | Still there: every page warns | Wait for the fix to land |
+| [gltf-alpha-modes](gltf-alpha-modes.md), flat lighting | [deck.gl#11622](https://github.com/visgl/deck.gl/issues/11622), fix in [deck.gl#11691](https://github.com/visgl/deck.gl/pull/11691) | both open | Still there: the pixels `npm run alpha-modes` prints show flat lighting see-through | Wait for the fix to land |
+| [deck-scenegraph-tone-mapping](deck-scenegraph-tone-mapping.md) | [deck.gl#11697](https://github.com/visgl/deck.gl/issues/11697) | open | Unchanged | Wait for a design answer |
+| [luma-webgpu-msaa](luma-webgpu-msaa.md) | [luma.gl#4253](https://github.com/visgl/luma.gl/pull/4253) | open, waiting for review | Still open: luma.gl#4253 is not in 10.0.7 | Wait for review |
+| [luma-upload-changed-uniforms](luma-upload-changed-uniforms.md) | [luma.gl#4247](https://github.com/visgl/luma.gl/pull/4247) cuts allocations only. The prototype numbers are on [luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7327461153) | open | Still open: neither luma.gl#4247 nor #4409 is in 10.0.7. Timing not run | [luma.gl#4409](https://github.com/visgl/luma.gl/pull/4409) uploads only changed modules |
+| [loaders-texture-transform](loaders-texture-transform.md) | [loaders.gl#4851](https://github.com/visgl/loaders.gl/issues/4851) | open | Still there: loaders.gl is unchanged | Wait for a design answer |
+| [luma-prefilter-sample-count](luma-prefilter-sample-count.md) | none | not filed | Still there: the pictures are the same as on rc.2 | Low priority: only environments with a few small, very bright lights. Held |
+| [loaders-draco-from-source](loaders-draco-from-source.md) | none; earlier CDN reports are closed (see TRACKER section 6) | not filed | Still there: loaders.gl is unchanged | Low priority: only loaders.gl run from source. Held |
+| Depth pick validation error, `RGBA32Float is not blendable`, in `deck-webgpu-shadow-pass-parameters-pick` | none | not filed | Still there: verify records no console difference from rc.2 | Low priority: console only, the picture is right. Held |
+
 # deck.gl v10.0.0-rc.2
 
 Rendered on 2026-12-21 on deck.gl v10.0.0-rc.2 (`9dde694`) with luma.gl 10.0.6 and loaders.gl 5.0.11,
@@ -16,26 +61,10 @@ temporary worktree passed with `--deck`.
 the RMSE to rc.1. `upstream-v10.0.0-rc.2/verify-rc1.json` is the run on rc.1. The rest of this page
 describes rc.1.
 
-## Where the open items stand online
-
-Checked on 2026-12-21. `filed.json` and `pulls.json` list the same links.
-
-| Item | Online | State | Next step |
-| --- | --- | --- | --- |
-| `pbrProjectionUniforms` warning on every page | [deck.gl#11539](https://github.com/visgl/deck.gl/issues/11539), fix in [deck.gl#11618](https://github.com/visgl/deck.gl/pull/11618) | both open | Wait for the fix to land |
-| [gltf-alpha-modes](gltf-alpha-modes.md), flat lighting | [deck.gl#11622](https://github.com/visgl/deck.gl/issues/11622), fix in [deck.gl#11691](https://github.com/visgl/deck.gl/pull/11691) | both open | Wait for the fix to land |
-| [deck-scenegraph-tone-mapping](deck-scenegraph-tone-mapping.md) | [deck.gl#11697](https://github.com/visgl/deck.gl/issues/11697) | open | Wait for a design answer |
-| [luma-webgpu-msaa](luma-webgpu-msaa.md) | [luma.gl#4253](https://github.com/visgl/luma.gl/pull/4253) | open, waiting for review | Wait for review |
-| [luma-upload-changed-uniforms](luma-upload-changed-uniforms.md) | [luma.gl#4247](https://github.com/visgl/luma.gl/pull/4247) cuts allocations only. The prototype numbers are on [luma.gl#3421](https://github.com/visgl/luma.gl/pull/3421#issuecomment-7327461153) | open | [luma.gl#4409](https://github.com/visgl/luma.gl/pull/4409) uploads only changed modules |
-| [loaders-texture-transform](loaders-texture-transform.md) | [loaders.gl#4851](https://github.com/visgl/loaders.gl/issues/4851) | open | Wait for a design answer |
-| [luma-prefilter-sample-count](luma-prefilter-sample-count.md) | none | not filed | Low priority: only environments with a few small, very bright lights. Held |
-| [loaders-draco-from-source](loaders-draco-from-source.md) | none; earlier CDN reports are closed (see TRACKER section 6) | not filed | Low priority: only loaders.gl run from source. Held |
-| Depth pick validation error, `RGBA32Float is not blendable`, in `deck-webgpu-shadow-pass-parameters-pick` | none | not filed | Low priority: console only, the picture is right. Held |
-
 # The issues on the current releases
 
 This page records what each issue in this folder looks like on the current releases in
-`versions.json`: deck.gl v10.0.0-rc.1 (`233467e`), luma.gl 10.0.6 (`dee01ef`) and loaders.gl
+`versions.json` as of 2026-12-19: deck.gl v10.0.0-rc.1 (`233467e`), luma.gl 10.0.6 (`dee01ef`) and loaders.gl
 5.0.11 (`fcf37c3`). Every picture in `results/` was drawn on the baseline, the master commits of
 2026-11-30. The run was on 2026-12-19, headless Chrome 158 on an Apple M1 Max.
 
