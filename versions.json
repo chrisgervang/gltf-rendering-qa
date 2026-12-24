@@ -3,15 +3,15 @@
   "libraries": {
     "deck.gl": {
       "repository": "https://github.com/visgl/deck.gl.git",
-      "ref": "v10.0.0-rc.2",
-      "commit": "9dde694eb69d823b4103bb736a77ecb310042516",
-      "date": "2026-12-21"
+      "ref": "v10.0.0-rc.3",
+      "commit": "ce359fbb3fae4960f516815899f2c9e47b7ed429",
+      "date": "2026-12-24"
     },
     "luma.gl": {
       "repository": "https://github.com/visgl/luma.gl.git",
-      "ref": "v10.0.6",
-      "commit": "dee01efa93d126ef7f35923dca5b82254acac4d8",
-      "date": "2026-12-14"
+      "ref": "v10.0.7",
+      "commit": "85da05ac6c0b81ed2408e1142da8cc6b5517b953",
+      "date": "2026-12-21"
     },
     "loaders.gl": {
       "repository": "https://github.com/visgl/loaders.gl.git",
