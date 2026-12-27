@@ -3,9 +3,9 @@
   "libraries": {
     "deck.gl": {
       "repository": "https://github.com/visgl/deck.gl.git",
-      "ref": "v10.0.0-rc.3",
-      "commit": "ce359fbb3fae4960f516815899f2c9e47b7ed429",
-      "date": "2026-12-24"
+      "ref": "v10.0.0",
+      "commit": "40de49956d41f7aa9d5093dd6ea915915185b2a8",
+      "date": "2026-12-25"
     },
     "luma.gl": {
       "repository": "https://github.com/visgl/luma.gl.git",
